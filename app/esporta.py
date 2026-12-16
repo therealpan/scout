@@ -6,6 +6,7 @@ import io
 import json
 import re
 from datetime import date
+from urllib.parse import urlparse
 
 from fpdf import FPDF
 from fpdf.enums import TableBordersLayout
@@ -48,7 +49,13 @@ def _pubblicabile(i: Impresa) -> Impresa:
     if not i.solo_google:
         if i.sito_da_google and not i.sito_confermato:
             # Il titolo può essere nella lingua di quando la verifica è stata fatta.
-            prove = [e for e in i.evidenze if e.titolo not in in_ogni_lingua("Sito ufficiale")]
+            prove = [
+                e
+                for e in i.evidenze
+                # Solo l'evidenza del sito non confermato: altre fonti con lo stesso titolo restano.
+                if e.titolo not in in_ogni_lingua("Sito ufficiale")
+                or urlparse(e.url).netloc != urlparse(i.sito).netloc
+            ]
             return i.model_copy(update={"sito": "", "evidenze": prove})
         return i
     return Impresa(

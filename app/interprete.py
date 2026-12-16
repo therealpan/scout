@@ -153,7 +153,12 @@ def _leggi_ruolo(s: str, lettura: Lettura) -> None:
 def _paesi(s: str, originale: str) -> list[str]:
     paesi = trova_paesi(s)
     # «US» si riconosce solo nel testo originale, in maiuscolo.
-    if "US" not in paesi and re.search(r"\bU\.?S\.?(?:A\.?)?\b", originale):
+    if (
+        "US" not in paesi
+        and "VI" not in paesi
+        and not originale.isupper()
+        and re.search(r"\bU\.?S\.?(?:A\.?)?\b", originale)
+    ):
         paesi.append("US")
     return paesi
 
@@ -459,4 +464,8 @@ def filtri_da_togliere(s: str) -> set[str]:
         return set()
     nominati = {k for k, v in _NOMI_FILTRI.items() if re.search(rf"\b(?:{v})\b", s)}
     plurale = re.search(r"\b(?:filtri|filters)\b", s)
-    return nominati if nominati and not plurale else set(FILTRI)
+    if nominati and not plurale:
+        return nominati
+    # «Togli il filtro e-mail»: un filtro singolo che non conosco non li toglie tutti.
+    singolo = re.search(r"\b(?:filtro|filter)\b", s) and not plurale
+    return set() if singolo else set(FILTRI)

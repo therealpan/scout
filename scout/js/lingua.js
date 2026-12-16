@@ -67,4 +67,7 @@ export function chiediLingua() {
 }
 
 // Un cambio di lingua in un’altra scheda vale anche qui: si ricarica invece di restare a metà.
-globalThis.addEventListener?.("storage", (e) => { if (e.key === CHIAVE) location.reload(); });
+// Non se la scheda ha un messaggio a metà: si aggiorna al prossimo caricamento.
+globalThis.addEventListener?.("storage", (e) => {
+  if (e.key === CHIAVE && !globalThis.document?.querySelector("#msg")?.value) location.reload();
+});

@@ -10,7 +10,7 @@ from typing import NotRequired, TypedDict, cast
 
 from pydantic import TypeAdapter
 
-from .lingua import scegli
+from .lingua import corrente, scegli
 
 DATI = Path(__file__).parent / "dati"
 _PAESI = cast(dict[str, list[str]], json.loads((DATI / "paesi.json").read_text()))
@@ -388,9 +388,9 @@ def trova_prodotto(testo: str) -> Prodotto | None:
     # A parità vince il nome più lungo: «Italian restaurants» prima di «Italian».
     per_lunghezza = sorted(PRODOTTI, key=lambda p: -len(_IN_INGLESE.get(p.nome, "")))
     inglese = next((p for p in per_lunghezza if _in_inglese(p, normale)), None)
-    return (
-        specifico or inglese or next((p for p in PRODOTTI if re.search(p.modello, normale)), None)
-    )
+    italiano = next((p for p in PRODOTTI if re.search(p.modello, normale)), None)
+    # In italiano decidono le forme italiane, come prima: «pizzerie che servono pasta» sono ristoranti.
+    return specifico or (inglese or italiano if corrente() == "en" else italiano or inglese)
 
 
 def _in_inglese(p: Prodotto, normale: str) -> bool:

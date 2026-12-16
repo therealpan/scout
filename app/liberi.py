@@ -13,8 +13,7 @@ _COMUNI = frozenset(
 )
 # Parole inglesi di servizio: «importers and distributors» non nomina un prodotto «and».
 _INGLESI = frozenset({
-    "a", "an", "and", "or", "the", "of", "for", "in", "on", "at", "to", "from", "with", "by",
-    "me", "us", "we", "i", "you", "some", "any", "all", "new", "find", "search", "look",
+    "a", "an", "and", "or", "the", "me", "us", "we", "i", "you", "some", "any", "all", "new", "find", "search", "look",
     "looking", "want", "need", "list", "show", "get", "give", "please", "who", "which", "that",
     "are", "is", "companies", "company", "firms", "businesses",
 })  # fmt: skip

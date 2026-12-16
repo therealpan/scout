@@ -3,7 +3,10 @@
 import html
 import json
 import re
+import shutil
 from pathlib import Path
+
+import pytest
 
 from app.modelli import _FONTI_EN, FONTI
 
@@ -74,6 +77,7 @@ def test_nomi_dei_prodotti() -> None:
     assert {k: en.get(k) for k in prodotti} == prodotti
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="node non installato")
 def test_traduzione_nella_pagina() -> None:
     """Voci proprie del catalogo soltanto, valore salvato non valido ignorato."""
     from tests.test_settore import node

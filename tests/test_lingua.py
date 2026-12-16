@@ -3,6 +3,7 @@
 import ast
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 from app import lingua
@@ -132,9 +133,9 @@ def test_nomi_inglesi_dei_prodotti_portano_al_prodotto() -> None:
 
     nomi = json.loads((APP / "dati" / "prodotti_en.json").read_text(encoding="utf-8"))
     sbagliati = {
-        k: getattr(trova_prodotto(f"{v} in Norway"), "nome", None)
+        k: trovato
         for k, v in nomi.items()
-        if getattr(trova_prodotto(f"{v} in Norway"), "nome", None) != k
+        if (trovato := _in_inglese_trova(trova_prodotto, v)) != k
     }
     assert not sbagliati
 
@@ -164,3 +165,8 @@ def test_rilievi_del_secondo_giro() -> None:
             leggi("Coffee shops in the province of Milano").campi["luogo"] == "provincia di Milano"
         )
     assert Impresa.model_fields["mesi"].metadata[0].max_length == MESI_MAX
+
+
+def _in_inglese_trova(trova: Callable[[str], object], nome: str) -> object:
+    with lingua.usa("en"):
+        return getattr(trova(f"{nome} in Norway"), "nome", None)
