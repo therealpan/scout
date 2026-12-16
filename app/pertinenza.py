@@ -94,7 +94,7 @@ SCHEMA: dict[str, object] = {
 # giudizio la conferma, l'etichetta non deve dire il contrario. I veri negozi non passano il giudizio.
 NEGOZIO = re.compile(r"\b(negozio|shop|store)\b", re.IGNORECASE)
 PRODUZIONE = re.compile(
-    r"fabbric|produzion|produttor|mobilifici|falegnam|factory|manufactur", re.IGNORECASE
+    r"fabbric|produzion|produttor|industri|mobilifici|falegnam|factory|manufactur", re.IGNORECASE
 )
 CHI = {
     "supplier": "produttori",
@@ -269,7 +269,10 @@ def approfondisci(
     copie = [righe[k].model_copy(update={"descrizione": t}) for k, t, _ in lette]
     for (k, _, url), g in zip(lette, giudica(c, copie, imp.modello, fine), strict=True):
         motivo = f"{g.perche} ({url})"[:120]
-        nuove[k] = righe[k].model_copy(update={"pertinenza": g.pertinenza, "perche": motivo})
+        attivita = _etichetta(c, righe[k], g.pertinenza)
+        nuove[k] = righe[k].model_copy(
+            update={"pertinenza": g.pertinenza, "perche": motivo, "attivita": attivita}
+        )
     for k, (letto, _) in zip(dubbie, letti, strict=True):
         if not letto:
             motivo = t("sito non disponibile; {perche}", perche=righe[k].perche)[:120]

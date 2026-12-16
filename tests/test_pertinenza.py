@@ -153,7 +153,7 @@ def test_dopo_la_verifica_le_incerte_si_rigiudicano(monkeypatch: pytest.MonkeyPa
 def test_le_incerte_si_decidono_con_il_sito(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    siti = {"Rossi Arredamenti": "Fabbrica di divani dal 1960", "Bianchi Mobili": ""}
+    siti = {"Rossi Arredamenti": "Fabbrica di divani dal 1960", "Bianchi Mobili": "", "Neri produzione letti": "Fabbrica di divani dal 1960"}  # fmt: skip
     monkeypatch.setattr(
         pertinenza,
         "_testo_sito",
@@ -164,7 +164,7 @@ def test_le_incerte_si_decidono_con_il_sito(
     )  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType, reportUnknownMemberType]
 
     def finto(_c: Criteri, righe: list[Impresa], _m: str, _f: float) -> list[Impresa]:
-        assert [i.descrizione for i in righe] == ["Fabbrica di divani dal 1960"]
+        assert {i.descrizione for i in righe} == {"Fabbrica di divani dal 1960"}
         return [
             i.model_copy(update={"pertinenza": "pertinente", "perche": "fabbrica divani"})
             for i in righe
@@ -175,6 +175,7 @@ def test_le_incerte_si_decidono_con_il_sito(
         Impresa(nome="Rossi Arredamenti", pertinenza="incerta", perche="nome ambiguo"),
         Impresa(nome="Bianchi Mobili", pertinenza="incerta", perche="nome ambiguo"),
         Impresa(nome="Mobilificio Verdi", pertinenza="pertinente", perche="mobilificio"),
+        Impresa(nome="Neri produzione letti", pertinenza="incerta", attivita="Negozio di mobili"),
     ]
     fatte = pertinenza.approfondisci(
         FARMACI, righe, Impostazioni(), ArchivioFile(tmp_path), time.monotonic() + 200
@@ -183,7 +184,10 @@ def test_le_incerte_si_decidono_con_il_sito(
         ("pertinente", "fabbrica divani (dal sito www.rossi.it)"),
         ("incerta", "sito non disponibile; nome ambiguo"),
         ("pertinente", "mobilificio"),
+        ("pertinente", "fabbrica divani (dal sito www.rossi.it)"),
     ]
+    # Confermata dal sito, la fabbrica che Google chiama negozio resta produttore (#20).
+    assert fatte[3].attivita == "Produttore"
     assert fatte[0].descrizione == ""  # Il testo del sito serve al giudizio, non va in scheda.
 
 
