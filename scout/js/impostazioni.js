@@ -12,6 +12,8 @@ const NUMERI = {
   sessione_ore: ["Durata della sessione (ore)", 1, 720, 1],
   guest_limite: ["Ricerche disponibili", 0, 1000, 1],
   guest_risultati: ["Imprese per ricerca del guest", 5, 500, 5],
+  guest_esporta_giorno: ["File esportabili al giorno dal guest", 0, 1000, 1],
+  esporta_giorno: ["File esportabili al giorno dall'amministratore", 0, 10000, 1],
   google_tetto_mese: ["Tetto mensile di chiamate", 0, 100000, 50],
   google_risultati: ["Schede per ricerca", 20, 60, 20],
   google_scheda_mese: ["Tetto mensile di schede Google aperte", 0, 100000, 1],
@@ -34,13 +36,13 @@ function modulo(d) {
 <datalist id="modelli">${d.modelli.map((m) => `<option value="${esc(m)}">`).join("")}</datalist>
 <h3>Account guest</h3>${casella("guest_attivo", "Account attivo", v.guest_attivo)}${numero("guest_limite")}
 <label>Azzeramento del conteggio<select name="guest_periodo">${Object.entries(PERIODI).map(([k, t]) => `<option value="${k}" ${k === v.guest_periodo ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-${numero("guest_risultati")}${casella("guest_chiavi_comuni", "Il guest può usare le chiavi comuni", v.guest_chiavi_comuni)}<p class="conta">Ricerche usate: <b id="usate">${d.guest_usate}</b><button type="button" class="second" id="azzera">Azzera ora</button></p>
+${numero("guest_risultati")}${numero("guest_esporta_giorno")}${casella("guest_chiavi_comuni", "Il guest può usare le chiavi comuni", v.guest_chiavi_comuni)}<p class="conta">Ricerche usate: <b id="usate">${d.guest_usate}</b><button type="button" class="second" id="azzera">Azzera ora</button></p>
 <h3>Fonti attive</h3><div class="griglia">${Object.entries(d.fonti).map(([k, t]) => casella(k, t, v.fonti[k] ?? true, "fonti")).join("")}</div>
 <h3>Google Maps</h3><p class="conta">Chiamate di questo mese: <b>${d.google_usate}</b></p>${numero("google_tetto_mese")}${numero("google_risultati")}
 <p class="conta">Schede Google aperte questo mese: <b>${d.google_scheda_usate ?? 0}</b></p>${numero("google_scheda_mese")}
 ${casella("google_arricchisce", "Cerca su Google il sito delle imprese che non lo indicano", v.google_arricchisce)}
 <h3>Ritmo e risultati</h3>${["pausa_dominio", "pagine_sito", "cache_ore", "risultati_max", "verifica_auto", "sessione_ore"].map(numero).join("")}
-<h3>Formati di esportazione</h3><div class="griglia">${Object.entries(FORMATI).map(([k, t]) => casella(k, t, v.formati.includes(k), "formati")).join("")}</div>
+<h3>Formati di esportazione</h3><div class="griglia">${Object.entries(FORMATI).map(([k, t]) => casella(k, t, v.formati.includes(k), "formati")).join("")}</div>${numero("esporta_giorno")}
 <h3>Chiavi comuni</h3><p>Servono a chi non ha una chiave propria. Si impostano su Vercel e qui non sono leggibili.</p><dl>${Object.entries(d.chiavi).map(([k, ok]) => `<dt>${esc(k)}</dt><dd>${ok ? "Configurata" : "Non configurata"}</dd>`).join("")}</dl>
 <div class="salva"><button class="primary">Salva impostazioni</button></div></form>`;
 }

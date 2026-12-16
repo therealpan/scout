@@ -81,6 +81,30 @@ def configurato() -> bool:
     return bool(chiave("openrouter"))
 
 
+def raggiungibile(modello: str) -> bool:
+    """Controllo gratuito: la chiave è valida e il modello ha almeno un fornitore attivo.
+
+    Nessuna chiamata al modello: il controllo pubblico non deve mai costare.
+    """
+    base = "https://openrouter.ai/api/v1"
+    intestazioni = {"Authorization": f"Bearer {chiave('openrouter')}", "User-Agent": firma_agente()}
+    try:
+        conto = httpx.get(f"{base}/key", headers=intestazioni, timeout=10, trust_env=False)
+        voci = httpx.get(
+            f"{base}/models/{modello}/endpoints", headers=intestazioni, timeout=10, trust_env=False
+        )
+        rimasto = nodo(conto.json(), "data", "limit_remaining")
+        credito = not isinstance(rimasto, int | float) or rimasto > 0
+        return (
+            conto.is_success
+            and credito
+            and voci.is_success
+            and bool(lista(voci.json(), "data", "endpoints"))
+        )
+    except (httpx.HTTPError, ValueError):
+        return False
+
+
 def _varianti(dato: object, paese: str) -> dict[str, str]:
     parole = re.findall(r"[^\W\d_]{4,30}", testo(dato, "varianti"))[:3]
     return {"varianti": " ".join(parole).lower()} if parole and paese == "IT" else {}

@@ -104,7 +104,7 @@ Scout answers on `http://localhost:8710/scout`. Create the password hashes with 
 | `EXA_API_KEY` | Web search, paid per use | No |
 | `BLOB_READ_WRITE_TOKEN` | Private storage on Vercel | Production |
 
-Each user can also save personal keys in Settings. They are encrypted with AES-256-GCM and apply only to that user's searches ([decision record](docs/decisioni/0002-chiavi-personali.md)).
+The administrator can also save personal keys in Settings. They are encrypted with AES-256-GCM and apply only to that account's searches ([decision record](docs/decisioni/0002-chiavi-personali.md)). The guest is a shared account: it saves no keys and no email.
 
 ## Quality checks
 

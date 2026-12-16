@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from test_accesso import cerca, cliente, entra, impresa
 
 from app import cassaforte, mazzo, modello_ai, personali, rete, ricerca, territorio, web
-from app.archivio import ArchivioFile
+from app.archivio import ArchivioFile, aggiorna
 from app.fonti_base import Ricerca
 from app.mazzo import Mazzo
 from app.modelli import Criteri, Impostazioni
@@ -80,7 +80,7 @@ def test_ognuno_vede_solo_le_proprie(
     entra(cliente, "guest")
     assert all(not c["finale"] for c in cliente.get("/scout/api/personali").json()["chiavi"])
     r = cliente.request("DELETE", "/scout/api/personali/chiavi/google", json={})
-    assert r.status_code == 200
+    assert r.status_code == 403
     assert personali.mazzo_di(deposito, "admin", Impostazioni()).personali == {"google": MIA}
     assert personali.mazzo_di(deposito, "guest", Impostazioni()).personali == {}
 
@@ -139,10 +139,27 @@ def test_modello_fuori_elenco_solo_con_la_propria_chiave(
     entra(cliente, "guest")
     assert cliente.put("/scout/api/personali", json=caro).status_code == 422
     assert cliente.put("/scout/api/personali", json=ammesso).json()["modello"] == ammesso["modello"]
-    salva(cliente, "openrouter")
-    assert cliente.put("/scout/api/personali", json=caro).json()["modello"] == "caro/modello"
-    cliente.request("DELETE", "/scout/api/personali/chiavi/openrouter", json={})
-    assert personali.mazzo_di(deposito, "guest", Impostazioni()).modello == ""
+    assert personali.mazzo_di(deposito, "guest", Impostazioni()).modello == ammesso["modello"]
+
+
+def test_il_guest_condiviso_non_salva_e_non_mostra_chiavi_ne_email(
+    cliente: TestClient, deposito: ArchivioFile, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rispondi(monkeypatch, 200, {})
+    # Dati lasciati da un ospite prima della regola: restano cifrati e nessuno li vede più.
+    personali.salva_chiave(deposito, "guest", "google", MIA)
+    personali.salva_profilo(deposito, "admin", personali.Profilo(email="io@esempio.it"))
+    aggiorna(deposito, "personale-guest.json", lambda d: d.update(email="a@b.it"))
+    entra(cliente, "guest")
+    assert salva(cliente).status_code == 403
+    r = cliente.request("DELETE", "/scout/api/personali/chiavi/google", json={})
+    assert r.status_code == 403
+    cliente.put("/scout/api/personali", json={"email": "altro@esempio.it", "modello": ""})
+    scheda = cliente.get("/scout/api/personali").json()
+    assert scheda["condiviso"] is True and scheda["email"] == ""
+    assert all(not c["finale"] and not c["illeggibile"] for c in scheda["chiavi"])
+    assert personali.mazzo_di(deposito, "guest", Impostazioni()).personali == {}
+    assert deposito.leggi("personale-guest.json")[0].get("email") == "a@b.it"
 
 
 def test_senza_mazzo_nessuna_chiave_nemmeno_nei_fili(monkeypatch: pytest.MonkeyPatch) -> None:
