@@ -1,5 +1,6 @@
 // Lista di imprese: filtri, tabella, scheda.
 import { $, $$, apriPannello, esc, frase, icona, json, link } from "./comune.js";
+import { indirizzoLeggibile, nomeDominio } from "./dominio.js";
 import { visibili } from "./filtri.js";
 import { aggiornaMappa, alternaMappa } from "./mappa.js";
 import { lingua, locale, t } from "./lingua.js";
@@ -23,7 +24,7 @@ const mese = (m) => `${mesi()[(m % 100) - 1]} ${Math.floor(m / 100)}`;
 export function inTabella() {
   const q = $("#search").value.toLocaleLowerCase(locale()).trim();
   return visibili(corrente).filter((r) => (!stato || r.stato === stato)
-    && [r.nome, r.citta, r.cap, r.numero, r.piva, r.email, r.sito].join(" ").toLocaleLowerCase(locale()).includes(q));
+    && [r.nome, r.citta, r.cap, r.numero, r.piva, r.email, r.sito, indirizzoLeggibile(r.sito)].join(" ").toLocaleLowerCase(locale()).includes(q));
 }
 
 export function titolo(c) {
@@ -52,7 +53,7 @@ function riga(r, k) {
   const iniziali = r.nome.split(/[\s-]+/).slice(0, 2).map((p) => p.charAt(0)).join("").toUpperCase();
   const luogo = [r.cap, r.citta, paese(r.paese)].filter(Boolean).join(" ");
   const contatti = [r.email, r.telefono].filter(Boolean)[0] ?? "";
-  const sito = URL.canParse(r.sito) ? new URL(r.sito).hostname.replace(/^www\./, "") : "";
+  const sito = URL.canParse(r.sito) ? nomeDominio(new URL(r.sito).hostname.replace(/^www\./, "")) : "";
   const mesi = !r.mesi.length ? "" : r.mesi.length === 1 ? t("Importa in 1 mese") : t("Importa in {n} mesi", { n: r.mesi.length });
   const google = r.solo_google ? "Google Maps" : "";
   const giudizio = { incerta: t("Da confermare"), non_pertinente: t("Scartata") }[r.pertinenza];
@@ -104,7 +105,7 @@ const ospite = (u) => { try { return /^https?:\/\//.test(u ?? "") ? new URL(u).h
 
 /** Anteprima del sito dalle pagine già lette: immagine o icona, titolo e descrizione breve. */
 function anteprima(r) {
-  const host = ospite(r.sito);
+  const host = nomeDominio(ospite(r.sito));
   if (!host || !(r.sito_titolo || r.sito_immagine || r.sito_icona || r.descrizione)) return "";
   const immagine = sicura(r.sito_immagine) || sicura(r.sito_icona);
   const testo = (r.descrizione ?? "").length > 200 ? `${r.descrizione.slice(0, 199)}…` : r.descrizione ?? "";
@@ -177,7 +178,7 @@ export function scheda(r) {
     [t("Pertinenza"), r.pertinenza && `${giudizi[r.pertinenza]}: ${r.perche}`], [t("Mesi di importazione"), r.mesi.map(mese).join(", ")], [t("Email"), r.email], [t("Telefono"), r.telefono]]
     .filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${frase(v)}</dd>`).join("");
   const social = profili(r) ? `<dt>${t("Profili")}</dt><dd>${profili(r)}</dd>` : "";
-  const sito = r.sito ? `<dt>${t("Sito")}</dt><dd>${link(r.sito, esc(r.sito))}${r.sito_confermato ? "" : `<small>${t("Da confermare: il sito non riporta un numero o un indirizzo dell’impresa.")}</small>`}</dd>` : "";
+  const sito = r.sito ? `<dt>${t("Sito")}</dt><dd>${link(r.sito, esc(indirizzoLeggibile(r.sito)))}${r.sito_confermato ? "" : `<small>${t("Da confermare: il sito non riporta un numero o un indirizzo dell’impresa.")}</small>`}</dd>` : "";
   apriPannello(t("Scheda impresa"), `${etichetta(r.stato)}<h2>${esc(r.nome)}</h2><p>${frase(r.motivo)}</p>
 ${r.descrizione ? `<p class="citata">${frase(r.descrizione)}</p>` : ""}<dl>${voci}${sito}${social}</dl><h3>${t("Fonti")}</h3>${anteprima(r)}${mappa(r)}${
     chiaveMappa && r.google_id ? `<div class="ref" id="google-dati" data-id="${esc(r.google_id)}" hidden></div>` : ""}${
