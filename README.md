@@ -8,6 +8,10 @@ Scout builds lists of companies from a conversation. You write what you need ("c
 
 Live instance: [scout.pallanca.net](https://scout.pallanca.net) (login required).
 
+<p align="center"><img src="docs/img/demo.gif" alt="Scout demo: a request in chat for coffee roasters in Finland returns a list of verified companies from the Finnish register, then opens one company card" width="100%"></p>
+
+*The interface is in Italian for now; English is on the roadmap ([#8](https://github.com/therealpan/scout/issues/8)).*
+
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
 
 ## What it does
@@ -16,6 +20,11 @@ Live instance: [scout.pallanca.net](https://scout.pallanca.net) (login required)
 2. **Finds companies in official sources.** National business registers, customs data and open data (see [Coverage](#coverage)). For countries without an integrated register, Scout looks for official open data, tests it and proposes it as a new source.
 3. **Checks relevance per company.** Each candidate is judged against the intent of the request. For doubtful cases Scout reads the company website before it answers.
 4. **Enriches and exports.** Website, social profiles and map; export to CSV, XLSX, PDF or JSON.
+
+<p align="center">
+  <img src="docs/img/scout-lista.webp" alt="List of verified Finnish coffee roasters with register status" width="49%">
+  <img src="docs/img/scout-scheda.webp" alt="Company card with register number, VAT number, address, activity code and sources" width="49%">
+</p>
 
 ```mermaid
 flowchart LR
