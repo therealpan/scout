@@ -1,7 +1,5 @@
 # Contributing to Scout
 
-[Italiano](CONTRIBUTING.it.md)
-
 Thank you for helping. This file tells you how to propose a change that can be merged quickly.
 
 ## Before you start

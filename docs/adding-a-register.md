@@ -1,7 +1,5 @@
 # Adding a national business register
 
-[Italiano](aggiungere-un-registro.md)
-
 This guide shows how to add a country register to Scout. The Norwegian register (Brønnøysund) in `app/registri.py` is the reference example.
 
 ## Before you start
