@@ -139,11 +139,13 @@ class Impostazioni(Base):
     # Dati di Google aperti in scheda: valutazione, recensioni e orari; foto principale.
     # Scheda Google (Places UI Kit): 10.000 aperture gratis al mese, il tetto resta sotto.
     google_scheda_mese: Annotated[int, Field(ge=0, le=100000)] = 9000
+    esporta_giorno: Annotated[int, Field(ge=0, le=10000)] = 200
     guest_attivo: bool = True
     guest_limite: Annotated[int, Field(ge=0, le=1000)] = 3
     guest_periodo: Periodo = "mai"
     guest_chiavi_comuni: bool = True
     guest_risultati: Annotated[int, Field(ge=5, le=500)] = 50
+    guest_esporta_giorno: Annotated[int, Field(ge=0, le=1000)] = 5
 
     def attiva(self, fonte: str) -> bool:
         return self.fonti.get(fonte, True)

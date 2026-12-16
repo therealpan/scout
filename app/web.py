@@ -170,8 +170,13 @@ def salute(deposito: Deposito, imp: Imp) -> dict[str, bool]:
         # La versione pubblicata fa parte della chiave: ogni pubblicazione si prova da capo.
         attivo = f"{imp.modello}@{os.getenv('VERCEL_DEPLOYMENT_ID', '')}"
     with usa(comune):
-        if _prenota_salute(deposito, attivo) and attivo and dialogo.prova_modello(imp):
-            aggiorna(deposito, "salute.json", lambda d: d.update(risponde=True))
+        if _prenota_salute(deposito, attivo) and attivo and modello_ai.raggiungibile(imp.modello):
+            # Vale solo se nel frattempo nessuno ha cambiato modello o versione.
+            aggiorna(
+                deposito,
+                "salute.json",
+                lambda d: d.update(risponde=True) if testo(d, "modello") == attivo else None,
+            )
     dato, _ = deposito.leggi("salute.json")
     return {
         "archivio": True,
@@ -366,7 +371,7 @@ class Esportazione(BaseModel):
 
 
 @rotte.post("/esporta")
-def scarica(dati: Esportazione, _: Chi, imp: Imp) -> Response:
+def scarica(dati: Esportazione, chi: Chi, deposito: Deposito, imp: Imp) -> Response:
     if dati.formato not in imp.formati:
         raise Rifiutato(403, "Formato non attivo.")
     if not all(accesso.impresa_autentica(i) for i in dati.imprese):
@@ -374,6 +379,8 @@ def scarica(dati: Esportazione, _: Chi, imp: Imp) -> Response:
     contenuto = esporta.crea(dati.formato, dati.imprese, dati.criteri)
     if len(contenuto) > PESO_RICHIESTA:
         raise Rifiutato(413, TROPPO_GRANDE)
+    # Conta solo i file consegnati: un file troppo grande non consuma il tetto.
+    accesso.conta_esportazione(deposito, imp, chi)
     nome = f"scout-{time.strftime('%Y-%m-%d')}.{dati.formato}"
     return Response(
         contenuto,
@@ -411,6 +418,10 @@ Servizio = Annotated[str, Depends(servizio_noto)]
 def salva_chiave(
     servizio: Servizio, nuova: personali.NuovaChiave, chi: Chi, deposito: Deposito, imp: Imp
 ) -> dict[str, object]:
+    if personali.condiviso(chi):
+        raise Rifiutato(
+            403, "L'account guest è condiviso: usa le chiavi comuni e non ne salva di proprie."
+        )
     # Prima la prova: un refuso non cancella la chiave che funziona.
     esito, frase = personali.prova_chiave(servizio, nuova.valore)
     if esito != "rifiutata":
@@ -420,6 +431,8 @@ def salva_chiave(
 
 @rotte.delete("/personali/chiavi/{servizio}")
 def elimina_chiave(servizio: Servizio, chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
+    if personali.condiviso(chi):
+        raise Rifiutato(403, "L'account guest è condiviso e non ha chiavi proprie.")
     personali.elimina_chiave(deposito, chi, servizio)
     return personali.scheda(deposito, chi, imp)
 

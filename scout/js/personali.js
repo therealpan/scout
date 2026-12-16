@@ -3,7 +3,7 @@ import { $, avvisa, esc, frase, json } from "./comune.js";
 
 const GUIDE = {
   openrouter: ["Interpreta le tue richieste.", "https://openrouter.ai/settings/keys"],
-  google: ["Trova imprese su Google Maps. Serve «Places API (New)» con fatturazione attiva.", "https://console.cloud.google.com/google/maps-apis/credentials"],
+  google: ["Trova imprese su Google Maps. Serve «Places API (New)» con fatturazione attiva: limita la chiave a questa sola API.", "https://console.cloud.google.com/google/maps-apis/credentials"],
   companies_house: ["Registro imprese britannico, gratuito.", "https://developer.company-information.service.gov.uk/manage-applications"],
   infocamere: ["Registro imprese italiano, per codice fiscale.", "https://accessoallebanchedati.registroimprese.it/"],
   exa: ["Ricerca web a consumo, usata quando le altre fonti non trovano nulla.", "https://dashboard.exa.ai/api-keys"],
@@ -24,16 +24,22 @@ const riga = (c) => `<form class="chiave" data-servizio="${c.codice}">
 
 const conto = (d) => (d.google_usate === null ? "" : `Chiamate a Google di questo mese: <b>${d.google_usate}</b>`);
 
+const EMAIL = (d) => `<label>Email di contatto<input type="email" name="email" value="${esc(d.email)}" maxlength="120" autocomplete="email"></label>
+<p>Facoltativa. Scout la indica ai registri e ai siti che consulta per te, così chi li gestisce può contattarti.</p>`;
+
+const CHIAVI = (d) => `<div class="modulo"><h3>Le tue chiavi</h3><p>Valgono solo per le tue ricerche. Sono cifrate sul server e dopo il salvataggio si vedono soltanto le ultime quattro cifre.</p>
+<p id="conto-google">${conto(d)}</p></div><div id="chiavi">${d.chiavi.map(riga).join("")}</div>`;
+
+const CONDIVISO = (d) => `<div class="modulo"><h3>Chiavi</h3><p>L’account guest è condiviso: non conserva chiavi né email personali. ${d.chiavi.some((c) => c.comune) ? "Usa le chiavi comuni." : "Le chiavi comuni non sono attive per il guest."}</p></div>`;
+
 export function sezionePersonale(d) {
   return `<section id="personali"><form id="profilo" class="modulo"><h3>Il tuo profilo</h3>
-<label>Email di contatto<input type="email" name="email" value="${esc(d.email)}" maxlength="120" autocomplete="email"></label>
-<p>Facoltativa. Scout la indica ai registri e ai siti che consulta per te, così chi li gestisce può contattarti.</p>
+${d.condiviso ? "" : EMAIL(d)}
 <label>Modello<input name="modello" list="modelli-miei" value="${esc(d.modello)}" placeholder="${esc(d.modello_comune)}" maxlength="100" pattern="[\\w.\\-]+/[\\w.:\\-]+" title="Formato: fornitore/modello"></label>
 <datalist id="modelli-miei">${d.modelli.map((m) => `<option value="${esc(m)}">`).join("")}</datalist>
-<p>Lascia vuoto per usare quello predefinito. Con la tua chiave OpenRouter puoi indicare qualsiasi modello.</p>
+<p>Lascia vuoto per usare quello predefinito. ${d.condiviso ? "La scelta vale per tutti gli ospiti." : "Con la tua chiave OpenRouter puoi indicare qualsiasi modello."}</p>
 <button class="primary">Salva profilo</button></form>
-<div class="modulo"><h3>Le tue chiavi</h3><p>Valgono solo per le tue ricerche. Sono cifrate sul server e dopo il salvataggio si vedono soltanto le ultime quattro cifre.</p>
-<p id="conto-google">${conto(d)}</p></div><div id="chiavi">${d.chiavi.map(riga).join("")}</div></section>`;
+${d.condiviso ? CONDIVISO(d) : CHIAVI(d)}</section>`;
 }
 
 /** Cambia solo la riga toccata: ciò che si sta scrivendo altrove resta. */
@@ -47,10 +53,11 @@ export function attivaPersonale() {
     e.preventDefault();
     const { email, modello } = e.target.elements;
     try {
-      await json("personali", { email: email.value.trim(), modello: modello.value.trim() }, { metodo: "PUT" });
+      await json("personali", { email: email?.value.trim() ?? "", modello: modello.value.trim() }, { metodo: "PUT" });
       avvisa("Profilo salvato.");
     } catch (errore) { avvisa(errore.message); }
   };
+  if (!$("#chiavi")) return;
   $("#chiavi").onsubmit = async (e) => {
     e.preventDefault();
     const { servizio } = e.target.dataset;

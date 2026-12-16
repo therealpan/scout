@@ -1,7 +1,6 @@
 # pyright: strict
 """Conversazione: da un messaggio ai criteri e all'azione da eseguire."""
 
-import logging
 import re
 from typing import Annotated, Literal, cast
 
@@ -428,33 +427,3 @@ def rispondi(m: Messaggio, imp: Impostazioni) -> Risposta:
     if not lettura.campi:
         return _non_capito(m)
     return _componi(m, lettura.campi, "regole")
-
-
-PROVA = (
-    "Un mio cliente fa sedute ergonomiche per uffici, chi potrebbe comprarle in Austria?",
-    "e in Repubblica Ceca?",
-)
-# Ingrosso di mobili per ufficio e di mobili: un modello che propone altro non è affidabile sui codici.
-PROVA_NACE = ("46.65", "46.47")
-
-
-def prova_modello(imp: Impostazioni) -> bool:
-    """Conversazione fissa di controllo, senza ricerca: vero se il modello interpreta entrambe le frasi."""
-    criteri, storia, esiti = Criteri(), list[Battuta](), list[bool]()
-    for frase in PROVA:
-        r = rispondi(Messaggio(testo=frase, sospeso=criteri, storia=storia), imp)
-        logging.info(
-            "prova modello: «%s» -> %s «%s»",
-            frase,
-            r.azione,
-            f"{r.testo} termine={r.criteri.termine}",
-        )
-        criteri = r.criteri
-        storia += [Battuta(da="utente", testo=frase), Battuta(da="scout", testo=r.testo)]
-        esiti.append(
-            r.motore == imp.modello
-            and r.azione == "cerca"
-            and r.criteri.nace in PROVA_NACE
-            and parola_utile(r.criteri.termine)
-        )
-    return all(esiti)

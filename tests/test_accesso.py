@@ -3,11 +3,12 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
+import httpx
 import pytest
 from conftest import PASSWORD
 from fastapi.testclient import TestClient
 
-from app import accesso, dialogo, dipendenze, modello_ai, ricerca, web
+from app import accesso, dipendenze, modello_ai, ricerca, web
 from app.accesso import Rifiutato
 from app.archivio import ArchivioFile
 from app.fonti_base import Ricerca
@@ -248,21 +249,26 @@ def test_file_oltre_il_limite_spiegato(
     assert r.status_code == 413 and "filtro" in r.json()["errore"]
 
 
-def test_salute_prova_il_modello_una_volta_sola(
+def test_salute_non_chiama_mai_il_modello(
     cliente: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    chiamate: list[str] = []
+    indirizzi: list[str] = []
 
-    def finto(frase: str, _c: object, _m: str, _s: object) -> dict[str, object]:
-        chiamate.append(frase)
-        return {"prodotto": "sedie per ufficio", "nace": "46.65", "termine": "stuhl"}
+    def finto_get(url: str, **_: object) -> httpx.Response:
+        indirizzi.append(url)
+        dato = {"data": {"endpoints": [{"name": "uno"}]}} if url.endswith("/endpoints") else {}
+        return httpx.Response(200, json=dato, request=httpx.Request("GET", url))
+
+    def a_pagamento(*_: object, **__: object) -> object:
+        raise AssertionError("il controllo di salute non deve chiamare il modello")
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "prova")
-    monkeypatch.setattr(modello_ai, "interpreta", finto)
+    monkeypatch.setattr(modello_ai.httpx, "get", finto_get)
+    monkeypatch.setattr(modello_ai.httpx, "post", a_pagamento)
     with ThreadPoolExecutor(8) as gruppo:
         list(gruppo.map(lambda _: cliente.get("/scout/api/salute"), range(8)))
     assert cliente.get("/scout/api/salute").json()["modello"] is True
-    assert chiamate == list(dialogo.PROVA)
+    assert len(indirizzi) == 2 and indirizzi[0].endswith("/key")
 
 
 @pytest.mark.parametrize(
@@ -271,3 +277,29 @@ def test_salute_prova_il_modello_una_volta_sola(
 def test_ospiti_ammessi(cliente: TestClient, ospite: str, atteso: int) -> None:
     r = cliente.get(f"https://{ospite}/scout/api/salute", headers={"host": ospite})
     assert r.status_code == atteso
+
+
+def test_esportazioni_con_tetto_giornaliero(cliente: TestClient, deposito: ArchivioFile) -> None:
+    deposito.scrivi("impostazioni.json", Impostazioni(guest_esporta_giorno=2).model_dump(), "")
+    entra(cliente, "guest")
+    riga = accesso.firma_impresa(impresa()).model_dump()
+    corpo = {"criteri": {}, "imprese": [riga], "formato": "csv"}
+    esiti = [cliente.post("/scout/api/esporta", json=corpo).status_code for _ in range(3)]
+    assert esiti == [200, 200, 429]
+
+
+def test_esportazione_troppo_grande_non_consuma_il_tetto(
+    cliente: TestClient, deposito: ArchivioFile, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    deposito.scrivi("impostazioni.json", Impostazioni(guest_esporta_giorno=1).model_dump(), "")
+    entra(cliente, "guest")
+    corpo = {
+        "criteri": {},
+        "imprese": [accesso.firma_impresa(impresa()).model_dump()],
+        "formato": "csv",
+    }
+    crea = web.esporta.crea
+    monkeypatch.setattr(web.esporta, "crea", lambda *_: b"x" * (web.PESO_RICHIESTA + 1))
+    assert cliente.post("/scout/api/esporta", json=corpo).status_code == 413
+    monkeypatch.setattr(web.esporta, "crea", crea)
+    assert cliente.post("/scout/api/esporta", json=corpo).status_code == 200

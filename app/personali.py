@@ -44,6 +44,11 @@ class NuovaChiave(BaseModel):
     ]
 
 
+def condiviso(chi: Utente) -> bool:
+    """Il guest è un account condiviso: chiavi ed email salvate le vedrebbe chiunque altro entri."""
+    return chi == "guest"
+
+
 def _nome(chi: Utente) -> str:
     return f"personale-{chi}.json"
 
@@ -80,6 +85,9 @@ def mazzo_di(archivio: Archivio, chi: Utente, imp: Impostazioni) -> Mazzo:
     dato, _ = archivio.leggi(_nome(chi))
     personali: dict[str, str] = {}
     vecchie = False
+    if condiviso(chi):
+        # Chiavi ed email salvate prima di questa regola restano cifrate e inutilizzate.
+        dato = {"modello": testo(dato, "modello")}
     for servizio in SERVIZI:
         cifrata = testo(_cifrate(dato), servizio)
         aperta = cassaforte.apri(cifrata, f"{chi}/{servizio}") if cifrata else ""
@@ -108,7 +116,7 @@ def modello_ammesso(m: Mazzo, modello: str) -> bool:
 def scheda(archivio: Archivio, chi: Utente, imp: Impostazioni) -> dict[str, object]:
     """Ciò che il browser può sapere: di ogni chiave soltanto le ultime quattro cifre."""
     m = mazzo_di(archivio, chi, imp)
-    dato, _ = archivio.leggi(_nome(chi))
+    dato = {} if condiviso(chi) else archivio.leggi(_nome(chi))[0]
     with usa(m):
         usate = uso_google(archivio) if chiave("google") else None
     return {
@@ -117,6 +125,7 @@ def scheda(archivio: Archivio, chi: Utente, imp: Impostazioni) -> dict[str, obje
         "modelli": modello_ai.MODELLI,
         "google_usate": usate,
         "modello_comune": imp.modello,
+        "condiviso": condiviso(chi),
         "chiavi": [
             {
                 "codice": codice,
@@ -131,7 +140,8 @@ def scheda(archivio: Archivio, chi: Utente, imp: Impostazioni) -> dict[str, obje
 
 
 def salva_profilo(archivio: Archivio, chi: Utente, nuovo: Profilo) -> None:
-    aggiorna(archivio, _nome(chi), lambda d: d.update(nuovo.model_dump()))
+    campi = nuovo.model_dump(include={"modello"} if condiviso(chi) else None)
+    aggiorna(archivio, _nome(chi), lambda d: d.update(campi))
 
 
 def salva_chiave(archivio: Archivio, chi: Utente, servizio: str, valore: str) -> None:
@@ -173,8 +183,10 @@ MOTIVI = {
     "BILLING_DISABLED": "sul progetto Google Cloud manca la fatturazione. Collegala e la chiave funzionerà.",
     "SERVICE_DISABLED": "sul progetto Google Cloud va attivata «Places API (New)».",
     "API_KEY_SERVICE_BLOCKED": "le restrizioni della chiave escludono «Places API (New)».",
-    "API_KEY_HTTP_REFERRER_BLOCKED": "la chiave è limitata a siti web. Togli quella restrizione.",
-    "API_KEY_IP_ADDRESS_BLOCKED": "la chiave è limitata ad alcuni indirizzi IP. Togli quel limite.",
+    "API_KEY_HTTP_REFERRER_BLOCKED": "la chiave è limitata a siti web, quindi funziona solo nel "
+    "browser. Scout la usa dal server: crea una chiave dedicata, limitata alla sola «Places API (New)».",
+    "API_KEY_IP_ADDRESS_BLOCKED": "la chiave è limitata ad alcuni indirizzi IP che non includono "
+    "Scout. Crea per Scout una chiave limitata alla sola «Places API (New)».",
 }
 
 

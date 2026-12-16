@@ -206,3 +206,22 @@ def ricerche_guest(archivio: Archivio, imp: Impostazioni) -> int:
 
 def azzera_guest(archivio: Archivio) -> None:
     aggiorna(archivio, "guest.json", lambda dato: dato.clear())
+
+
+def conta_esportazione(archivio: Archivio, imp: Impostazioni, chi: Utente) -> None:
+    """Un file esportato in più per oggi. Oltre il tetto dell'utente rifiuta senza scrivere."""
+    tetto = imp.guest_esporta_giorno if chi == "guest" else imp.esporta_giorno
+
+    def modifica(dato: Json) -> None:
+        # La data si legge a ogni tentativo: un nuovo tentativo dopo mezzanotte non torna a ieri.
+        oggi = _inizio_periodo("giorno")
+        fatti = cast(Json, nodo(dato, "fatti") or {}) if testo(dato, "giorno") == oggi else {}
+        nuovo = intero(fatti, chi) + 1
+        if nuovo > tetto:
+            raise Rifiutato(
+                429, "Hai raggiunto il numero di file esportabili oggi. Riprova domani."
+            )
+        dato.clear()
+        dato.update(giorno=oggi, fatti=fatti | {chi: nuovo})
+
+    aggiorna(archivio, "esportazioni.json", modifica)
