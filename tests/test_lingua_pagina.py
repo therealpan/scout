@@ -91,3 +91,36 @@ def test_traduzione_nella_pagina() -> None:
         "console.log(JSON.stringify([...prima, l.scelta(), l.lingua()]));"
     )
     assert node(codice) == ["constructor", "Export", "List (3)", "en", "", "it"]
+
+
+def test_virgolette_inglesi() -> None:
+    """In inglese le citazioni usano “ ”, non le caporali italiane."""
+    server = json.loads(
+        (Path(__file__).parent.parent / "app" / "dati" / "en.json").read_text(encoding="utf-8")
+    )
+    caporali = [v for v in [*catalogo().values(), *server.values()] if "«" in v or "»" in v]
+    assert not caporali, caporali
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node non installato")
+def test_domini_leggibili() -> None:
+    """xn-- diventa leggibile; alfabeti mescolati, cirillico ed etichette non valide restano come sono."""
+    from tests.test_settore import node
+
+    codice = (
+        "const d = await import('./scout/js/dominio.js');"
+        "console.log(JSON.stringify([d.nomeDominio('xn--grden-mra.fi'), d.nomeDominio('www.xn--mnchen-3ya.de'),"
+        "d.nomeDominio('xn--80ak6aa92e.com'), d.nomeDominio('xn--pple-43d.com'), d.nomeDominio('xn--zz!.it'),"
+        "d.indirizzoLeggibile('https://xn--grden-mra.fi/kontakt?x=1'), d.indirizzoLeggibile('mailto:a@b.it'),"
+        "d.nomeDominio('example.com')]));"
+    )
+    assert node(codice) == [
+        "gården.fi",
+        "www.münchen.de",
+        "xn--80ak6aa92e.com",
+        "xn--pple-43d.com",
+        "xn--zz!.it",
+        "https://gården.fi/kontakt?x=1",
+        "mailto:a@b.it",
+        "example.com",
+    ]
