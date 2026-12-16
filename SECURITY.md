@@ -14,10 +14,3 @@ In scope: the code in this repository, including authentication, session signing
 
 Out of scope: denial of service by volume, and vulnerabilities in third-party services that Scout calls.
 
----
-
-## Italiano
-
-**Segnalare una vulnerabilità.** Non aprire una issue pubblica per un problema di sicurezza. Usa la segnalazione privata di GitHub: scheda **Security**, poi **Report a vulnerability**. Indica i passi per riprodurre il problema e il suo impatto. La prima risposta arriva entro 7 giorni.
-
-**Ambito.** Compresi: il codice di questo repository, inclusi accesso, firma delle sessioni, cifratura delle chiavi personali e gestione dei dati delle fonti esterne. Esclusi: blocco del servizio per volume di richieste e vulnerabilità dei servizi esterni chiamati da Scout.

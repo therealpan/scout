@@ -8,7 +8,7 @@ Scout builds lists of companies from a conversation. You write what you need ("c
 
 Live instance: [scout.pallanca.net](https://scout.pallanca.net) (login required).
 
-[Italiano](README.it.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
 
 ## What it does
 
