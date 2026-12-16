@@ -1,5 +1,5 @@
 fastapi==0.135.2
-httpx==0.28.1
+httpx==0.29.0
 beautifulsoup4==4.14.3
 defusedxml==0.7.1
 python-multipart==0.0.34
