@@ -239,3 +239,22 @@ def test_escludere_un_nome_breve_non_toglie_il_simile() -> None:
         ["AVI Srl", "Avis Italia", "Pharmacy Ltd"],
         ["AVI Srl", "Avis Italia"],
     ]
+
+
+def test_fabbrica_classificata_come_negozio_resta_produttore(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    righe = [
+        Impresa(nome="Rossi - Fabbrica divani", paese="IT", attivita="Negozio di mobili"),
+        Impresa(nome="Bianchi Arredamenti", paese="IT", attivita="Negozio di mobili"),
+        Impresa(nome="Verdi produzione letti", paese="IT", attivita="Negozio di mobili"),
+    ]
+    giudizi = [{"n": 0, "esito": "pertinente", "motivo": "fabbrica"}, {"n": 1, "esito": "pertinente", "motivo": "?"}, {"n": 2, "esito": "incerta", "motivo": "?"}]  # fmt: skip
+    monkeypatch.setattr(pertinenza, "chiedi", lambda *_, **__: {"giudizi": giudizi})
+    mobili = Criteri(ruolo="supplier", prodotto="mobili")
+    with usa(Mazzo("admin", comuni={"openrouter": "chiave-di-prova"})):
+        fatte = pertinenza.giudica(mobili, righe, "m")
+        clienti = pertinenza.giudica(mobili.model_copy(update={"ruolo": "buyer"}), righe, "m")
+    # Solo il nome che dichiara la produzione, con il giudizio che la conferma, cambia l'etichetta.
+    assert [i.attivita for i in fatte] == ["Produttore", "Negozio di mobili", "Negozio di mobili"]
+    assert all(i.attivita == "Negozio di mobili" for i in clienti)

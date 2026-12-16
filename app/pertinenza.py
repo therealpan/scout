@@ -90,6 +90,12 @@ SCHEMA: dict[str, object] = {
     "required": ["giudizi"],
     "additionalProperties": False,
 }
+# Google chiama «negozio» anche la fabbrica con lo spaccio: se il nome dichiara la produzione e il
+# giudizio la conferma, l'etichetta non deve dire il contrario. I veri negozi non passano il giudizio.
+NEGOZIO = re.compile(r"\b(negozio|shop|store)\b", re.IGNORECASE)
+PRODUZIONE = re.compile(
+    r"fabbric|produzion|produttor|mobilifici|falegnam|factory|manufactur", re.IGNORECASE
+)
 CHI = {
     "supplier": "produttori",
     "buyer": "clienti all'ingrosso: importatori, distributori, grossisti, rivenditori",
@@ -164,8 +170,21 @@ def giudica(
     for lotto, giudizi in zip(lotti, esiti, strict=True):
         for k, i in enumerate(lotto):
             esito, motivo = giudizi.get(k, (i.pertinenza or "incerta", i.perche or t(MANCA)))
-            giudicate.append(i.model_copy(update={"pertinenza": esito, "perche": motivo}))
+            attivita = _etichetta(c, i, esito)
+            giudicate.append(
+                i.model_copy(update={"pertinenza": esito, "perche": motivo, "attivita": attivita})
+            )
     return giudicate
+
+
+def _etichetta(c: Criteri, i: Impresa, esito: Esito) -> str:
+    """L'attività mostrata: «Produttore» per la fabbrica che Google classifica come negozio."""
+    fabbrica = NEGOZIO.search(i.attivita) and PRODUZIONE.search(i.nome)
+    return (
+        t("Produttore")
+        if c.ruolo == "supplier" and esito == "pertinente" and fabbrica
+        else i.attivita
+    )
 
 
 @dataclass
