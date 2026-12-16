@@ -1,0 +1,39 @@
+# Regole PiirZ per il codice Python. Fonte: kit qualità PiirZ
+# Il debito del codice precedente sta in qualita/debito.json, non qui: questo file
+# descrive la regola, il cricchetto dice dove non è ancora rispettata.
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations", "output", "tmp", "dist", "models"]
+
+[lint]
+select = [
+    "E", "F",   # errori e nomi non usati
+    "I",        # ordine degli import
+    "B",        # trappole note
+    "UP",       # sintassi superata
+    "SIM",      # semplificazioni
+    "C90",      # complessità ciclomatica
+    "PLR",      # soglie: argomenti, rami, istruzioni
+    "RUF",      # regole proprie di ruff, noqa inutili compresi
+    "S",        # sicurezza
+]
+ignore = [
+    "E501",     # la lunghezza la decide il formatter
+]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pylint]
+max-args = 5
+max-branches = 12
+max-statements = 50
+max-returns = 6
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004", "PLR0913"]
+"scripts/**" = ["S603", "S607"]
+"qualita/**" = ["S603", "S607"]   # il cricchetto lancia altri strumenti: è il suo mestiere
+
+[format]
+quote-style = "double"

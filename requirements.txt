@@ -1,0 +1,9 @@
+fastapi==0.135.2
+httpx==0.28.1
+beautifulsoup4==4.14.3
+defusedxml==0.7.1
+python-multipart==0.0.34
+openpyxl==3.1.5
+fpdf2==2.9.0
+tzdata==2026.6
+cryptography==51.0.1

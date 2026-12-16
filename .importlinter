@@ -1,0 +1,23 @@
+# Confini fra moduli. Uno strato può importare solo da quelli sotto di lui.
+[importlinter]
+root_package = app
+
+[importlinter:contract:strati]
+name = Strati: web, dialogo e ricerca, fonti, rete, modelli
+type = layers
+layers =
+    app.web
+    app.web_fonti
+    app.dipendenze
+    app.personali
+    app.cassaforte
+    app.dialogo | app.verifica | app.esporta | app.accesso | app.ricerca | app.pertinenza | app.google_scheda
+    app.scoperta
+    app.liberi
+    app.portali
+    app.interprete | app.modello_ai | app.hvd
+    app.dogane | app.registri | app.catalogo | app.registri_uk_lei | app.territorio | app.osm_nomi | app.sito
+    app.fonti_base | app.archivio | app.zone_it
+    app.prodotti
+    app.rete | app.modelli
+    app.json_sicuro | app.mazzo

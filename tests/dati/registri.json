@@ -1,0 +1,5327 @@
+{
+ "FR": {
+  "results": [
+   {
+    "siren": "056805757",
+    "siren_conserve": null,
+    "nom_complet": "TORREFACTION NOAILLES",
+    "nom_raison_sociale": "TORREFACTION NOAILLES",
+    "sigle": null,
+    "nombre_etablissements": 21,
+    "nombre_etablissements_ouverts": 6,
+    "siege": {
+     "a_opco": true,
+     "activite_principale": "47.29Z",
+     "activite_principale_naf25": "47.27H",
+     "activite_principale_registre_metier": null,
+     "annee_tranche_effectif_salarie": "2024",
+     "adresse": "Example Street 1",
+     "caractere_employeur": "O",
+     "cedex": null,
+     "code_pays_etranger": null,
+     "code_postal": "13010",
+     "commune": "13210",
+     "complement_adresse": "Example Street 1",
+     "coordonnees": "43.278518365,5.4090749427",
+     "date_creation": "2003-01-01",
+     "date_debut_activite": null,
+     "date_fermeture": null,
+     "date_mise_a_jour": null,
+     "date_mise_a_jour_insee": "2025-12-06T03:35:03",
+     "departement": "13",
+     "distribution_speciale": null,
+     "epci": "200054807",
+     "est_siege": true,
+     "etat_administratif": "A",
+     "geo_adresse": null,
+     "geo_id": null,
+     "indice_repetition": null,
+     "latitude": "43.278518365",
+     "libelle_cedex": null,
+     "libelle_commune": "MARSEILLE",
+     "libelle_commune_etranger": null,
+     "libelle_pays_etranger": null,
+     "libelle_voie": "SAINT JEAN",
+     "liste_enseignes": null,
+     "liste_finess": null,
+     "liste_id_bio": null,
+     "liste_idcc": [
+      "2216"
+     ],
+     "liste_id_organisme_formation": null,
+     "liste_rge": null,
+     "liste_uai": null,
+     "longitude": "5.4090749427",
+     "nom_commercial": null,
+     "numero_voie": "68",
+     "dernier_numero_voie": null,
+     "region": "93",
+     "siret": "05680575700178",
+     "statut_diffusion_etablissement": "O",
+     "tranche_effectif_salarie": "03",
+     "type_voie": "BOULEVARD"
+    },
+    "activite_principale": "47.29Z",
+    "activite_principale_naf25": "47.27H",
+    "categorie_entreprise": "PME",
+    "caractere_employeur": null,
+    "annee_categorie_entreprise": "2024",
+    "date_creation": "1956-01-01",
+    "date_fermeture": null,
+    "date_mise_a_jour": "2026-12-13T08:47:10",
+    "date_mise_a_jour_insee": "2025-12-06T09:24:08",
+    "date_mise_a_jour_rne": "2026-12-11T14:36:21",
+    "etat_administratif": "A",
+    "nature_juridique": "5499",
+    "section_activite_principale": "G",
+    "tranche_effectif_salarie": "12",
+    "annee_tranche_effectif_salarie": "2024",
+    "statut_diffusion": "O",
+    "opposition_diffusion_commerciale": false
+   },
+   {
+    "siren": "000000001",
+    "siren_conserve": null,
+    "nom_complet": "EXEMPLE 2",
+    "nom_raison_sociale": "EXEMPLE 2",
+    "sigle": null,
+    "nombre_etablissements": 3,
+    "nombre_etablissements_ouverts": 3,
+    "siege": {
+     "a_opco": true,
+     "activite_principale": "70.10Z",
+     "activite_principale_naf25": "70.10Y",
+     "activite_principale_registre_metier": null,
+     "annee_tranche_effectif_salarie": null,
+     "adresse": "1 RUE EXEMPLE 68420 HUSSEREN-LES-CHATEAUX",
+     "caractere_employeur": "N",
+     "cedex": null,
+     "code_pays_etranger": null,
+     "code_postal": "68420",
+     "commune": "68150",
+     "complement_adresse": null,
+     "coordonnees": null,
+     "date_creation": "2023-09-19",
+     "date_debut_activite": null,
+     "date_fermeture": null,
+     "date_mise_a_jour": null,
+     "date_mise_a_jour_insee": "2025-12-05T17:10:14",
+     "departement": "68",
+     "distribution_speciale": null,
+     "epci": "246800494",
+     "est_siege": true,
+     "etat_administratif": "A",
+     "geo_adresse": "1 RUE EXEMPLE 68420 HUSSEREN-LES-CHATEAUX",
+     "geo_id": null,
+     "indice_repetition": null,
+     "latitude": null,
+     "libelle_cedex": null,
+     "libelle_commune": "HUSSEREN-LES-CHATEAUX",
+     "libelle_commune_etranger": null,
+     "libelle_pays_etranger": null,
+     "libelle_voie": "EXEMPLE",
+     "liste_enseignes": null,
+     "liste_finess": null,
+     "liste_id_bio": [
+      302121
+     ],
+     "liste_idcc": null,
+     "liste_id_organisme_formation": null,
+     "liste_rge": null,
+     "liste_uai": null,
+     "longitude": null,
+     "nom_commercial": null,
+     "numero_voie": "1",
+     "dernier_numero_voie": null,
+     "region": "44",
+     "siret": "00000000100010",
+     "statut_diffusion_etablissement": "O",
+     "tranche_effectif_salarie": "NN",
+     "type_voie": "ROUTE"
+    },
+    "activite_principale": "10.83Z",
+    "activite_principale_naf25": "10.83Y",
+    "categorie_entreprise": "PME",
+    "caractere_employeur": null,
+    "annee_categorie_entreprise": "2024",
+    "date_creation": "2023-09-19",
+    "date_fermeture": null,
+    "date_mise_a_jour": "2026-12-13T10:11:01",
+    "date_mise_a_jour_insee": "2025-12-06T11:22:29",
+    "date_mise_a_jour_rne": "2026-11-24T11:30:25",
+    "etat_administratif": "A",
+    "nature_juridique": "5499",
+    "section_activite_principale": "C",
+    "tranche_effectif_salarie": "NN",
+    "annee_tranche_effectif_salarie": null,
+    "statut_diffusion": "O",
+    "opposition_diffusion_commerciale": true
+   },
+   {
+    "siren": "510559438",
+    "siren_conserve": null,
+    "nom_complet": "TORREFACTION DE LA FORGE",
+    "nom_raison_sociale": "TORREFACTION DE LA FORGE",
+    "sigle": null,
+    "nombre_etablissements": 4,
+    "nombre_etablissements_ouverts": 3,
+    "siege": {
+     "a_opco": false,
+     "activite_principale": "70.10Z",
+     "activite_principale_naf25": "70.10Y",
+     "activite_principale_registre_metier": null,
+     "annee_tranche_effectif_salarie": null,
+     "adresse": "Example Street 1",
+     "caractere_employeur": "N",
+     "cedex": null,
+     "code_pays_etranger": null,
+     "code_postal": "13006",
+     "commune": "13206",
+     "complement_adresse": null,
+     "coordonnees": "43.2917934669668,5.37562465847296",
+     "date_creation": "2026-08-07",
+     "date_debut_activite": null,
+     "date_fermeture": null,
+     "date_mise_a_jour": null,
+     "date_mise_a_jour_insee": "2026-09-07T20:30:52",
+     "departement": "13",
+     "distribution_speciale": null,
+     "epci": "200054807",
+     "est_siege": true,
+     "etat_administratif": "A",
+     "geo_adresse": null,
+     "geo_id": null,
+     "indice_repetition": null,
+     "latitude": "43.2917934669668",
+     "libelle_cedex": null,
+     "libelle_commune": "MARSEILLE",
+     "libelle_commune_etranger": null,
+     "libelle_pays_etranger": null,
+     "libelle_voie": "GRIGNAN",
+     "liste_enseignes": null,
+     "liste_finess": null,
+     "liste_id_bio": null,
+     "liste_idcc": null,
+     "liste_id_organisme_formation": null,
+     "liste_rge": null,
+     "liste_uai": null,
+     "longitude": "5.37562465847296",
+     "nom_commercial": null,
+     "numero_voie": "55",
+     "dernier_numero_voie": null,
+     "region": "93",
+     "siret": "51055943800054",
+     "statut_diffusion_etablissement": "O",
+     "tranche_effectif_salarie": "NN",
+     "type_voie": "RUE"
+    },
+    "activite_principale": "68.20B",
+    "activite_principale_naf25": "68.20H",
+    "categorie_entreprise": "PME",
+    "caractere_employeur": null,
+    "annee_categorie_entreprise": "2024",
+    "date_creation": "2009-02-09",
+    "date_fermeture": null,
+    "date_mise_a_jour": "2026-12-13T10:15:35",
+    "date_mise_a_jour_insee": "2026-09-07T20:30:52",
+    "date_mise_a_jour_rne": "2026-11-25T04:21:11",
+    "etat_administratif": "A",
+    "nature_juridique": "5499",
+    "section_activite_principale": "L",
+    "tranche_effectif_salarie": "01",
+    "annee_tranche_effectif_salarie": "2024",
+    "statut_diffusion": "O",
+    "opposition_diffusion_commerciale": false
+   },
+   {
+    "siren": "000000003",
+    "siren_conserve": null,
+    "nom_complet": "EXEMPLE 4",
+    "nom_raison_sociale": "EXEMPLE 4",
+    "sigle": null,
+    "nombre_etablissements": 2,
+    "nombre_etablissements_ouverts": 2,
+    "siege": {
+     "a_opco": true,
+     "activite_principale": "10.83Z",
+     "activite_principale_naf25": "10.83Y",
+     "activite_principale_registre_metier": null,
+     "annee_tranche_effectif_salarie": null,
+     "adresse": "1 RUE EXEMPLE 65100 LOURDES",
+     "caractere_employeur": "N",
+     "cedex": null,
+     "code_pays_etranger": null,
+     "code_postal": "65100",
+     "commune": "65286",
+     "complement_adresse": null,
+     "coordonnees": null,
+     "date_creation": "2024-09-12",
+     "date_debut_activite": null,
+     "date_fermeture": null,
+     "date_mise_a_jour": null,
+     "date_mise_a_jour_insee": "2025-12-06T05:04:05",
+     "departement": "65",
+     "distribution_speciale": null,
+     "epci": "200069300",
+     "est_siege": true,
+     "etat_administratif": "A",
+     "geo_adresse": "1 RUE EXEMPLE 65100 LOURDES",
+     "geo_id": null,
+     "indice_repetition": null,
+     "latitude": null,
+     "libelle_cedex": null,
+     "libelle_commune": "LOURDES",
+     "libelle_commune_etranger": null,
+     "libelle_pays_etranger": null,
+     "libelle_voie": "EXEMPLE",
+     "liste_enseignes": null,
+     "liste_finess": null,
+     "liste_id_bio": null,
+     "liste_idcc": [
+      "3109"
+     ],
+     "liste_id_organisme_formation": null,
+     "liste_rge": null,
+     "liste_uai": null,
+     "longitude": null,
+     "nom_commercial": null,
+     "numero_voie": "1",
+     "dernier_numero_voie": null,
+     "region": "76",
+     "siret": "00000000300010",
+     "statut_diffusion_etablissement": "O",
+     "tranche_effectif_salarie": "NN",
+     "type_voie": "PLACE"
+    },
+    "activite_principale": "10.83Z",
+    "activite_principale_naf25": "10.83Y",
+    "categorie_entreprise": "PME",
+    "caractere_employeur": null,
+    "annee_categorie_entreprise": "2024",
+    "date_creation": "2024-09-12",
+    "date_fermeture": null,
+    "date_mise_a_jour": "2026-12-13T09:46:31",
+    "date_mise_a_jour_insee": "2025-12-06T05:22:45",
+    "date_mise_a_jour_rne": "2026-10-09T16:37:27",
+    "etat_administratif": "A",
+    "nature_juridique": "5710",
+    "section_activite_principale": "C",
+    "tranche_effectif_salarie": "NN",
+    "annee_tranche_effectif_salarie": null,
+    "statut_diffusion": "O",
+    "opposition_diffusion_commerciale": true
+   },
+   {
+    "siren": "888482825",
+    "siren_conserve": null,
+    "nom_complet": "OYO TORREFACTION",
+    "nom_raison_sociale": "OYO TORREFACTION",
+    "sigle": null,
+    "nombre_etablissements": 3,
+    "nombre_etablissements_ouverts": 2,
+    "siege": {
+     "a_opco": false,
+     "activite_principale": "10.83Z",
+     "activite_principale_naf25": "10.83Y",
+     "activite_principale_registre_metier": "1083ZZ",
+     "annee_tranche_effectif_salarie": null,
+     "adresse": "Example Street 1",
+     "caractere_employeur": "N",
+     "cedex": null,
+     "code_pays_etranger": null,
+     "code_postal": "01100",
+     "commune": "01283",
+     "complement_adresse": null,
+     "coordonnees": "46.258493951,5.6560242505",
+     "date_creation": "2023-09-05",
+     "date_debut_activite": null,
+     "date_fermeture": null,
+     "date_mise_a_jour": null,
+     "date_mise_a_jour_insee": "2025-12-05T17:24:28",
+     "departement": "01",
+     "distribution_speciale": null,
+     "epci": "200042935",
+     "est_siege": true,
+     "etat_administratif": "A",
+     "geo_adresse": null,
+     "geo_id": null,
+     "indice_repetition": null,
+     "latitude": "46.258493951",
+     "libelle_cedex": null,
+     "libelle_commune": "OYONNAX",
+     "libelle_commune_etranger": null,
+     "libelle_pays_etranger": null,
+     "libelle_voie": "CHARLES DE GAULLE",
+     "liste_enseignes": null,
+     "liste_finess": null,
+     "liste_id_bio": null,
+     "liste_idcc": null,
+     "liste_id_organisme_formation": null,
+     "liste_rge": null,
+     "liste_uai": null,
+     "longitude": "5.6560242505",
+     "nom_commercial": null,
+     "numero_voie": "11",
+     "dernier_numero_voie": null,
+     "region": "84",
+     "siret": "88848282500039",
+     "statut_diffusion_etablissement": "O",
+     "tranche_effectif_salarie": "NN",
+     "type_voie": "ESPACE"
+    },
+    "activite_principale": "10.83Z",
+    "activite_principale_naf25": "10.83Y",
+    "categorie_entreprise": "PME",
+    "caractere_employeur": null,
+    "annee_categorie_entreprise": "2024",
+    "date_creation": "2020-09-01",
+    "date_fermeture": null,
+    "date_mise_a_jour": "2026-12-13T08:57:28",
+    "date_mise_a_jour_insee": "2025-12-06T07:22:41",
+    "date_mise_a_jour_rne": "2026-11-24T11:12:31",
+    "etat_administratif": "A",
+    "nature_juridique": "5499",
+    "section_activite_principale": "C",
+    "tranche_effectif_salarie": "NN",
+    "annee_tranche_effectif_salarie": null,
+    "statut_diffusion": "O",
+    "opposition_diffusion_commerciale": false
+   },
+   {
+    "siren": "000000005",
+    "siren_conserve": null,
+    "nom_complet": "EXEMPLE 6",
+    "nom_raison_sociale": "EXEMPLE 6",
+    "sigle": null,
+    "nombre_etablissements": 2,
+    "nombre_etablissements_ouverts": 2,
+    "siege": {
+     "a_opco": false,
+     "activite_principale": "70.10Z",
+     "activite_principale_naf25": "70.10Y",
+     "activite_principale_registre_metier": null,
+     "annee_tranche_effectif_salarie": null,
+     "adresse": "1 RUE EXEMPLE 78955 CARRIERES-SOUS-POISSY",
+     "caractere_employeur": null,
+     "cedex": null,
+     "code_pays_etranger": null,
+     "code_postal": "78955",
+     "commune": "78123",
+     "complement_adresse": null,
+     "coordonnees": null,
+     "date_creation": "2026-07-01",
+     "date_debut_activite": null,
+     "date_fermeture": null,
+     "date_mise_a_jour": null,
+     "date_mise_a_jour_insee": "2026-07-22T14:30:38",
+     "departement": "78",
+     "distribution_speciale": null,
+     "epci": "200059889",
+     "est_siege": true,
+     "etat_administratif": "A",
+     "geo_adresse": "1 RUE EXEMPLE 78955 CARRIERES-SOUS-POISSY",
+     "geo_id": null,
+     "indice_repetition": null,
+     "latitude": null,
+     "libelle_cedex": null,
+     "libelle_commune": "CARRIERES-SOUS-POISSY",
+     "libelle_commune_etranger": null,
+     "libelle_pays_etranger": null,
+     "libelle_voie": "EXEMPLE",
+     "liste_enseignes": null,
+     "liste_finess": null,
+     "liste_id_bio": null,
+     "liste_idcc": null,
+     "liste_id_organisme_formation": null,
+     "liste_rge": null,
+     "liste_uai": null,
+     "longitude": null,
+     "nom_commercial": null,
+     "numero_voie": "1",
+     "dernier_numero_voie": null,
+     "region": "11",
+     "siret": "00000000500010",
+     "statut_diffusion_etablissement": "O",
+     "tranche_effectif_salarie": "NN",
+     "type_voie": "RUE"
+    },
+    "activite_principale": "10.83Z",
+    "activite_principale_naf25": "10.83Y",
+    "categorie_entreprise": null,
+    "caractere_employeur": null,
+    "annee_categorie_entreprise": null,
+    "date_creation": "2026-07-01",
+    "date_fermeture": null,
+    "date_mise_a_jour": "2026-12-13T08:55:54",
+    "date_mise_a_jour_insee": "2026-07-22T14:30:38",
+    "date_mise_a_jour_rne": "2026-10-09T15:44:24",
+    "etat_administratif": "A",
+    "nature_juridique": "5710",
+    "section_activite_principale": "C",
+    "tranche_effectif_salarie": "NN",
+    "annee_tranche_effectif_salarie": null,
+    "statut_diffusion": "O",
+    "opposition_diffusion_commerciale": true
+   }
+  ],
+  "total_results": 183,
+  "page": 1,
+  "per_page": 25,
+  "total_pages": 8
+ },
+ "NO": {
+  "_embedded": {
+   "enheter": [
+    {
+     "_links": {
+      "self": {
+       "href": "https://data.brreg.no/enhetsregisteret/api/enheter/938576998"
+      }
+     },
+     "aktivitet": [
+      "Produsere, distribuere og selge kaffe."
+     ],
+     "erIKonsern": false,
+     "forretningsadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "OSLO",
+      "kommunenummer": "0301",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "1155",
+      "poststed": "OSLO"
+     },
+     "fravalgRevisjonBeslutningsDato": "2026-09-22",
+     "fravalgRevisjonDato": "2026-09-28",
+     "harRegistrertAntallAnsatte": false,
+     "historiskeNavn": [],
+     "institusjonellSektorkode": {
+      "beskrivelse": "Private aksjeselskaper mv.",
+      "kode": "2100"
+     },
+     "kapital": {
+      "antallAksjer": 40000,
+      "belop": 40000.0,
+      "innfortDato": "2026-09-28",
+      "type": "Aksjekapital",
+      "valuta": "NOK"
+     },
+     "konkurs": false,
+     "maalform": "Bokmål",
+     "naeringskode1": {
+      "beskrivelse": "Bearbeiding av te og kaffe",
+      "kode": "10.830"
+     },
+     "navn": "BKL KAFFE AS",
+     "organisasjonsform": {
+      "_links": {
+       "self": {
+        "href": "https://data.brreg.no/enhetsregisteret/api/organisasjonsformer/AS"
+       }
+      },
+      "beskrivelse": "Aksjeselskap",
+      "kode": "AS"
+     },
+     "organisasjonsnummer": "938576998",
+     "paategninger": [],
+     "registreringsdatoEnhetsregisteret": "2026-09-28",
+     "registreringsdatoForetaksregisteret": "2026-09-28",
+     "registrertIForetaksregisteret": true,
+     "registrertIFrivillighetsregisteret": false,
+     "registrertIMvaregisteret": false,
+     "registrertIPartiregisteret": false,
+     "registrertIStiftelsesregisteret": false,
+     "respons_klasse": "Enhet",
+     "stiftelsesdato": "2026-09-22",
+     "underAvvikling": false,
+     "underTvangsavviklingEllerTvangsopplosning": false,
+     "vedtektsdato": "2026-09-22",
+     "vedtektsfestetFormaal": [
+      "Produsere, distribuere og selge kaffe."
+     ]
+    },
+    {
+     "_links": {
+      "self": {
+       "href": "https://data.brreg.no/enhetsregisteret/api/enheter/938336822"
+      }
+     },
+     "aktivitet": [
+      "Import, engroshandel og salg av kaffe og tilhørende produkter."
+     ],
+     "erIKonsern": false,
+     "forretningsadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "STEINKJER",
+      "kommunenummer": "5006",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "7725",
+      "poststed": "STEINKJER"
+     },
+     "fravalgRevisjonBeslutningsDato": "2026-08-18",
+     "fravalgRevisjonDato": "2026-08-24",
+     "harRegistrertAntallAnsatte": false,
+     "historiskeNavn": [],
+     "institusjonellSektorkode": {
+      "beskrivelse": "Private aksjeselskaper mv.",
+      "kode": "2100"
+     },
+     "kapital": {
+      "antallAksjer": 30000,
+      "belop": 30000.0,
+      "innfortDato": "2026-08-24",
+      "type": "Aksjekapital",
+      "valuta": "NOK"
+     },
+     "konkurs": false,
+     "maalform": "Bokmål",
+     "naeringskode1": {
+      "beskrivelse": "Engroshandel med kaffe, te, kakao og krydder",
+      "kode": "46.370"
+     },
+     "navn": "CANTOR KAFFE AS",
+     "organisasjonsform": {
+      "_links": {
+       "self": {
+        "href": "https://data.brreg.no/enhetsregisteret/api/organisasjonsformer/AS"
+       }
+      },
+      "beskrivelse": "Aksjeselskap",
+      "kode": "AS"
+     },
+     "organisasjonsnummer": "938336822",
+     "paategninger": [],
+     "registreringsdatoEnhetsregisteret": "2026-08-24",
+     "registreringsdatoForetaksregisteret": "2026-08-24",
+     "registrertIForetaksregisteret": true,
+     "registrertIFrivillighetsregisteret": false,
+     "registrertIMvaregisteret": false,
+     "registrertIPartiregisteret": false,
+     "registrertIStiftelsesregisteret": false,
+     "respons_klasse": "Enhet",
+     "stiftelsesdato": "2026-08-18",
+     "underAvvikling": false,
+     "underTvangsavviklingEllerTvangsopplosning": false,
+     "vedtektsdato": "2026-08-18",
+     "vedtektsfestetFormaal": [
+      "Import, engroshandel og salg av kaffe og tilhørende produkter."
+     ]
+    },
+    {
+     "_links": {
+      "self": {
+       "href": "https://data.brreg.no/enhetsregisteret/api/enheter/914516277"
+      }
+     },
+     "aktivitet": [
+      "Kafedrift og catering."
+     ],
+     "antallAnsatte": 30,
+     "epostadresse": "post@example.com",
+     "erIKonsern": false,
+     "forretningsadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "HAUGESUND",
+      "kommunenummer": "1106",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "5528",
+      "poststed": "HAUGESUND"
+     },
+     "fravalgRevisjonDato": "2014-11-24",
+     "harRegistrertAntallAnsatte": true,
+     "historiskeNavn": [],
+     "hjemmeside": "www.hoscarlos.no",
+     "institusjonellSektorkode": {
+      "beskrivelse": "Private aksjeselskaper mv.",
+      "kode": "2100"
+     },
+     "kapital": {
+      "antallAksjer": 100,
+      "belop": 70000.0,
+      "innfortDato": "2014-11-24",
+      "type": "Aksjekapital",
+      "valuta": "NOK"
+     },
+     "konkurs": false,
+     "maalform": "Bokmål",
+     "mobil": "+00 000 00 000",
+     "naeringskode1": {
+      "beskrivelse": "Drift av restauranter",
+      "kode": "56.110"
+     },
+     "navn": "CARLOS KAFFE AS",
+     "organisasjonsform": {
+      "_links": {
+       "self": {
+        "href": "https://data.brreg.no/enhetsregisteret/api/organisasjonsformer/AS"
+       }
+      },
+      "beskrivelse": "Aksjeselskap",
+      "kode": "AS"
+     },
+     "organisasjonsnummer": "914516277",
+     "paategninger": [],
+     "postadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "SVEIO",
+      "kommunenummer": "4612",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "5550",
+      "poststed": "SVEIO"
+     },
+     "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-11-11",
+     "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-11-10",
+     "registreringsdatoEnhetsregisteret": "2014-11-24",
+     "registreringsdatoForetaksregisteret": "2014-11-24",
+     "registreringsdatoMerverdiavgiftsregisteret": "2014-11-01",
+     "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2015-01-31",
+     "registrertIForetaksregisteret": true,
+     "registrertIFrivillighetsregisteret": false,
+     "registrertIMvaregisteret": true,
+     "registrertIPartiregisteret": false,
+     "registrertIStiftelsesregisteret": false,
+     "respons_klasse": "Enhet",
+     "sisteInnsendteAarsregnskap": "2025",
+     "stiftelsesdato": "2014-11-04",
+     "underAvvikling": false,
+     "underTvangsavviklingEllerTvangsopplosning": false,
+     "vedtektsdato": "2014-11-04",
+     "vedtektsfestetFormaal": [
+      "Kafedrift og catering."
+     ]
+    },
+    {
+     "_links": {
+      "self": {
+       "href": "https://data.brreg.no/enhetsregisteret/api/enheter/933988368"
+      }
+     },
+     "aktivitet": [
+      "Drift av restaurant/kafe."
+     ],
+     "antallAnsatte": 8,
+     "erIKonsern": false,
+     "forretningsadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "OSLO",
+      "kommunenummer": "0301",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "0472",
+      "poststed": "OSLO"
+     },
+     "fravalgRevisjonBeslutningsDato": "2024-07-31",
+     "fravalgRevisjonDato": "2024-08-28",
+     "harRegistrertAntallAnsatte": true,
+     "historiskeNavn": [
+      {
+       "fraDato": "2024-08-28 16:05:03",
+       "navn": "ARNT AS",
+       "tilDato": "2024-11-04 14:25:27"
+      }
+     ],
+     "institusjonellSektorkode": {
+      "beskrivelse": "Private aksjeselskaper mv.",
+      "kode": "2100"
+     },
+     "kapital": {
+      "antallAksjer": 100,
+      "belop": 60000.0,
+      "innfortDato": "2024-08-28",
+      "type": "Aksjekapital",
+      "valuta": "NOK"
+     },
+     "konkurs": false,
+     "maalform": "Bokmål",
+     "naeringskode1": {
+      "beskrivelse": "Drift av restauranter",
+      "kode": "56.110"
+     },
+     "navn": "DAEGENS KAFFE AS",
+     "organisasjonsform": {
+      "_links": {
+       "self": {
+        "href": "https://data.brreg.no/enhetsregisteret/api/organisasjonsformer/AS"
+       }
+      },
+      "beskrivelse": "Aksjeselskap",
+      "kode": "AS"
+     },
+     "organisasjonsnummer": "933988368",
+     "paategninger": [],
+     "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-07-15",
+     "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-07-10",
+     "registreringsdatoEnhetsregisteret": "2024-08-28",
+     "registreringsdatoForetaksregisteret": "2024-08-28",
+     "registreringsdatoMerverdiavgiftsregisteret": "2024-11-01",
+     "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2024-11-02",
+     "registrertIForetaksregisteret": true,
+     "registrertIFrivillighetsregisteret": false,
+     "registrertIMvaregisteret": true,
+     "registrertIPartiregisteret": false,
+     "registrertIStiftelsesregisteret": false,
+     "respons_klasse": "Enhet",
+     "sisteInnsendteAarsregnskap": "2025",
+     "stiftelsesdato": "2024-07-31",
+     "underAvvikling": false,
+     "underTvangsavviklingEllerTvangsopplosning": false,
+     "vedtektsdato": "2024-07-31",
+     "vedtektsfestetFormaal": [
+      "Kafedrift med salg av kalde/varme drikker og kald/varm mat."
+     ]
+    },
+    {
+     "_links": {
+      "self": {
+       "href": "https://data.brreg.no/enhetsregisteret/api/enheter/917762953"
+      }
+     },
+     "aktivitet": [
+      "Drift av kaffebar som sosialt entreprenørskap."
+     ],
+     "antallAnsatte": 25,
+     "erIKonsern": false,
+     "forretningsadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "OSLO",
+      "kommunenummer": "0301",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "0152",
+      "poststed": "OSLO"
+     },
+     "harRegistrertAntallAnsatte": true,
+     "historiskeNavn": [],
+     "institusjonellSektorkode": {
+      "beskrivelse": "Private aksjeselskaper mv.",
+      "kode": "2100"
+     },
+     "kapital": {
+      "antallAksjer": 100,
+      "belop": 30000.0,
+      "innfortDato": "2016-10-03",
+      "type": "Aksjekapital",
+      "valuta": "NOK"
+     },
+     "konkurs": false,
+     "maalform": "Bokmål",
+     "naeringskode1": {
+      "beskrivelse": "Drift av barer",
+      "kode": "56.300"
+     },
+     "navn": "ERLIK KAFFE AS",
+     "organisasjonsform": {
+      "_links": {
+       "self": {
+        "href": "https://data.brreg.no/enhetsregisteret/api/organisasjonsformer/AS"
+       }
+      },
+      "beskrivelse": "Aksjeselskap",
+      "kode": "AS"
+     },
+     "organisasjonsnummer": "917762953",
+     "paategninger": [],
+     "postadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "OSLO",
+      "kommunenummer": "0301",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "0186",
+      "poststed": "OSLO"
+     },
+     "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-09-14",
+     "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-09-10",
+     "registreringsdatoEnhetsregisteret": "2016-10-03",
+     "registreringsdatoForetaksregisteret": "2016-10-03",
+     "registreringsdatoFrivillighetsregisteret": "2021-04-30",
+     "registreringsdatoMerverdiavgiftsregisteret": "2017-07-01",
+     "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2017-11-28",
+     "registrertIForetaksregisteret": true,
+     "registrertIFrivillighetsregisteret": true,
+     "registrertIMvaregisteret": true,
+     "registrertIPartiregisteret": false,
+     "registrertIStiftelsesregisteret": false,
+     "respons_klasse": "Enhet",
+     "sisteInnsendteAarsregnskap": "2025",
+     "stiftelsesdato": "2016-08-23",
+     "underAvvikling": false,
+     "underTvangsavviklingEllerTvangsopplosning": false,
+     "vedtektsdato": "2021-03-26",
+     "vedtektsfestetFormaal": [
+      "Drift av kaffebar som sosialt entreprenørskap, for å fremme",
+      "engasjement og selvhjelp blant rusmisbrukere, hjemløse og sosialt",
+      "utsatte som vil kunne jobbe i kaffebaren i Oslo og andre regioner."
+     ]
+    },
+    {
+     "_links": {
+      "self": {
+       "href": "https://data.brreg.no/enhetsregisteret/api/enheter/935281369"
+      }
+     },
+     "aktivitet": [
+      "Import kaffe og alt annet som naturlig faller sammen med dette."
+     ],
+     "erIKonsern": false,
+     "forretningsadresse": {
+      "adresse": [
+       "Example Street 1"
+      ],
+      "kommune": "BERGEN",
+      "kommunenummer": "4601",
+      "land": "Norge",
+      "landkode": "NO",
+      "postnummer": "5145",
+      "poststed": "FYLLINGSDALEN"
+     },
+     "fravalgRevisjonBeslutningsDato": "2025-01-03",
+     "fravalgRevisjonDato": "2025-03-28",
+     "harRegistrertAntallAnsatte": false,
+     "historiskeNavn": [],
+     "institusjonellSektorkode": {
+      "beskrivelse": "Private aksjeselskaper mv.",
+      "kode": "2100"
+     },
+     "kapital": {
+      "antallAksjer": 100,
+      "belop": 30000.0,
+      "innfortDato": "2025-03-28",
+      "type": "Aksjekapital",
+      "valuta": "NOK"
+     },
+     "konkurs": false,
+     "maalform": "Bokmål",
+     "naeringskode1": {
+      "beskrivelse": "Engroshandel med kaffe, te, kakao og krydder",
+      "kode": "46.370"
+     },
+     "navn": "ETHIOHARAR KAFFE AS",
+     "organisasjonsform": {
+      "_links": {
+       "self": {
+        "href": "https://data.brreg.no/enhetsregisteret/api/organisasjonsformer/AS"
+       }
+      },
+      "beskrivelse": "Aksjeselskap",
+      "kode": "AS"
+     },
+     "organisasjonsnummer": "935281369",
+     "paategninger": [],
+     "registreringsdatoEnhetsregisteret": "2025-03-28",
+     "registreringsdatoForetaksregisteret": "2025-03-28",
+     "registrertIForetaksregisteret": true,
+     "registrertIFrivillighetsregisteret": false,
+     "registrertIMvaregisteret": false,
+     "registrertIPartiregisteret": false,
+     "registrertIStiftelsesregisteret": false,
+     "respons_klasse": "Enhet",
+     "stiftelsesdato": "2025-01-03",
+     "underAvvikling": false,
+     "underTvangsavviklingEllerTvangsopplosning": false,
+     "vedtektsdato": "2025-01-03",
+     "vedtektsfestetFormaal": [
+      "Importere kaffe og alt annet som naturlig faller sammen med dette,",
+      "herunder å delta i andre selskaper med lignende virksomhet."
+     ]
+    }
+   ]
+  },
+  "_links": {
+   "first": {
+    "href": "https://data.brreg.no/enhetsregisteret/api/enheter?konkurs=false&navn=kaffe%20as&page=0&size=100"
+   },
+   "self": {
+    "href": "https://data.brreg.no/enhetsregisteret/api/enheter?size=100&page=0&konkurs=false&navn=kaffe%20as"
+   },
+   "next": {
+    "href": "https://data.brreg.no/enhetsregisteret/api/enheter?konkurs=false&navn=kaffe%20as&page=1&size=100"
+   },
+   "last": {
+    "href": "https://data.brreg.no/enhetsregisteret/api/enheter?konkurs=false&navn=kaffe%20as&page=4375&size=100"
+   }
+  },
+  "page": {
+   "number": 0,
+   "size": 100,
+   "totalElements": 437554,
+   "totalPages": 4376
+  }
+ },
+ "CZ": {
+  "pocetCelkem": 50,
+  "ekonomickeSubjekty": [
+   {
+    "ico": "02462231",
+    "obchodniJmeno": "ČeKa Káva, s.r.o.",
+    "sidlo": {
+     "kodStatu": "CZ",
+     "nazevStatu": "Česká republika",
+     "kodKraje": 19,
+     "nazevKraje": "Hlavní město Praha",
+     "kodObce": 554782,
+     "nazevObce": "Praha",
+     "kodSpravnihoObvodu": 51,
+     "nazevSpravnihoObvodu": "Praha 5",
+     "kodMestskehoObvodu": 51,
+     "nazevMestskehoObvodu": "Praha 5",
+     "kodMestskeCastiObvodu": 539694,
+     "kodUlice": 503703,
+     "nazevMestskeCastiObvodu": "Praha 13",
+     "nazevUlice": "Example Street 1",
+     "cisloDomovni": 2258,
+     "kodCastiObce": 490172,
+     "cisloOrientacni": 2,
+     "nazevCastiObce": "Stodůlky",
+     "kodAdresnihoMista": 22711066,
+     "psc": 15800,
+     "textovaAdresa": "Example Street 1",
+     "standardizaceAdresy": true,
+     "typCisloDomovni": 1
+    },
+    "pravniForma": "112",
+    "pravniFormaRos": "112",
+    "financniUrad": "005",
+    "datumVzniku": "2014-01-21",
+    "datumAktualizace": "2026-12-05",
+    "dic": "CZ02462231",
+    "icoId": "02462231",
+    "adresaDorucovaci": {
+     "radekAdresy1": "Example Street 1",
+     "radekAdresy2": "Example Street 1",
+     "radekAdresy3": "Example Street 1"
+    },
+    "czNace2008": [
+     "4725",
+     "5630"
+    ],
+    "seznamRegistraci": {
+     "stavZdrojeRos": "AKTIVNI",
+     "stavZdrojeVr": "AKTIVNI",
+     "stavZdrojeRes": "AKTIVNI",
+     "stavZdrojeRzp": "AKTIVNI",
+     "stavZdrojeNrpzs": "NEEXISTUJICI",
+     "stavZdrojeRpsh": "NEEXISTUJICI",
+     "stavZdrojeRcns": "NEEXISTUJICI",
+     "stavZdrojeSzr": "NEEXISTUJICI",
+     "stavZdrojeDph": "AKTIVNI",
+     "stavZdrojeSkDph": "NEEXISTUJICI",
+     "stavZdrojeSd": "NEEXISTUJICI",
+     "stavZdrojeIr": "NEEXISTUJICI",
+     "stavZdrojeCeu": "NEEXISTUJICI",
+     "stavZdrojeRs": "NEEXISTUJICI",
+     "stavZdrojeRed": "AKTIVNI",
+     "stavZdrojeMonitor": "NEEXISTUJICI"
+    },
+    "primarniZdroj": "ros",
+    "dalsiUdaje": [
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "ČeKa Káva, s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodSpravnihoObvodu": 132,
+         "nazevSpravnihoObvodu": "Praha 13",
+         "kodMestskehoObvodu": 51,
+         "nazevMestskehoObvodu": "Praha 5",
+         "kodMestskeCastiObvodu": 539694,
+         "kodUlice": 503703,
+         "nazevMestskeCastiObvodu": "Praha 13",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 2258,
+         "kodCastiObce": 490172,
+         "cisloOrientacni": 2,
+         "nazevCastiObce": "Stodůlky",
+         "kodAdresnihoMista": 22711066,
+         "psc": 15800,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "pravniFormaRos": "112",
+      "datovyZdroj": "res"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "ČeKa Káva, s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodSpravnihoObvodu": 51,
+         "nazevSpravnihoObvodu": "Praha 5",
+         "kodMestskehoObvodu": 51,
+         "nazevMestskehoObvodu": "Praha 5",
+         "kodMestskeCastiObvodu": 539694,
+         "kodUlice": 503703,
+         "nazevMestskeCastiObvodu": "Praha 13",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 2258,
+         "kodCastiObce": 490172,
+         "cisloOrientacni": 2,
+         "nazevCastiObce": "Stodůlky",
+         "kodAdresnihoMista": 22711066,
+         "psc": 15800,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniFormaRos": "112",
+      "datovyZdroj": "ros"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "ČeKa Káva, s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodSpravnihoObvodu": 51,
+         "nazevSpravnihoObvodu": "Praha 5",
+         "kodMestskehoObvodu": 51,
+         "nazevMestskehoObvodu": "Praha 5",
+         "kodMestskeCastiObvodu": 539694,
+         "kodUlice": 503703,
+         "nazevMestskeCastiObvodu": "Praha 13",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 2258,
+         "kodCastiObce": 490172,
+         "cisloOrientacni": 2,
+         "nazevCastiObce": "Stodůlky",
+         "kodAdresnihoMista": 22711066,
+         "psc": 15800,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "datovyZdroj": "rzp"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "ČeKa Káva, s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodOkresu": 3100,
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodMestskehoObvodu": 51,
+         "nazevMestskehoObvodu": "Praha 5",
+         "kodMestskeCastiObvodu": 539694,
+         "kodUlice": 503703,
+         "nazevMestskeCastiObvodu": "Praha 13",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 2258,
+         "kodCastiObce": 490172,
+         "cisloOrientacni": 2,
+         "nazevCastiObce": "Stodůlky",
+         "kodAdresnihoMista": 22711066,
+         "psc": 15800,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "spisovaZnacka": "C 219675/MSPH",
+      "datovyZdroj": "vr"
+     }
+    ],
+    "czNace": [
+     "47250",
+     "56300"
+    ],
+    "subRegistrSzr": "szr"
+   },
+   {
+    "ico": "03026744",
+    "obchodniJmeno": "Káva s párou s.r.o.",
+    "sidlo": {
+     "kodStatu": "CZ",
+     "nazevStatu": "Česká republika",
+     "kodKraje": 60,
+     "nazevKraje": "Ústecký kraj",
+     "kodOkresu": 3506,
+     "nazevOkresu": "Litoměřice",
+     "kodObce": 564567,
+     "nazevObce": "Litoměřice",
+     "kodUlice": 264890,
+     "nazevUlice": "Example Street 1",
+     "cisloDomovni": 165,
+     "kodCastiObce": 85456,
+     "cisloOrientacni": 32,
+     "nazevCastiObce": "Předměstí",
+     "kodAdresnihoMista": 2897008,
+     "psc": 41201,
+     "textovaAdresa": "Example Street 1",
+     "standardizaceAdresy": true,
+     "typCisloDomovni": 1
+    },
+    "pravniForma": "112",
+    "pravniFormaRos": "112",
+    "financniUrad": "196",
+    "datumVzniku": "2014-05-22",
+    "datumAktualizace": "2026-05-23",
+    "dic": "CZ03026744",
+    "icoId": "03026744",
+    "adresaDorucovaci": {
+     "radekAdresy1": "Example Street 1",
+     "radekAdresy2": "Example Street 1",
+     "radekAdresy3": "Example Street 1"
+    },
+    "czNace2008": [
+     "00",
+     "107",
+     "11010",
+     "46900",
+     "471",
+     "56100"
+    ],
+    "seznamRegistraci": {
+     "stavZdrojeRos": "AKTIVNI",
+     "stavZdrojeVr": "AKTIVNI",
+     "stavZdrojeRes": "AKTIVNI",
+     "stavZdrojeRzp": "AKTIVNI",
+     "stavZdrojeNrpzs": "NEEXISTUJICI",
+     "stavZdrojeRpsh": "NEEXISTUJICI",
+     "stavZdrojeRcns": "NEEXISTUJICI",
+     "stavZdrojeSzr": "NEEXISTUJICI",
+     "stavZdrojeDph": "AKTIVNI",
+     "stavZdrojeSkDph": "NEEXISTUJICI",
+     "stavZdrojeSd": "NEEXISTUJICI",
+     "stavZdrojeIr": "NEEXISTUJICI",
+     "stavZdrojeCeu": "NEEXISTUJICI",
+     "stavZdrojeRs": "NEEXISTUJICI",
+     "stavZdrojeRed": "AKTIVNI",
+     "stavZdrojeMonitor": "NEEXISTUJICI"
+    },
+    "primarniZdroj": "ros",
+    "dalsiUdaje": [
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Káva s párou s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 60,
+         "nazevKraje": "Ústecký kraj",
+         "kodOkresu": 3506,
+         "nazevOkresu": "Litoměřice",
+         "kodObce": 564567,
+         "nazevObce": "Litoměřice",
+         "kodUlice": 264890,
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 165,
+         "kodCastiObce": 85456,
+         "cisloOrientacni": 32,
+         "nazevCastiObce": "Předměstí",
+         "kodAdresnihoMista": 2897008,
+         "psc": 41201,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "pravniFormaRos": "112",
+      "datovyZdroj": "res"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Káva s párou s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 60,
+         "nazevKraje": "Ústecký kraj",
+         "kodOkresu": 3506,
+         "nazevOkresu": "Litoměřice",
+         "kodObce": 564567,
+         "nazevObce": "Litoměřice",
+         "kodUlice": 264890,
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 165,
+         "kodCastiObce": 85456,
+         "cisloOrientacni": 32,
+         "nazevCastiObce": "Předměstí",
+         "kodAdresnihoMista": 2897008,
+         "psc": 41201,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniFormaRos": "112",
+      "datovyZdroj": "ros"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Káva s párou s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 60,
+         "nazevKraje": "Ústecký kraj",
+         "kodOkresu": 3506,
+         "nazevOkresu": "Litoměřice",
+         "kodObce": 564567,
+         "nazevObce": "Litoměřice",
+         "kodUlice": 264890,
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 165,
+         "kodCastiObce": 85456,
+         "cisloOrientacni": 32,
+         "nazevCastiObce": "Předměstí",
+         "kodAdresnihoMista": 2897008,
+         "psc": 41201,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "datovyZdroj": "rzp"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Káva s párou s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 60,
+         "nazevKraje": "Ústecký kraj",
+         "kodOkresu": 3506,
+         "nazevOkresu": "Litoměřice",
+         "kodObce": 564567,
+         "nazevObce": "Litoměřice",
+         "kodUlice": 264890,
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 165,
+         "kodCastiObce": 85456,
+         "cisloOrientacni": 32,
+         "nazevCastiObce": "Předměstí",
+         "kodAdresnihoMista": 2897008,
+         "psc": 41201,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "spisovaZnacka": "C 44668/KSUL",
+      "datovyZdroj": "vr"
+     }
+    ],
+    "czNace": [
+     "471",
+     "56110",
+     "46900",
+     "90390",
+     "00",
+     "107"
+    ],
+    "subRegistrSzr": "szr"
+   },
+   {
+    "ico": "03222187",
+    "obchodniJmeno": "Roček Čaj & Káva, spol. s r.o.",
+    "sidlo": {
+     "kodStatu": "CZ",
+     "nazevStatu": "Česká republika",
+     "kodKraje": 19,
+     "nazevKraje": "Hlavní město Praha",
+     "kodObce": 554782,
+     "nazevObce": "Praha",
+     "kodSpravnihoObvodu": 19,
+     "nazevSpravnihoObvodu": "Praha 1",
+     "kodMestskehoObvodu": 19,
+     "nazevMestskehoObvodu": "Praha 1",
+     "kodMestskeCastiObvodu": 500054,
+     "kodUlice": 468231,
+     "nazevMestskeCastiObvodu": "Praha 1",
+     "nazevUlice": "Example Street 1",
+     "cisloDomovni": 716,
+     "kodCastiObce": 400017,
+     "cisloOrientacni": 24,
+     "nazevCastiObce": "Staré Město",
+     "kodAdresnihoMista": 21723613,
+     "psc": 11000,
+     "textovaAdresa": "Example Street 1",
+     "standardizaceAdresy": true,
+     "typCisloDomovni": 1
+    },
+    "pravniForma": "112",
+    "pravniFormaRos": "112",
+    "financniUrad": "001",
+    "datumVzniku": "2014-07-22",
+    "datumAktualizace": "2026-09-04",
+    "dic": "CZ03222187",
+    "icoId": "03222187",
+    "adresaDorucovaci": {
+     "radekAdresy1": "Example Street 1",
+     "radekAdresy2": "Example Street 1",
+     "radekAdresy3": "Example Street 1"
+    },
+    "czNace2008": [
+     "461",
+     "4711",
+     "731"
+    ],
+    "seznamRegistraci": {
+     "stavZdrojeRos": "AKTIVNI",
+     "stavZdrojeVr": "AKTIVNI",
+     "stavZdrojeRes": "AKTIVNI",
+     "stavZdrojeRzp": "AKTIVNI",
+     "stavZdrojeNrpzs": "NEEXISTUJICI",
+     "stavZdrojeRpsh": "NEEXISTUJICI",
+     "stavZdrojeRcns": "NEEXISTUJICI",
+     "stavZdrojeSzr": "NEEXISTUJICI",
+     "stavZdrojeDph": "AKTIVNI",
+     "stavZdrojeSkDph": "NEEXISTUJICI",
+     "stavZdrojeSd": "NEEXISTUJICI",
+     "stavZdrojeIr": "NEEXISTUJICI",
+     "stavZdrojeCeu": "NEEXISTUJICI",
+     "stavZdrojeRs": "NEEXISTUJICI",
+     "stavZdrojeRed": "AKTIVNI",
+     "stavZdrojeMonitor": "NEEXISTUJICI"
+    },
+    "primarniZdroj": "ros",
+    "dalsiUdaje": [
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Roček Čaj & Káva, spol. s r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodSpravnihoObvodu": 19,
+         "nazevSpravnihoObvodu": "Praha 1",
+         "kodMestskehoObvodu": 19,
+         "nazevMestskehoObvodu": "Praha 1",
+         "kodMestskeCastiObvodu": 500054,
+         "kodUlice": 468231,
+         "nazevMestskeCastiObvodu": "Praha 1",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 716,
+         "kodCastiObce": 400017,
+         "cisloOrientacni": 24,
+         "nazevCastiObce": "Staré Město",
+         "kodAdresnihoMista": 21723613,
+         "psc": 11000,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "pravniFormaRos": "112",
+      "datovyZdroj": "res"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Roček Čaj & Káva, spol. s r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodSpravnihoObvodu": 19,
+         "nazevSpravnihoObvodu": "Praha 1",
+         "kodMestskehoObvodu": 19,
+         "nazevMestskehoObvodu": "Praha 1",
+         "kodMestskeCastiObvodu": 500054,
+         "kodUlice": 468231,
+         "nazevMestskeCastiObvodu": "Praha 1",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 716,
+         "kodCastiObce": 400017,
+         "cisloOrientacni": 24,
+         "nazevCastiObce": "Staré Město",
+         "kodAdresnihoMista": 21723613,
+         "psc": 11000,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniFormaRos": "112",
+      "datovyZdroj": "ros"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Roček Čaj & Káva, spol. s r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodSpravnihoObvodu": 19,
+         "nazevSpravnihoObvodu": "Praha 1",
+         "kodMestskehoObvodu": 19,
+         "nazevMestskehoObvodu": "Praha 1",
+         "kodMestskeCastiObvodu": 500054,
+         "kodUlice": 468231,
+         "nazevMestskeCastiObvodu": "Praha 1",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 716,
+         "kodCastiObce": 400017,
+         "cisloOrientacni": 24,
+         "nazevCastiObce": "Staré Město",
+         "kodAdresnihoMista": 21723613,
+         "psc": 11000,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "datovyZdroj": "rzp"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Roček Čaj & Káva, spol. s r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 19,
+         "nazevKraje": "Hlavní město Praha",
+         "kodOkresu": 3100,
+         "kodObce": 554782,
+         "nazevObce": "Praha",
+         "kodMestskehoObvodu": 19,
+         "nazevMestskehoObvodu": "Praha 1",
+         "kodMestskeCastiObvodu": 500054,
+         "kodUlice": 468231,
+         "nazevMestskeCastiObvodu": "Praha 1",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 716,
+         "kodCastiObce": 400017,
+         "cisloOrientacni": 24,
+         "nazevCastiObce": "Staré Město",
+         "kodAdresnihoMista": 21723613,
+         "psc": 11000,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "spisovaZnacka": "C 269680/MSPH",
+      "datovyZdroj": "vr"
+     }
+    ],
+    "czNace": [
+     "461",
+     "731",
+     "47110"
+    ],
+    "subRegistrSzr": "szr"
+   },
+   {
+    "ico": "03743683",
+    "obchodniJmeno": "Kino Káva s.r.o.",
+    "sidlo": {
+     "kodStatu": "CZ",
+     "nazevStatu": "Česká republika",
+     "kodKraje": 78,
+     "nazevKraje": "Liberecký kraj",
+     "kodOkresu": 3505,
+     "nazevOkresu": "Liberec",
+     "kodObce": 563889,
+     "nazevObce": "Liberec",
+     "kodMestskeCastiObvodu": 556904,
+     "kodUlice": 252417,
+     "nazevMestskeCastiObvodu": "Liberec (nečleněné město)",
+     "nazevUlice": "Example Street 1",
+     "cisloDomovni": 285,
+     "kodCastiObce": 408638,
+     "cisloOrientacni": 16,
+     "nazevCastiObce": "Liberec I-Staré Město",
+     "kodAdresnihoMista": 23655305,
+     "psc": 46001,
+     "textovaAdresa": "Example Street 1",
+     "standardizaceAdresy": true,
+     "typCisloDomovni": 1
+    },
+    "pravniForma": "112",
+    "pravniFormaRos": "112",
+    "financniUrad": "192",
+    "datumVzniku": "2015-01-26",
+    "datumAktualizace": "2026-10-24",
+    "dic": "CZ03743683",
+    "icoId": "03743683",
+    "adresaDorucovaci": {
+     "radekAdresy1": "Example Street 1",
+     "radekAdresy2": "Example Street 1",
+     "radekAdresy3": "Example Street 1"
+    },
+    "czNace2008": [
+     "471",
+     "56100",
+     "8559",
+     "93290",
+     "107",
+     "11010"
+    ],
+    "seznamRegistraci": {
+     "stavZdrojeRos": "AKTIVNI",
+     "stavZdrojeVr": "AKTIVNI",
+     "stavZdrojeRes": "AKTIVNI",
+     "stavZdrojeRzp": "AKTIVNI",
+     "stavZdrojeNrpzs": "NEEXISTUJICI",
+     "stavZdrojeRpsh": "NEEXISTUJICI",
+     "stavZdrojeRcns": "NEEXISTUJICI",
+     "stavZdrojeSzr": "NEEXISTUJICI",
+     "stavZdrojeDph": "ZANIKLY",
+     "stavZdrojeSkDph": "NEEXISTUJICI",
+     "stavZdrojeSd": "NEEXISTUJICI",
+     "stavZdrojeIr": "NEEXISTUJICI",
+     "stavZdrojeCeu": "NEEXISTUJICI",
+     "stavZdrojeRs": "NEEXISTUJICI",
+     "stavZdrojeRed": "AKTIVNI",
+     "stavZdrojeMonitor": "NEEXISTUJICI"
+    },
+    "primarniZdroj": "ros",
+    "dalsiUdaje": [
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Kino Káva s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 78,
+         "nazevKraje": "Liberecký kraj",
+         "kodOkresu": 3505,
+         "nazevOkresu": "Liberec",
+         "kodObce": 563889,
+         "nazevObce": "Liberec",
+         "kodMestskeCastiObvodu": 556904,
+         "kodUlice": 252417,
+         "nazevMestskeCastiObvodu": "Liberec (nečleněné město)",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 285,
+         "kodCastiObce": 408638,
+         "cisloOrientacni": 16,
+         "nazevCastiObce": "Liberec I-Staré Město",
+         "kodAdresnihoMista": 23655305,
+         "psc": 46001,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "pravniFormaRos": "112",
+      "datovyZdroj": "res"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Kino Káva s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 78,
+         "nazevKraje": "Liberecký kraj",
+         "kodOkresu": 3505,
+         "nazevOkresu": "Liberec",
+         "kodObce": 563889,
+         "nazevObce": "Liberec",
+         "kodMestskeCastiObvodu": 556904,
+         "kodUlice": 252417,
+         "nazevMestskeCastiObvodu": "Liberec (nečleněné město)",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 285,
+         "kodCastiObce": 408638,
+         "cisloOrientacni": 16,
+         "nazevCastiObce": "Liberec I-Staré Město",
+         "kodAdresnihoMista": 23655305,
+         "psc": 46001,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniFormaRos": "112",
+      "datovyZdroj": "ros"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Kino Káva s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 78,
+         "nazevKraje": "Liberecký kraj",
+         "kodOkresu": 3505,
+         "nazevOkresu": "Liberec",
+         "kodObce": 563889,
+         "nazevObce": "Liberec",
+         "kodMestskeCastiObvodu": 556904,
+         "kodUlice": 252417,
+         "nazevMestskeCastiObvodu": "Liberec (nečleněné město)",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 285,
+         "kodCastiObce": 408638,
+         "cisloOrientacni": 16,
+         "nazevCastiObce": "Liberec I-Staré Město",
+         "kodAdresnihoMista": 23655305,
+         "psc": 46001,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "datovyZdroj": "rzp"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "Kino Káva s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 78,
+         "nazevKraje": "Liberecký kraj",
+         "kodOkresu": 3505,
+         "nazevOkresu": "Liberec",
+         "kodObce": 563889,
+         "nazevObce": "Liberec",
+         "kodMestskeCastiObvodu": 556904,
+         "kodUlice": 252417,
+         "nazevMestskeCastiObvodu": "Liberec (nečleněné město)",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 285,
+         "kodCastiObce": 408638,
+         "cisloOrientacni": 16,
+         "nazevCastiObce": "Liberec I-Staré Město",
+         "kodAdresnihoMista": 23655305,
+         "psc": 46001,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "spisovaZnacka": "C 35199/KSUL",
+      "datovyZdroj": "vr"
+     }
+    ],
+    "czNace": [
+     "461",
+     "471",
+     "56110",
+     "93290",
+     "11010",
+     "8559"
+    ]
+   },
+   {
+    "ico": "03766497",
+    "obchodniJmeno": "KAVA AKTIV  s.r.o.",
+    "sidlo": {
+     "kodStatu": "CZ",
+     "nazevStatu": "Česká republika",
+     "kodKraje": 116,
+     "nazevKraje": "Jihomoravský kraj",
+     "kodOkresu": 3702,
+     "nazevOkresu": "Brno-město",
+     "kodObce": 582786,
+     "nazevObce": "Brno",
+     "kodMestskeCastiObvodu": 550973,
+     "kodUlice": 32131,
+     "nazevMestskeCastiObvodu": "Brno-střed",
+     "nazevUlice": "Example Street 1",
+     "cisloDomovni": 390,
+     "kodCastiObce": 411604,
+     "cisloOrientacni": 9,
+     "nazevCastiObce": "Štýřice",
+     "kodAdresnihoMista": 19126085,
+     "psc": 63900,
+     "textovaAdresa": "Example Street 1",
+     "standardizaceAdresy": true,
+     "typCisloDomovni": 1
+    },
+    "pravniForma": "112",
+    "pravniFormaRos": "112",
+    "financniUrad": "288",
+    "datumVzniku": "2015-02-03",
+    "datumAktualizace": "2026-01-14",
+    "icoId": "03766497",
+    "adresaDorucovaci": {
+     "radekAdresy1": "Example Street 1",
+     "radekAdresy2": "Example Street 1",
+     "radekAdresy3": "Example Street 1"
+    },
+    "czNace2008": [
+     "461",
+     "561",
+     "682"
+    ],
+    "seznamRegistraci": {
+     "stavZdrojeRos": "AKTIVNI",
+     "stavZdrojeVr": "AKTIVNI",
+     "stavZdrojeRes": "AKTIVNI",
+     "stavZdrojeRzp": "AKTIVNI",
+     "stavZdrojeNrpzs": "NEEXISTUJICI",
+     "stavZdrojeRpsh": "NEEXISTUJICI",
+     "stavZdrojeRcns": "NEEXISTUJICI",
+     "stavZdrojeSzr": "NEEXISTUJICI",
+     "stavZdrojeDph": "NEEXISTUJICI",
+     "stavZdrojeSkDph": "NEEXISTUJICI",
+     "stavZdrojeSd": "NEEXISTUJICI",
+     "stavZdrojeIr": "NEEXISTUJICI",
+     "stavZdrojeCeu": "NEEXISTUJICI",
+     "stavZdrojeRs": "NEEXISTUJICI",
+     "stavZdrojeRed": "AKTIVNI",
+     "stavZdrojeMonitor": "NEEXISTUJICI"
+    },
+    "primarniZdroj": "ros",
+    "dalsiUdaje": [
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KAVA AKTIV  s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 32131,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 390,
+         "kodCastiObce": 411604,
+         "cisloOrientacni": 9,
+         "nazevCastiObce": "Štýřice",
+         "kodAdresnihoMista": 19126085,
+         "psc": 63900,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "pravniFormaRos": "112",
+      "datovyZdroj": "res"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KAVA AKTIV  s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 32131,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 390,
+         "kodCastiObce": 411604,
+         "cisloOrientacni": 9,
+         "nazevCastiObce": "Štýřice",
+         "kodAdresnihoMista": 19126085,
+         "psc": 63900,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniFormaRos": "112",
+      "datovyZdroj": "ros"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KAVA AKTIV s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 32131,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 390,
+         "kodCastiObce": 411604,
+         "cisloOrientacni": 9,
+         "nazevCastiObce": "Štýřice",
+         "kodAdresnihoMista": 19126085,
+         "psc": 63900,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "datovyZdroj": "rzp"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KAVA AKTIV  s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 32131,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 390,
+         "kodCastiObce": 411604,
+         "cisloOrientacni": 9,
+         "nazevCastiObce": "Štýřice",
+         "kodAdresnihoMista": 19126085,
+         "psc": 63900,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "spisovaZnacka": "C 86602/KSBR",
+      "datovyZdroj": "vr"
+     }
+    ],
+    "czNace": [
+     "461",
+     "56110",
+     "68200"
+    ]
+   },
+   {
+    "ico": "03913457",
+    "obchodniJmeno": "KÁVA TERST MDM s.r.o.",
+    "sidlo": {
+     "kodStatu": "CZ",
+     "nazevStatu": "Česká republika",
+     "kodKraje": 116,
+     "nazevKraje": "Jihomoravský kraj",
+     "kodOkresu": 3702,
+     "nazevOkresu": "Brno-město",
+     "kodObce": 582786,
+     "nazevObce": "Brno",
+     "kodMestskeCastiObvodu": 550973,
+     "kodUlice": 30481,
+     "nazevMestskeCastiObvodu": "Brno-střed",
+     "nazevUlice": "Example Street 1",
+     "cisloDomovni": 188,
+     "kodCastiObce": 490407,
+     "cisloOrientacni": 29,
+     "nazevCastiObce": "Zábrdovice",
+     "kodAdresnihoMista": 19183861,
+     "psc": 60200,
+     "textovaAdresa": "Example Street 1",
+     "standardizaceAdresy": true,
+     "typCisloDomovni": 1
+    },
+    "pravniForma": "112",
+    "pravniFormaRos": "112",
+    "financniUrad": "288",
+    "datumVzniku": "2015-03-23",
+    "datumAktualizace": "2026-05-23",
+    "dic": "CZ03913457",
+    "icoId": "03913457",
+    "adresaDorucovaci": {
+     "radekAdresy1": "Example Street 1",
+     "radekAdresy2": "Example Street 1",
+     "radekAdresy3": "Example Street 1"
+    },
+    "czNace2008": [
+     "00",
+     "46",
+     "7430",
+     "47290",
+     "559"
+    ],
+    "seznamRegistraci": {
+     "stavZdrojeRos": "AKTIVNI",
+     "stavZdrojeVr": "AKTIVNI",
+     "stavZdrojeRes": "AKTIVNI",
+     "stavZdrojeRzp": "AKTIVNI",
+     "stavZdrojeNrpzs": "NEEXISTUJICI",
+     "stavZdrojeRpsh": "NEEXISTUJICI",
+     "stavZdrojeRcns": "NEEXISTUJICI",
+     "stavZdrojeSzr": "NEEXISTUJICI",
+     "stavZdrojeDph": "AKTIVNI",
+     "stavZdrojeSkDph": "NEEXISTUJICI",
+     "stavZdrojeSd": "NEEXISTUJICI",
+     "stavZdrojeIr": "NEEXISTUJICI",
+     "stavZdrojeCeu": "NEEXISTUJICI",
+     "stavZdrojeRs": "NEEXISTUJICI",
+     "stavZdrojeRed": "AKTIVNI",
+     "stavZdrojeMonitor": "NEEXISTUJICI"
+    },
+    "primarniZdroj": "ros",
+    "dalsiUdaje": [
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KÁVA TERST MDM s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 30481,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 188,
+         "kodCastiObce": 490407,
+         "cisloOrientacni": 29,
+         "nazevCastiObce": "Zábrdovice",
+         "kodAdresnihoMista": 19183861,
+         "psc": 60200,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "pravniFormaRos": "112",
+      "datovyZdroj": "res"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KÁVA TERST MDM s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 30481,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 188,
+         "kodCastiObce": 490407,
+         "cisloOrientacni": 29,
+         "nazevCastiObce": "Zábrdovice",
+         "kodAdresnihoMista": 19183861,
+         "psc": 60200,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniFormaRos": "112",
+      "datovyZdroj": "ros"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KÁVA TERST MDM s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 30481,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 188,
+         "kodCastiObce": 490407,
+         "cisloOrientacni": 29,
+         "nazevCastiObce": "Zábrdovice",
+         "kodAdresnihoMista": 19183861,
+         "psc": 60200,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "datovyZdroj": "rzp"
+     },
+     {
+      "obchodniJmeno": [
+       {
+        "obchodniJmeno": "KÁVA TERST MDM s.r.o.",
+        "primarniZaznam": true
+       }
+      ],
+      "sidlo": [
+       {
+        "sidlo": {
+         "kodStatu": "CZ",
+         "nazevStatu": "Česká republika",
+         "kodKraje": 116,
+         "nazevKraje": "Jihomoravský kraj",
+         "kodOkresu": 3702,
+         "nazevOkresu": "Brno-město",
+         "kodObce": 582786,
+         "nazevObce": "Brno",
+         "kodMestskeCastiObvodu": 550973,
+         "kodUlice": 30481,
+         "nazevMestskeCastiObvodu": "Brno-střed",
+         "nazevUlice": "Example Street 1",
+         "cisloDomovni": 188,
+         "kodCastiObce": 490407,
+         "cisloOrientacni": 29,
+         "nazevCastiObce": "Zábrdovice",
+         "kodAdresnihoMista": 19183861,
+         "psc": 60200,
+         "textovaAdresa": "Example Street 1",
+         "standardizaceAdresy": true,
+         "typCisloDomovni": 1
+        },
+        "primarniZaznam": true
+       }
+      ],
+      "pravniForma": "112",
+      "spisovaZnacka": "C 87360/KSBR",
+      "datovyZdroj": "vr"
+     }
+    ],
+    "czNace": [
+     "74300",
+     "55900",
+     "00",
+     "46",
+     "47270"
+    ],
+    "subRegistrSzr": "szr"
+   }
+  ]
+ },
+ "FI": {
+  "totalResults": 7,
+  "companies": [
+   {
+    "businessId": {
+     "value": "0670380-7",
+     "registrationDate": "1987-10-12",
+     "source": "3"
+    },
+    "euId": {
+     "value": "FIFPRO.0670380-7",
+     "source": "1"
+    },
+    "names": [
+     {
+      "name": "Aromix Invest Oy",
+      "type": "1",
+      "registrationDate": "2021-05-21",
+      "version": 1,
+      "source": "1"
+     },
+     {
+      "name": "Aromix Erikoiskahvi Oy",
+      "type": "1",
+      "registrationDate": "1988-02-17",
+      "endDate": "2021-05-21",
+      "version": 2,
+      "source": "1"
+     }
+    ],
+    "mainBusinessLine": {
+     "type": "70200",
+     "descriptions": [
+      {
+       "languageCode": "3",
+       "description": "Business and other management consultancy activities"
+      },
+      {
+       "languageCode": "2",
+       "description": "Konsultverksamhet avseende företags organisation"
+      },
+      {
+       "languageCode": "1",
+       "description": "Liikkeenjohdon konsultointi"
+      }
+     ],
+     "typeCodeSet": "TOIMI4",
+     "registrationDate": "2026-01-01",
+     "source": "2"
+    },
+    "companyForms": [
+     {
+      "type": "16",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Aktiebolag"
+       },
+       {
+        "languageCode": "3",
+        "description": "Limited company"
+       },
+       {
+        "languageCode": "1",
+        "description": "Osakeyhtiö"
+       }
+      ],
+      "registrationDate": "1988-02-17",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "companySituations": [],
+    "registeredEntries": [
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1988-02-17",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1987-10-12",
+      "register": "4",
+      "authority": "1"
+     },
+     {
+      "type": "55",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1995-03-01",
+      "endDate": "2021-04-12",
+      "register": "5",
+      "authority": "1"
+     },
+     {
+      "type": "80",
+      "descriptions": [
+       {
+        "languageCode": "1",
+        "description": "Liiketoiminnasta arvonlisäverovelvollinen"
+       },
+       {
+        "languageCode": "2",
+        "description": "Momsskyldig för rörelseverksamhet"
+       },
+       {
+        "languageCode": "3",
+        "description": "VAT-liable for business activity"
+       }
+      ],
+      "registrationDate": "1994-06-01",
+      "endDate": "2021-03-31",
+      "register": "6",
+      "authority": "1"
+     },
+     {
+      "type": "41",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1997-05-01",
+      "endDate": "2021-03-26",
+      "register": "7",
+      "authority": "1"
+     }
+    ],
+    "addresses": [
+     {
+      "type": 2,
+      "street": "Example Street 1",
+      "postCode": "20720",
+      "postOffices": [
+       {
+        "city": "TURKU",
+        "languageCode": "1",
+        "municipalityCode": "853"
+       },
+       {
+        "city": "ÅBO",
+        "languageCode": "2",
+        "municipalityCode": "853"
+       }
+      ],
+      "postOfficeBox": "",
+      "buildingNumber": "Example Street 1",
+      "entrance": "",
+      "apartmentNumber": "",
+      "apartmentIdSuffix": "",
+      "co": "",
+      "registrationDate": "2021-04-15",
+      "source": "0"
+     }
+    ],
+    "tradeRegisterStatus": "1",
+    "status": "2",
+    "registrationDate": "1988-02-17",
+    "lastModified": "2026-11-09T14:50:33"
+   },
+   {
+    "businessId": {
+     "value": "0915423-3",
+     "registrationDate": "1993-01-29",
+     "source": "3"
+    },
+    "names": [
+     {
+      "name": "Turun Lounas-Kahvi Oy",
+      "type": "1",
+      "registrationDate": "1992-12-09",
+      "endDate": "2004-12-30",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "mainBusinessLine": {
+     "type": "55520",
+     "descriptions": [
+      {
+       "languageCode": "1",
+       "description": "Ateriapalvelu"
+      },
+      {
+       "languageCode": "2",
+       "description": "Catering"
+      },
+      {
+       "languageCode": "3",
+       "description": "Catering"
+      }
+     ],
+     "typeCodeSet": "TOIMI2",
+     "registrationDate": "2001-12-31",
+     "source": "2"
+    },
+    "companyForms": [
+     {
+      "type": "16",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Aktiebolag"
+       },
+       {
+        "languageCode": "3",
+        "description": "Limited company"
+       },
+       {
+        "languageCode": "1",
+        "description": "Osakeyhtiö"
+       }
+      ],
+      "registrationDate": "1992-12-09",
+      "endDate": "2004-12-30",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "companySituations": [],
+    "registeredEntries": [
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1992-12-09",
+      "endDate": "2004-12-29",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "4",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Ceased"
+       },
+       {
+        "languageCode": "1",
+        "description": "Lakannut"
+       },
+       {
+        "languageCode": "2",
+        "description": "Upphört"
+       }
+      ],
+      "registrationDate": "2004-12-30",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1993-01-29",
+      "endDate": "2004-12-30",
+      "register": "4",
+      "authority": "1"
+     },
+     {
+      "type": "55",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1995-03-01",
+      "endDate": "1995-10-31",
+      "register": "5",
+      "authority": "1"
+     },
+     {
+      "type": "80",
+      "descriptions": [
+       {
+        "languageCode": "1",
+        "description": "Liiketoiminnasta arvonlisäverovelvollinen"
+       },
+       {
+        "languageCode": "2",
+        "description": "Momsskyldig för rörelseverksamhet"
+       },
+       {
+        "languageCode": "3",
+        "description": "VAT-liable for business activity"
+       }
+      ],
+      "registrationDate": "1994-06-01",
+      "endDate": "1995-10-31",
+      "register": "6",
+      "authority": "1"
+     }
+    ],
+    "addresses": [],
+    "tradeRegisterStatus": "4",
+    "status": "2",
+    "registrationDate": "1992-12-09",
+    "endDate": "2004-12-30"
+   },
+   {
+    "businessId": {
+     "value": "3343298-5",
+     "registrationDate": "2023-02-06",
+     "source": "3"
+    },
+    "euId": {
+     "value": "FIFPRO.3343298-5",
+     "source": "1"
+    },
+    "names": [
+     {
+      "name": "Fillarikahvi Oy",
+      "type": "1",
+      "registrationDate": "2023-02-10",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "mainBusinessLine": {
+     "type": "56302",
+     "descriptions": [
+      {
+       "languageCode": "3",
+       "description": "Coffee houses and other non-alcoholic beverage serving activities"
+      },
+      {
+       "languageCode": "2",
+       "description": "Kaféer och kaffebarer"
+      },
+      {
+       "languageCode": "1",
+       "description": "Kahvilat ja muu alkoholittomien juomien tarjoilu"
+      }
+     ],
+     "typeCodeSet": "TOIMI4",
+     "registrationDate": "2026-01-01",
+     "source": "2"
+    },
+    "companyForms": [
+     {
+      "type": "16",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Aktiebolag"
+       },
+       {
+        "languageCode": "3",
+        "description": "Limited company"
+       },
+       {
+        "languageCode": "1",
+        "description": "Osakeyhtiö"
+       }
+      ],
+      "registrationDate": "2023-02-10",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "companySituations": [],
+    "registeredEntries": [
+     {
+      "type": "0",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Oregistrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisteröimätön"
+       },
+       {
+        "languageCode": "3",
+        "description": "Unregistered"
+       }
+      ],
+      "registrationDate": "2023-02-06",
+      "endDate": "2023-02-09",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2023-02-10",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2023-02-13",
+      "register": "4",
+      "authority": "1"
+     },
+     {
+      "type": "55",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2023-02-06",
+      "endDate": "2024-02-29",
+      "register": "5",
+      "authority": "1"
+     },
+     {
+      "type": "80",
+      "descriptions": [
+       {
+        "languageCode": "1",
+        "description": "Liiketoiminnasta arvonlisäverovelvollinen"
+       },
+       {
+        "languageCode": "2",
+        "description": "Momsskyldig för rörelseverksamhet"
+       },
+       {
+        "languageCode": "3",
+        "description": "VAT-liable for business activity"
+       }
+      ],
+      "registrationDate": "2023-02-06",
+      "endDate": "2024-02-29",
+      "register": "6",
+      "authority": "1"
+     },
+     {
+      "type": "41",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2023-02-06",
+      "endDate": "2024-02-29",
+      "register": "7",
+      "authority": "1"
+     }
+    ],
+    "addresses": [
+     {
+      "type": 1,
+      "street": "Example Street 1",
+      "postCode": "02360",
+      "postOffices": [
+       {
+        "city": "ESBO",
+        "languageCode": "2",
+        "municipalityCode": "049"
+       },
+       {
+        "city": "ESPOO",
+        "languageCode": "1",
+        "municipalityCode": "049"
+       }
+      ],
+      "buildingNumber": "Example Street 1",
+      "entrance": "Example Street 1",
+      "apartmentNumber": "",
+      "apartmentIdSuffix": "",
+      "co": "",
+      "registrationDate": "2023-02-06",
+      "source": "0"
+     },
+     {
+      "type": 2,
+      "street": "Example Street 1",
+      "postCode": "02360",
+      "postOffices": [
+       {
+        "city": "ESBO",
+        "languageCode": "2",
+        "municipalityCode": "049"
+       },
+       {
+        "city": "ESPOO",
+        "languageCode": "1",
+        "municipalityCode": "049"
+       }
+      ],
+      "postOfficeBox": "",
+      "buildingNumber": "Example Street 1",
+      "entrance": "Example Street 1",
+      "apartmentNumber": "",
+      "apartmentIdSuffix": "",
+      "co": "",
+      "registrationDate": "2023-02-06",
+      "source": "0"
+     }
+    ],
+    "tradeRegisterStatus": "1",
+    "status": "2",
+    "registrationDate": "2023-02-10",
+    "lastModified": "2026-11-04T21:11:46"
+   },
+   {
+    "businessId": {
+     "value": "0108912-3",
+     "registrationDate": "1978-03-15",
+     "source": "3"
+    },
+    "names": [
+     {
+      "name": "Leipomo Hildén Oy",
+      "type": "1",
+      "registrationDate": "1974-07-12",
+      "endDate": "2002-12-23",
+      "version": 1,
+      "source": "1"
+     },
+     {
+      "name": "H-Kahvi Oy",
+      "type": "1",
+      "registrationDate": "1959-01-30",
+      "endDate": "1974-07-11",
+      "version": 2,
+      "source": "1"
+     }
+    ],
+    "companyForms": [
+     {
+      "type": "16",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Aktiebolag"
+       },
+       {
+        "languageCode": "3",
+        "description": "Limited company"
+       },
+       {
+        "languageCode": "1",
+        "description": "Osakeyhtiö"
+       }
+      ],
+      "endDate": "2002-12-23",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "companySituations": [],
+    "registeredEntries": [
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1959-01-30",
+      "endDate": "2002-12-22",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "4",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Ceased"
+       },
+       {
+        "languageCode": "1",
+        "description": "Lakannut"
+       },
+       {
+        "languageCode": "2",
+        "description": "Upphört"
+       }
+      ],
+      "registrationDate": "2002-12-23",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1978-03-15",
+      "endDate": "2002-12-10",
+      "register": "4",
+      "authority": "1"
+     }
+    ],
+    "addresses": [],
+    "tradeRegisterStatus": "4",
+    "status": "2",
+    "registrationDate": "1959-01-30",
+    "endDate": "2002-12-23"
+   },
+   {
+    "businessId": {
+     "value": "0113442-2",
+     "registrationDate": "1978-03-15",
+     "source": "3"
+    },
+    "names": [
+     {
+      "name": "Ristolan Kahvi Oy",
+      "type": "1",
+      "registrationDate": "1975-06-13",
+      "endDate": "2004-12-30",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "companyForms": [
+     {
+      "type": "16",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Aktiebolag"
+       },
+       {
+        "languageCode": "3",
+        "description": "Limited company"
+       },
+       {
+        "languageCode": "1",
+        "description": "Osakeyhtiö"
+       }
+      ],
+      "endDate": "2004-12-30",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "companySituations": [],
+    "registeredEntries": [
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1975-06-13",
+      "endDate": "2004-12-29",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "4",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Ceased"
+       },
+       {
+        "languageCode": "1",
+        "description": "Lakannut"
+       },
+       {
+        "languageCode": "2",
+        "description": "Upphört"
+       }
+      ],
+      "registrationDate": "2004-12-30",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "1978-03-15",
+      "endDate": "2004-12-30",
+      "register": "4",
+      "authority": "1"
+     }
+    ],
+    "addresses": [],
+    "tradeRegisterStatus": "4",
+    "status": "2",
+    "registrationDate": "1975-06-13",
+    "endDate": "2004-12-30"
+   },
+   {
+    "businessId": {
+     "value": "2570709-6",
+     "registrationDate": "2013-09-13",
+     "source": "3"
+    },
+    "euId": {
+     "value": "FIFPRO.2570709-6",
+     "source": "1"
+    },
+    "names": [
+     {
+      "name": "Mesikahvi Oy",
+      "type": "1",
+      "registrationDate": "2013-09-24",
+      "version": 1,
+      "source": "1"
+     },
+     {
+      "name": "RAVINTOLA ROSMARIINI",
+      "type": "3",
+      "registrationDate": "2019-12-20",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "mainBusinessLine": {
+     "type": "56111",
+     "descriptions": [
+      {
+       "languageCode": "2",
+       "description": "Matrestauranger"
+      },
+      {
+       "languageCode": "3",
+       "description": "Restaurants and cafeterias"
+      },
+      {
+       "languageCode": "1",
+       "description": "Ruokaravintolat"
+      }
+     ],
+     "typeCodeSet": "TOIMI4",
+     "registrationDate": "2026-01-01",
+     "source": "2"
+    },
+    "website": {
+     "url": "www.ravintolarosmariini.fi",
+     "registrationDate": "2022-09-29",
+     "source": "0"
+    },
+    "companyForms": [
+     {
+      "type": "16",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Aktiebolag"
+       },
+       {
+        "languageCode": "3",
+        "description": "Limited company"
+       },
+       {
+        "languageCode": "1",
+        "description": "Osakeyhtiö"
+       }
+      ],
+      "registrationDate": "2013-09-24",
+      "version": 1,
+      "source": "1"
+     }
+    ],
+    "companySituations": [],
+    "registeredEntries": [
+     {
+      "type": "0",
+      "descriptions": [
+       {
+        "languageCode": "2",
+        "description": "Oregistrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisteröimätön"
+       },
+       {
+        "languageCode": "3",
+        "description": "Unregistered"
+       }
+      ],
+      "registrationDate": "2013-09-13",
+      "endDate": "2013-09-23",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2013-09-24",
+      "register": "1",
+      "authority": "2"
+     },
+     {
+      "type": "1",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2013-09-26",
+      "register": "4",
+      "authority": "1"
+     },
+     {
+      "type": "55",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2013-10-09",
+      "register": "5",
+      "authority": "1"
+     },
+     {
+      "type": "80",
+      "descriptions": [
+       {
+        "languageCode": "1",
+        "description": "Liiketoiminnasta arvonlisäverovelvollinen"
+       },
+       {
+        "languageCode": "2",
+        "description": "Momsskyldig för rörelseverksamhet"
+       },
+       {
+        "languageCode": "3",
+        "description": "VAT-liable for business activity"
+       }
+      ],
+      "registrationDate": "2013-10-01",
+      "register": "6",
+      "authority": "1"
+     },
+     {
+      "type": "41",
+      "descriptions": [
+       {
+        "languageCode": "3",
+        "description": "Registered"
+       },
+       {
+        "languageCode": "2",
+        "description": "Registrerad"
+       },
+       {
+        "languageCode": "1",
+        "description": "Rekisterissä"
+       }
+      ],
+      "registrationDate": "2024-06-01",
+      "register": "7",
+      "authority": "1"
+     }
+    ],
+    "addresses": [
+     {
+      "type": 1,
+      "street": "Example Street 1",
+      "postCode": "00390",
+      "postOffices": [
+       {
+        "city": "HELSINGFORS",
+        "languageCode": "2",
+        "municipalityCode": "091"
+       },
+       {
+        "city": "HELSINKI",
+        "languageCode": "1",
+        "municipalityCode": "091"
+       }
+      ],
+      "buildingNumber": "Example Street 1",
+      "entrance": "Example Street 1",
+      "apartmentNumber": "",
+      "apartmentIdSuffix": "",
+      "co": "",
+      "registrationDate": "2022-09-29",
+      "source": "0"
+     }
+    ],
+    "tradeRegisterStatus": "1",
+    "status": "2",
+    "registrationDate": "2013-09-24",
+    "lastModified": "2026-01-05T08:39:11"
+   }
+  ]
+ },
+ "SG": {
+  "success": true,
+  "result": {
+   "resource_id": "d_3f960c10fed6145404ca7b821f263b87",
+   "fields": [
+    {
+     "type": "text",
+     "id": "uen"
+    },
+    {
+     "type": "text",
+     "id": "issuance_agency_desc"
+    },
+    {
+     "type": "text",
+     "id": "uen_status_desc"
+    },
+    {
+     "type": "text",
+     "id": "entity_name"
+    },
+    {
+     "type": "text",
+     "id": "entity_type_desc"
+    },
+    {
+     "type": "text",
+     "id": "uen_issue_date"
+    }
+   ],
+   "records": [
+    {
+     "_id": 222,
+     "uen": "00001000X",
+     "issuance_agency_desc": "ACRA",
+     "uen_status_desc": "Deregistered",
+     "entity_name": "EXAMPLE TRADING 1",
+     "entity_type_desc": "Sole Proprietorship/ Partnership",
+     "uen_issue_date": "2020-01-01",
+     "reg_street_name": "EXAMPLE STREET",
+     "reg_postal_code": "000000",
+     "rank": 0.06079271,
+     "_full_count": "2891"
+    },
+    {
+     "_id": 322,
+     "uen": "00001001X",
+     "issuance_agency_desc": "ACRA",
+     "uen_status_desc": "Deregistered",
+     "entity_name": "EXAMPLE TRADING 2",
+     "entity_type_desc": "Sole Proprietorship/ Partnership",
+     "uen_issue_date": "2020-01-01",
+     "reg_street_name": "EXAMPLE STREET",
+     "reg_postal_code": "000000",
+     "rank": 0.06079271,
+     "_full_count": "2891"
+    },
+    {
+     "_id": 1328,
+     "uen": "00001002X",
+     "issuance_agency_desc": "ACRA",
+     "uen_status_desc": "Deregistered",
+     "entity_name": "EXAMPLE TRADING 3",
+     "entity_type_desc": "Sole Proprietorship/ Partnership",
+     "uen_issue_date": "2020-01-01",
+     "reg_street_name": "EXAMPLE STREET",
+     "reg_postal_code": "000000",
+     "rank": 0.06079271,
+     "_full_count": "2891"
+    },
+    {
+     "_id": 1918,
+     "uen": "00001003X",
+     "issuance_agency_desc": "ACRA",
+     "uen_status_desc": "Deregistered",
+     "entity_name": "EXAMPLE TRADING 4",
+     "entity_type_desc": "Sole Proprietorship/ Partnership",
+     "uen_issue_date": "2020-01-01",
+     "reg_street_name": "EXAMPLE STREET",
+     "reg_postal_code": "000000",
+     "rank": 0.06079271,
+     "_full_count": "2891"
+    },
+    {
+     "_id": 2307,
+     "uen": "T00LL1004A",
+     "issuance_agency_desc": "ACRA",
+     "uen_status_desc": "Registered",
+     "entity_name": "EXAMPLE TRADING 5",
+     "entity_type_desc": "Limited Liability Partnership",
+     "uen_issue_date": "2020-01-01",
+     "reg_street_name": "EXAMPLE STREET",
+     "reg_postal_code": "000000",
+     "rank": 0.06079271,
+     "_full_count": "2891"
+    },
+    {
+     "_id": 5185,
+     "uen": "00001005X",
+     "issuance_agency_desc": "ACRA",
+     "uen_status_desc": "Deregistered",
+     "entity_name": "EXAMPLE TRADING 6",
+     "entity_type_desc": "Sole Proprietorship/ Partnership",
+     "uen_issue_date": "2020-01-01",
+     "reg_street_name": "EXAMPLE STREET",
+     "reg_postal_code": "000000",
+     "rank": 0.06079271,
+     "_full_count": "2891"
+    }
+   ],
+   "_links": {
+    "start": "/api/action/datastore_search?resource_id=d_3f960c10fed6145404ca7b821f263b87&limit=100&q=COFFEE",
+    "next": "/api/action/datastore_search?resource_id=d_3f960c10fed6145404ca7b821f263b87&offset=100&limit=100&q=COFFEE"
+   },
+   "total": 2891,
+   "limit": 100,
+   "offset": 0,
+   "q": "COFFEE"
+  }
+ },
+ "EE": {
+  "status": "OK",
+  "data": [
+   {
+    "company_id": 9000260889,
+    "reg_code": 14850989,
+    "name": "Kohv Consulting OÜ",
+    "historical_names": [
+     "Kohv & Juksaar OÜ"
+    ],
+    "status": "R",
+    "legal_address": "Example Street 1",
+    "zip_code": "74001",
+    "legal_form": "5",
+    "url": "https://ariregister.rik.ee/est/company/14850989/Kohv-Consulting-OÜ"
+   },
+   {
+    "company_id": 2000366971,
+    "reg_code": 11588114,
+    "name": "Kohv on kunst OÜ",
+    "historical_names": [
+     "MacroCom OÜ"
+    ],
+    "status": "R",
+    "legal_address": "Example Street 1",
+    "zip_code": "10621",
+    "legal_form": "5",
+    "url": "https://ariregister.rik.ee/est/company/11588114/Kohv-on-kunst-OÜ"
+   },
+   {
+    "company_id": 9000168243,
+    "reg_code": 14141841,
+    "name": "OÜ Kohv24",
+    "historical_names": [],
+    "status": "R",
+    "legal_address": "Example Street 1",
+    "zip_code": "76708",
+    "legal_form": "5",
+    "url": "https://ariregister.rik.ee/est/company/14141841/OÜ-Kohv24"
+   },
+   {
+    "company_id": 2000351250,
+    "reg_code": 11397495,
+    "name": "Kohver & Kott OÜ",
+    "historical_names": [],
+    "status": "R",
+    "legal_address": "Example Street 1",
+    "zip_code": "11315",
+    "legal_form": "5",
+    "url": "https://ariregister.rik.ee/est/company/11397495/Kohver--Kott-OÜ"
+   },
+   {
+    "company_id": 9000218521,
+    "reg_code": 80548284,
+    "name": "Mittetulundusühing Kohver",
+    "historical_names": [],
+    "status": "R",
+    "legal_address": "Example Street 1",
+    "zip_code": "71007",
+    "legal_form": "7",
+    "url": "https://ariregister.rik.ee/est/company/80548284/Mittetulundusühing-Kohver"
+   },
+   {
+    "company_id": 9000331214,
+    "reg_code": 16499208,
+    "name": "KOHVERstyle OÜ",
+    "historical_names": [],
+    "status": "R",
+    "legal_address": "Example Street 1",
+    "zip_code": "76610",
+    "legal_form": "5",
+    "url": "https://ariregister.rik.ee/est/company/16499208/KOHVERstyle-OÜ"
+   }
+  ]
+ },
+ "SK": {
+  "results": [
+   {
+    "id": 199244,
+    "dbModificationDate": "2026-11-27",
+    "identifiers": [
+     {
+      "value": "48098507",
+      "validFrom": "2015-04-08"
+     }
+    ],
+    "fullNames": [
+     {
+      "value": "KAVAR, s.r.o.",
+      "validFrom": "2015-04-08"
+     }
+    ],
+    "addresses": [
+     {
+      "validFrom": "2020-02-06",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "94304"
+      ],
+      "municipality": {
+       "value": "Obid",
+       "code": "SK0234582361",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     },
+     {
+      "validFrom": "2015-04-08",
+      "validTo": "2020-02-05",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "94301"
+      ],
+      "municipality": {
+       "value": "Štúrovo",
+       "code": "SK0234503584",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     }
+    ],
+    "establishment": "2015-04-08",
+    "sourceRegister": {
+     "value": {
+      "value": "Obchodný register",
+      "code": "1",
+      "codelistCode": "CL010112"
+     },
+     "registrationOffices": [
+      {
+       "value": "Okresný súd Nitra",
+       "validFrom": "2015-04-08"
+      }
+     ],
+     "registrationNumbers": [
+      {
+       "value": "Sro/38675/N",
+       "validFrom": "2015-04-08"
+      }
+     ]
+    }
+   },
+   {
+    "id": 238576,
+    "dbModificationDate": "2025-07-07",
+    "identifiers": [
+     {
+      "value": "46478418",
+      "validFrom": "2012-01-06"
+     }
+    ],
+    "fullNames": [
+     {
+      "value": "AKAVA GROUP s.r.o.",
+      "validFrom": "2012-01-06"
+     }
+    ],
+    "addresses": [
+     {
+      "validFrom": "2012-03-13",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "82105"
+      ],
+      "municipality": {
+       "value": "Bratislava"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     },
+     {
+      "validFrom": "2012-01-06",
+      "validTo": "2012-03-12",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "81105"
+      ],
+      "municipality": {
+       "value": "Bratislava"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     }
+    ],
+    "establishment": "2012-01-06",
+    "sourceRegister": {
+     "value": {
+      "value": "Obchodný register",
+      "code": "1",
+      "codelistCode": "CL010112"
+     },
+     "registrationOffices": [
+      {
+       "value": "Mestský súd Bratislava III",
+       "validFrom": "2012-01-06"
+      }
+     ],
+     "registrationNumbers": [
+      {
+       "value": "Sro/78315/B",
+       "validFrom": "2012-01-06"
+      }
+     ]
+    }
+   },
+   {
+    "id": 283786,
+    "dbModificationDate": "2025-07-07",
+    "identifiers": [
+     {
+      "value": "36316237",
+      "validFrom": "2001-01-25"
+     }
+    ],
+    "fullNames": [
+     {
+      "value": "KALDI, s.r.o.",
+      "validFrom": "2001-01-25",
+      "validTo": "2004-03-21"
+     },
+     {
+      "value": "MIKO KÁVA, s.r.o.",
+      "validFrom": "2004-03-22"
+     }
+    ],
+    "addresses": [
+     {
+      "validFrom": "2019-02-08",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "971 01"
+      ],
+      "municipality": {
+       "value": "Prievidza",
+       "code": "SK0227513881",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     },
+     {
+      "validFrom": "2004-05-21",
+      "validTo": "2019-02-07",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "97231"
+      ],
+      "municipality": {
+       "value": "Nitrianske Pravno",
+       "code": "SK0227514225",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     },
+     {
+      "validFrom": "2004-03-22",
+      "validTo": "2004-05-20",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "97205"
+      ],
+      "municipality": {
+       "value": "Sebedražie",
+       "code": "SK0227514373",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     },
+     {
+      "validFrom": "2001-01-25",
+      "validTo": "2004-03-21",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "97215"
+      ],
+      "municipality": {
+       "value": "Kľačno",
+       "code": "SK0227514080",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     }
+    ],
+    "establishment": "2001-01-25",
+    "sourceRegister": {
+     "value": {
+      "value": "Obchodný register",
+      "code": "1",
+      "codelistCode": "CL010112"
+     },
+     "registrationOffices": [
+      {
+       "value": "Okresný súd Trenčín",
+       "validFrom": "2001-01-25"
+      }
+     ],
+     "registrationNumbers": [
+      {
+       "value": "Sro/12421/R",
+       "validFrom": "2001-01-25"
+      }
+     ]
+    }
+   },
+   {
+    "id": 285434,
+    "dbModificationDate": "2025-07-07",
+    "identifiers": [
+     {
+      "value": "47777206",
+      "validFrom": "2014-05-31"
+     }
+    ],
+    "fullNames": [
+     {
+      "value": "KAVA KAVA s.r.o.",
+      "validFrom": "2014-05-31"
+     }
+    ],
+    "addresses": [
+     {
+      "validFrom": "2014-05-31",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "84110"
+      ],
+      "municipality": {
+       "value": "Bratislava"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     }
+    ],
+    "establishment": "2014-05-31",
+    "sourceRegister": {
+     "value": {
+      "value": "Obchodný register",
+      "code": "1",
+      "codelistCode": "CL010112"
+     },
+     "registrationOffices": [
+      {
+       "value": "Mestský súd Bratislava III",
+       "validFrom": "2014-05-31"
+      }
+     ],
+     "registrationNumbers": [
+      {
+       "value": "Sro/99101/B",
+       "validFrom": "2014-05-31"
+      }
+     ]
+    }
+   },
+   {
+    "id": 295559,
+    "dbModificationDate": "2026-05-05",
+    "identifiers": [
+     {
+      "value": "46949381",
+      "validFrom": "2012-12-21"
+     }
+    ],
+    "fullNames": [
+     {
+      "value": "Kavanna s.r.o.",
+      "validFrom": "2012-12-21",
+      "validTo": "2026-05-04"
+     }
+    ],
+    "addresses": [
+     {
+      "validFrom": "2018-07-27",
+      "validTo": "2026-05-04",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "83102"
+      ],
+      "municipality": {
+       "value": "Bratislava - mestská časť Nové Mesto",
+       "code": "SK0103529346",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     },
+     {
+      "validFrom": "2012-12-21",
+      "validTo": "2018-07-26",
+      "street": "Example Street 1",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "945 01"
+      ],
+      "municipality": {
+       "value": "Komárno",
+       "code": "SK0231501026",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     }
+    ],
+    "establishment": "2012-12-21",
+    "termination": "2026-05-05",
+    "sourceRegister": {
+     "value": {
+      "value": "Obchodný register",
+      "code": "1",
+      "codelistCode": "CL010112"
+     },
+     "registrationOffices": [
+      {
+       "value": "Mestský súd Bratislava III",
+       "validFrom": "2012-12-21"
+      }
+     ],
+     "registrationNumbers": [
+      {
+       "value": "Sro/131117/B",
+       "validFrom": "2012-12-21"
+      }
+     ]
+    }
+   },
+   {
+    "id": 358457,
+    "dbModificationDate": "2025-07-07",
+    "identifiers": [
+     {
+      "value": "31437095",
+      "validFrom": "1993-05-25"
+     }
+    ],
+    "fullNames": [
+     {
+      "value": "KAVASTAV s.r.o.",
+      "validFrom": "1993-05-25",
+      "validTo": "2007-09-14"
+     }
+    ],
+    "addresses": [
+     {
+      "validFrom": "1993-05-25",
+      "validTo": "2007-09-14",
+      "regNumber": 0,
+      "buildingNumber": "Example Street 1",
+      "postalCodes": [
+       "93566"
+      ],
+      "municipality": {
+       "value": "Farná",
+       "code": "SK0232502227",
+       "codelistCode": "CL000025"
+      },
+      "country": {
+       "value": "Slovenská republika",
+       "code": "703",
+       "codelistCode": "CL000086"
+      }
+     }
+    ],
+    "establishment": "1993-05-24",
+    "termination": "2007-09-15",
+    "sourceRegister": {
+     "value": {
+      "value": "Obchodný register",
+      "code": "1",
+      "codelistCode": "CL010112"
+     },
+     "registrationOffices": [
+      {
+       "value": "Okresný súd Nitra",
+       "validFrom": "1993-05-25"
+      }
+     ],
+     "registrationNumbers": [
+      {
+       "value": "Sro/3344/N",
+       "validFrom": "1993-05-25"
+      }
+     ]
+    }
+   }
+  ],
+  "license": "1. ŠÚ SR ako správca informačného systému RPO uplatňuje na použitie sprístupnených údajov z RPO uvedených v § 7 ods. 2 a § 7a ods. 4 zákona č. 272/2015 Z. z. o registri právnických osôb, podnikateľov a orgánov verejnej moci a o zmene a doplnení niektorých zákonov (ďalej len „zákon o registri právnických osôb“) medzinárodnú verejnú licenciu Creative Commons Attribution License (cc-by) 4.0 (ďalej len „verejná licencia“).\n2. Predmetom verejnej licencie sú sprístupnené údaje z RPO prostredníctvom webového sídla ŠÚ SR v zmysle § 7 ods. 2 a § 7a ods. 4 zákona o registri právnických osôb.\n3. ŠÚ SR udeľuje súhlas na použitie predmetu verejnej licencie a výkon licencovaných práv („licencia“) podľa vyššie citovanej verejnej licencie."
+ },
+ "IE": {
+  "help": "https://opendata.cro.ie/api/3/action/help_show?name=datastore_search",
+  "success": true,
+  "result": {
+   "filters": {
+    "company_status_code": 1151
+   },
+   "include_total": true,
+   "limit": 100,
+   "offset": 0,
+   "q": "coffee",
+   "records_format": "objects",
+   "resource_id": "3fef41bc-b8f4-4b10-8434-ce51c29b1bba",
+   "total_estimation_threshold": null,
+   "records": [
+    {
+     "_id": 622330,
+     "company_num": 629486,
+     "company_name": "LOVE THE COFFEE ROSCOMMON LIMITED",
+     "company_status_code": 1151,
+     "company_status": "Normal ",
+     "company_type_code": 1153,
+     "company_type": "LTD - Private Company Limited by Shares",
+     "company_reg_date": "2018-06-29T00:00:00",
+     "last_ar_date": "2026-03-12T00:00:00",
+     "company_address_1": "Example Street 1",
+     "company_address_2": "Example Street 1",
+     "company_address_3": "Example Street 1",
+     "company_address_4": "Example Street 1",
+     "comp_dissolved_date": null,
+     "nard": "2027-03-31T00:00:00",
+     "last_accounts_date": "2025-06-30T00:00:00",
+     "company_status_date": null,
+     "nace_v2_code": 5610,
+     "eircode": "F42 T259",
+     "company_name_eff_date": "2018-06-29T00:00:00",
+     "company_type_eff_date": "2018-06-29T00:00:00",
+     "princ_object_code": "",
+     "rank": 0.07642204
+    },
+    {
+     "_id": 692588,
+     "company_num": 700106,
+     "company_name": "VELO COFFEE ROASTERS NOMINEES LIMITED",
+     "company_status_code": 1151,
+     "company_status": "Normal ",
+     "company_type_code": 1153,
+     "company_type": "LTD - Private Company Limited by Shares",
+     "company_reg_date": "2021-07-14T00:00:00",
+     "last_ar_date": "2026-04-16T00:00:00",
+     "company_address_1": "Example Street 1",
+     "company_address_2": "Example Street 1",
+     "company_address_3": "Example Street 1",
+     "company_address_4": "Example Street 1",
+     "comp_dissolved_date": null,
+     "nard": "2027-07-14T00:00:00",
+     "last_accounts_date": "2025-12-31T00:00:00",
+     "company_status_date": null,
+     "nace_v2_code": 6420,
+     "eircode": "T23 F5XV",
+     "company_name_eff_date": "2021-11-15T00:00:00",
+     "company_type_eff_date": "2021-07-14T00:00:00",
+     "princ_object_code": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 570201,
+     "company_num": 576788,
+     "company_name": "MEAN BEAN COFFEE LIMITED",
+     "company_status_code": 1151,
+     "company_status": "Normal ",
+     "company_type_code": 1153,
+     "company_type": "LTD - Private Company Limited by Shares",
+     "company_reg_date": "2016-02-09T00:00:00",
+     "last_ar_date": "2026-08-09T00:00:00",
+     "company_address_1": "Example Street 1",
+     "company_address_2": "Example Street 1",
+     "company_address_3": "Example Street 1",
+     "company_address_4": "Example Street 1",
+     "comp_dissolved_date": null,
+     "nard": "2027-08-09T00:00:00",
+     "last_accounts_date": "2025-12-31T00:00:00",
+     "company_status_date": null,
+     "nace_v2_code": 4637,
+     "eircode": "X91W8NV",
+     "company_name_eff_date": "2016-02-09T00:00:00",
+     "company_type_eff_date": "2016-02-09T00:00:00",
+     "princ_object_code": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 510604,
+     "company_num": 517098,
+     "company_name": "PLANTERS COFFEE SHOP LIMITED",
+     "company_status_code": 1151,
+     "company_status": "Normal ",
+     "company_type_code": 1153,
+     "company_type": "LTD - Private Company Limited by Shares",
+     "company_reg_date": "2012-09-03T00:00:00",
+     "last_ar_date": "2026-09-03T00:00:00",
+     "company_address_1": "Example Street 1",
+     "company_address_2": "Example Street 1",
+     "company_address_3": "Example Street 1",
+     "company_address_4": "Example Street 1",
+     "comp_dissolved_date": null,
+     "nard": "2027-09-03T00:00:00",
+     "last_accounts_date": "2025-12-31T00:00:00",
+     "company_status_date": null,
+     "nace_v2_code": null,
+     "eircode": "V94 V4P5",
+     "company_name_eff_date": "2012-09-03T00:00:00",
+     "company_type_eff_date": "2016-12-01T00:00:00",
+     "princ_object_code": "55.30",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 755894,
+     "company_num": 763533,
+     "company_name": "SAM'S COFFEE HOUSE LIMITED",
+     "company_status_code": 1151,
+     "company_status": "Normal ",
+     "company_type_code": 1153,
+     "company_type": "LTD - Private Company Limited by Shares",
+     "company_reg_date": "2024-05-08T00:00:00",
+     "last_ar_date": "2025-11-08T00:00:00",
+     "company_address_1": "Example Street 1",
+     "company_address_2": "Example Street 1",
+     "company_address_3": "Example Street 1",
+     "company_address_4": "Example Street 1",
+     "comp_dissolved_date": null,
+     "nard": "2026-11-08T00:00:00",
+     "last_accounts_date": "2025-05-07T00:00:00",
+     "company_status_date": null,
+     "nace_v2_code": 1083,
+     "eircode": null,
+     "company_name_eff_date": "2024-05-08T00:00:00",
+     "company_type_eff_date": "2024-05-08T00:00:00",
+     "princ_object_code": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 559469,
+     "company_num": 566056,
+     "company_name": "MOONSHINE COFFEE AND CRAFTS LIMITED",
+     "company_status_code": 1151,
+     "company_status": "Normal ",
+     "company_type_code": 1153,
+     "company_type": "LTD - Private Company Limited by Shares",
+     "company_reg_date": "2015-08-06T00:00:00",
+     "last_ar_date": "2025-11-30T00:00:00",
+     "company_address_1": "Example Street 1",
+     "company_address_2": "Example Street 1",
+     "company_address_3": "Example Street 1",
+     "company_address_4": "Example Street 1",
+     "comp_dissolved_date": null,
+     "nard": "2026-11-30T00:00:00",
+     "last_accounts_date": "2025-02-28T00:00:00",
+     "company_status_date": null,
+     "nace_v2_code": 5630,
+     "eircode": null,
+     "company_name_eff_date": "2015-08-06T00:00:00",
+     "company_type_eff_date": "2015-08-06T00:00:00",
+     "princ_object_code": "",
+     "rank": 0.0706241
+    }
+   ],
+   "fields": [
+    {
+     "id": "_id",
+     "type": "int"
+    },
+    {
+     "id": "company_num",
+     "type": "numeric",
+     "info": {
+      "label": "Company Number",
+      "notes": "The Company Number",
+      "type_override": ""
+     }
+    },
+    {
+     "id": "company_name",
+     "type": "text",
+     "info": {
+      "label": "Company Name",
+      "notes": "The Company Name",
+      "type_override": ""
+     }
+    },
+    {
+     "id": "company_status_code",
+     "type": "numeric",
+     "info": {
+      "label": "Company Status Code",
+      "notes": "The Company Status Code",
+      "type_override": ""
+     }
+    },
+    {
+     "id": "company_status",
+     "type": "text",
+     "info": {
+      "label": "Company Status",
+      "notes": "The Company Status",
+      "type_override": ""
+     }
+    },
+    {
+     "id": "company_type_code",
+     "type": "numeric",
+     "info": {
+      "label": "Company Type Code",
+      "notes": "The Company Type Code",
+      "type_override": ""
+     }
+    }
+   ],
+   "_links": {
+    "start": "/api/3/action/datastore_search?resource_id=3fef41bc-b8f4-4b10-8434-ce51c29b1bba&filters=%7B%22company_status_code%22%3A+1151%7D&limit=100&q=coffee",
+    "next": "/api/3/action/datastore_search?resource_id=3fef41bc-b8f4-4b10-8434-ce51c29b1bba&filters=%7B%22company_status_code%22%3A+1151%7D&limit=100&offset=100&q=coffee"
+   },
+   "total": 668,
+   "total_was_estimated": false
+  }
+ },
+ "LV": {
+  "help": "https://data.gov.lv/dati/lv/api/3/action/help_show?name=datastore_search",
+  "success": true,
+  "result": {
+   "include_total": true,
+   "limit": 100,
+   "offset": 0,
+   "q": "kafija",
+   "records_format": "objects",
+   "resource_id": "25e80bf3-f107-4ab4-89ef-251b5b9374e9",
+   "total_estimation_threshold": null,
+   "records": [
+    {
+     "_id": 153244,
+     "regcode": 42103073890,
+     "sepa": "LV20ZZZ42103073890",
+     "name": "SIA \"Kafijas Tante\"",
+     "name_before_quotes": "SIA",
+     "name_in_quotes": "Kafijas Tante",
+     "name_after_quotes": "",
+     "without_quotes": 0,
+     "regtype": "K",
+     "regtype_text": "Komercreģistrs",
+     "type": "SIA",
+     "type_text": "Sabiedrība ar ierobežotu atbildību",
+     "registered": "2015-06-17T00:00:00",
+     "terminated": "2016-06-09T00:00:00",
+     "closed": "L",
+     "address": "Example Street 1",
+     "index": 3473,
+     "addressid": 114125494,
+     "region": 100016060,
+     "city": 0,
+     "atvk": 647978,
+     "reregistration_term": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 413609,
+     "regcode": 40003755793,
+     "sepa": "",
+     "name": "SIA \"KAFIJAS CEĻŠ\"",
+     "name_before_quotes": "SIA",
+     "name_in_quotes": "KAFIJAS CEĻŠ",
+     "name_after_quotes": "",
+     "without_quotes": 0,
+     "regtype": "K",
+     "regtype_text": "Komercreģistrs",
+     "type": "SIA",
+     "type_text": "Sabiedrība ar ierobežotu atbildību",
+     "registered": "2005-07-18T00:00:00",
+     "terminated": "2011-05-26T00:00:00",
+     "closed": "L",
+     "address": "Example Street 1",
+     "index": 1021,
+     "addressid": 113270035,
+     "region": 0,
+     "city": 100003003,
+     "atvk": 10000,
+     "reregistration_term": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 96213,
+     "regcode": 40103772376,
+     "sepa": "LV19ZZZ40103772376",
+     "name": "Sabiedrība ar ierobežotu atbildību \"Kafijas servisa centrs\"",
+     "name_before_quotes": "Sabiedrība ar ierobežotu atbildību",
+     "name_in_quotes": "Kafijas servisa centrs",
+     "name_after_quotes": "",
+     "without_quotes": 0,
+     "regtype": "K",
+     "regtype_text": "Komercreģistrs",
+     "type": "SIA",
+     "type_text": "Sabiedrība ar ierobežotu atbildību",
+     "registered": "2014-03-24T00:00:00",
+     "terminated": null,
+     "closed": " ",
+     "address": "Example Street 1",
+     "index": 1055,
+     "addressid": 111653715,
+     "region": 0,
+     "city": 100003003,
+     "atvk": 1000,
+     "reregistration_term": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 326383,
+     "regcode": 40003677018,
+     "sepa": "LV67ZZZ40003677018",
+     "name": "Sabiedrība ar ierobežotu atbildību \"Kafijas eksperts\"",
+     "name_before_quotes": "Sabiedrība ar ierobežotu atbildību",
+     "name_in_quotes": "Kafijas eksperts",
+     "name_after_quotes": "",
+     "without_quotes": 0,
+     "regtype": "K",
+     "regtype_text": "Komercreģistrs",
+     "type": "SIA",
+     "type_text": "Sabiedrība ar ierobežotu atbildību",
+     "registered": "2004-04-27T00:00:00",
+     "terminated": null,
+     "closed": " ",
+     "address": "Example Street 1",
+     "index": 1001,
+     "addressid": 102005746,
+     "region": 0,
+     "city": 100003003,
+     "atvk": 10000,
+     "reregistration_term": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 344877,
+     "regcode": 40203204668,
+     "sepa": "LV45ZZZ40203204668",
+     "name": "SIA \"Luda Kafija\"",
+     "name_before_quotes": "SIA",
+     "name_in_quotes": "Luda Kafija",
+     "name_after_quotes": "",
+     "without_quotes": 0,
+     "regtype": "K",
+     "regtype_text": "Komercreģistrs",
+     "type": "SIA",
+     "type_text": "Sabiedrība ar ierobežotu atbildību",
+     "registered": "2019-04-03T00:00:00",
+     "terminated": null,
+     "closed": " ",
+     "address": "Example Street 1",
+     "index": 1005,
+     "addressid": 113190925,
+     "region": 0,
+     "city": 100003003,
+     "atvk": 10000,
+     "reregistration_term": "",
+     "rank": 0.0706241
+    },
+    {
+     "_id": 482328,
+     "regcode": 40203744928,
+     "sepa": "LV79ZZZ40203744928",
+     "name": "SIA Kafijas Pietura Coffee",
+     "name_before_quotes": "SIA",
+     "name_in_quotes": "Kafijas Pietura Coffee",
+     "name_after_quotes": "",
+     "without_quotes": 1,
+     "regtype": "K",
+     "regtype_text": "Komercreģistrs",
+     "type": "SIA",
+     "type_text": "Sabiedrība ar ierobežotu atbildību",
+     "registered": "2026-05-08T00:00:00",
+     "terminated": null,
+     "closed": " ",
+     "address": "Example Street 1",
+     "index": 5016,
+     "addressid": 103141086,
+     "region": 100016688,
+     "city": 0,
+     "atvk": 40510,
+     "reregistration_term": "",
+     "rank": 0.0706241
+    }
+   ],
+   "fields": [
+    {
+     "id": "_id",
+     "type": "int"
+    },
+    {
+     "id": "regcode",
+     "type": "numeric"
+    },
+    {
+     "id": "sepa",
+     "type": "text"
+    },
+    {
+     "id": "name",
+     "type": "text"
+    },
+    {
+     "id": "name_before_quotes",
+     "type": "text"
+    },
+    {
+     "id": "name_in_quotes",
+     "type": "text"
+    }
+   ],
+   "_links": {
+    "start": "/api/3/action/datastore_search?resource_id=25e80bf3-f107-4ab4-89ef-251b5b9374e9&q=kafija&limit=100",
+    "next": "/api/3/action/datastore_search?resource_id=25e80bf3-f107-4ab4-89ef-251b5b9374e9&q=kafija&limit=100&offset=100"
+   },
+   "total": 63,
+   "total_was_estimated": false
+  }
+ },
+ "LEI": {
+  "meta": {
+   "goldenCopy": {
+    "publishDate": "2026-12-14T00:00:00Z"
+   },
+   "pagination": {
+    "currentPage": 1,
+    "perPage": 100,
+    "from": 1,
+    "to": 11,
+    "total": 11,
+    "lastPage": 1
+   }
+  },
+  "links": {
+   "first": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=%2Acoffee%2A&filter%5Bentity.legalAddress.country%5D=IE&page%5Bnumber%5D=1&page%5Bsize%5D=100",
+   "last": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=%2Acoffee%2A&filter%5Bentity.legalAddress.country%5D=IE&page%5Bnumber%5D=1&page%5Bsize%5D=100"
+  },
+  "data": [
+   {
+    "type": "lei-records",
+    "id": "9845006B472EK8SF1324",
+    "attributes": {
+     "lei": "9845006B472EK8SF1324",
+     "entity": {
+      "legalName": {
+       "name": "FLAT COFFEE LIMITED",
+       "language": "en"
+      },
+      "otherNames": [],
+      "transliteratedOtherNames": [],
+      "legalAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin 12",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D12 V62P"
+      },
+      "headquartersAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin 12",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D12 V62P"
+      },
+      "registeredAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "registeredAs": "735306",
+      "jurisdiction": "IE",
+      "category": "GENERAL",
+      "legalForm": {
+       "id": "MNQ7",
+       "other": null
+      },
+      "associatedEntity": {
+       "lei": null,
+       "name": null
+      },
+      "status": "ACTIVE",
+      "expiration": {
+       "date": null,
+       "reason": null
+      },
+      "successorEntity": {
+       "lei": null,
+       "name": null
+      },
+      "successorEntities": [],
+      "creationDate": "2023-02-20T00:00:00Z",
+      "subCategory": null,
+      "otherAddresses": [],
+      "eventGroups": []
+     },
+     "registration": {
+      "initialRegistrationDate": "2026-12-09T13:43:02Z",
+      "lastUpdateDate": "2026-12-09T13:43:02Z",
+      "status": "ISSUED",
+      "nextRenewalDate": "2027-12-09T13:43:05Z",
+      "managingLou": "529900T8BM49AURSDO55",
+      "corroborationLevel": "FULLY_CORROBORATED",
+      "validatedAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "validatedAs": "735306",
+      "otherValidationAuthorities": []
+     },
+     "bic": null,
+     "mic": null,
+     "ocid": null,
+     "qcc": null,
+     "gem": null,
+     "permid": null,
+     "openSupplyHub": null,
+     "spglobal": [
+      "1820418883"
+     ],
+     "conformityFlag": "CONFORMING"
+    },
+    "relationships": {
+     "managing-lou": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/9845006B472EK8SF1324/managing-lou"
+      }
+     },
+     "lei-issuer": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/9845006B472EK8SF1324/lei-issuer"
+      }
+     },
+     "field-modifications": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/9845006B472EK8SF1324/field-modifications"
+      }
+     },
+     "direct-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/9845006B472EK8SF1324/direct-parent-reporting-exception"
+      }
+     },
+     "ultimate-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/9845006B472EK8SF1324/ultimate-parent-reporting-exception"
+      }
+     }
+    },
+    "links": {
+     "self": "https://api.gleif.org/api/v1/lei-records/9845006B472EK8SF1324"
+    }
+   },
+   {
+    "type": "lei-records",
+    "id": "6354003QXAH18I4YQJ73",
+    "attributes": {
+     "lei": "6354003QXAH18I4YQJ73",
+     "entity": {
+      "legalName": {
+       "name": "COFFEE TECH LIMITED",
+       "language": "en-IE"
+      },
+      "otherNames": [],
+      "transliteratedOtherNames": [],
+      "legalAddress": {
+       "language": "en-IE",
+       "addressLines": [
+        "Example Street 1",
+        "Example Street 1",
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D24TV77"
+      },
+      "headquartersAddress": {
+       "language": "en-IE",
+       "addressLines": [
+        "Example Street 1",
+        "Example Street 1",
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D24TV77"
+      },
+      "registeredAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "registeredAs": "393666",
+      "jurisdiction": "IE",
+      "category": "GENERAL",
+      "legalForm": {
+       "id": "MNQ7",
+       "other": null
+      },
+      "associatedEntity": {
+       "lei": null,
+       "name": null
+      },
+      "status": "ACTIVE",
+      "expiration": {
+       "date": null,
+       "reason": null
+      },
+      "successorEntity": {
+       "lei": null,
+       "name": null
+      },
+      "successorEntities": [],
+      "creationDate": "2026-03-26T00:00:00Z",
+      "subCategory": null,
+      "otherAddresses": [],
+      "eventGroups": []
+     },
+     "registration": {
+      "initialRegistrationDate": "2026-03-27T00:00:00Z",
+      "lastUpdateDate": "2026-03-27T00:00:00Z",
+      "status": "ISSUED",
+      "nextRenewalDate": "2027-03-27T00:00:00Z",
+      "managingLou": "635400DZBUIMTBCXGA12",
+      "corroborationLevel": "FULLY_CORROBORATED",
+      "validatedAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "validatedAs": "393666",
+      "otherValidationAuthorities": []
+     },
+     "bic": null,
+     "mic": null,
+     "ocid": "ie/393666",
+     "qcc": "QIE0RXTU1C",
+     "gem": null,
+     "permid": "5092383426",
+     "openSupplyHub": null,
+     "spglobal": [
+      "687319405"
+     ],
+     "conformityFlag": "CONFORMING"
+    },
+    "relationships": {
+     "managing-lou": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/6354003QXAH18I4YQJ73/managing-lou"
+      }
+     },
+     "lei-issuer": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/6354003QXAH18I4YQJ73/lei-issuer"
+      }
+     },
+     "field-modifications": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/6354003QXAH18I4YQJ73/field-modifications"
+      }
+     },
+     "direct-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/6354003QXAH18I4YQJ73/direct-parent-reporting-exception"
+      }
+     },
+     "ultimate-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/6354003QXAH18I4YQJ73/ultimate-parent-reporting-exception"
+      }
+     }
+    },
+    "links": {
+     "self": "https://api.gleif.org/api/v1/lei-records/6354003QXAH18I4YQJ73"
+    }
+   },
+   {
+    "type": "lei-records",
+    "id": "894500I0ITYX17ULX253",
+    "attributes": {
+     "lei": "894500I0ITYX17ULX253",
+     "entity": {
+      "legalName": {
+       "name": "COFFEE ANGEL LIMITED",
+       "language": "en"
+      },
+      "otherNames": [],
+      "transliteratedOtherNames": [],
+      "legalAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "DUBLIN 2.",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D02 H684"
+      },
+      "headquartersAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "DUBLIN 2.",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D02 H684"
+      },
+      "registeredAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "registeredAs": "423165",
+      "jurisdiction": "IE",
+      "category": "GENERAL",
+      "legalForm": {
+       "id": "MNQ7",
+       "other": null
+      },
+      "associatedEntity": {
+       "lei": null,
+       "name": null
+      },
+      "status": "ACTIVE",
+      "expiration": {
+       "date": null,
+       "reason": null
+      },
+      "successorEntity": {
+       "lei": null,
+       "name": null
+      },
+      "successorEntities": [],
+      "creationDate": "2006-07-05T10:00:00Z",
+      "subCategory": null,
+      "otherAddresses": [],
+      "eventGroups": []
+     },
+     "registration": {
+      "initialRegistrationDate": "2025-04-07T12:00:08Z",
+      "lastUpdateDate": "2026-12-09T05:16:58Z",
+      "status": "ISSUED",
+      "nextRenewalDate": "2027-04-07T12:00:07Z",
+      "managingLou": "529900F6BNUR3RJ2WH29",
+      "corroborationLevel": "FULLY_CORROBORATED",
+      "validatedAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "validatedAs": "423165",
+      "otherValidationAuthorities": []
+     },
+     "bic": null,
+     "mic": null,
+     "ocid": "ie/423165",
+     "qcc": "QIETUVDV77",
+     "gem": null,
+     "permid": "5092401610",
+     "openSupplyHub": null,
+     "spglobal": [
+      "687132595"
+     ],
+     "conformityFlag": "CONFORMING"
+    },
+    "relationships": {
+     "managing-lou": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/894500I0ITYX17ULX253/managing-lou"
+      }
+     },
+     "lei-issuer": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/894500I0ITYX17ULX253/lei-issuer"
+      }
+     },
+     "field-modifications": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/894500I0ITYX17ULX253/field-modifications"
+      }
+     },
+     "direct-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/894500I0ITYX17ULX253/direct-parent-reporting-exception"
+      }
+     },
+     "ultimate-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/894500I0ITYX17ULX253/ultimate-parent-reporting-exception"
+      }
+     }
+    },
+    "links": {
+     "self": "https://api.gleif.org/api/v1/lei-records/894500I0ITYX17ULX253"
+    }
+   },
+   {
+    "type": "lei-records",
+    "id": "984500RA0C9588F0A643",
+    "attributes": {
+     "lei": "984500RA0C9588F0A643",
+     "entity": {
+      "legalName": {
+       "name": "HATCH COFFEE LIMITED",
+       "language": "en"
+      },
+      "otherNames": [],
+      "transliteratedOtherNames": [],
+      "legalAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1",
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "DUBLIN",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "A94 W6Y9"
+      },
+      "headquartersAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1",
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "DUBLIN",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "A94 W6Y9"
+      },
+      "registeredAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "registeredAs": "570706",
+      "jurisdiction": "IE",
+      "category": "GENERAL",
+      "legalForm": {
+       "id": "MNQ7",
+       "other": null
+      },
+      "associatedEntity": {
+       "lei": null,
+       "name": null
+      },
+      "status": "ACTIVE",
+      "expiration": {
+       "date": null,
+       "reason": null
+      },
+      "successorEntity": {
+       "lei": null,
+       "name": null
+      },
+      "successorEntities": [],
+      "creationDate": "2015-10-28T00:00:00Z",
+      "subCategory": null,
+      "otherAddresses": [],
+      "eventGroups": []
+     },
+     "registration": {
+      "initialRegistrationDate": "2025-04-04T16:34:14Z",
+      "lastUpdateDate": "2026-03-26T17:13:28Z",
+      "status": "ISSUED",
+      "nextRenewalDate": "2027-04-04T16:34:15Z",
+      "managingLou": "529900T8BM49AURSDO55",
+      "corroborationLevel": "FULLY_CORROBORATED",
+      "validatedAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "validatedAs": "570706",
+      "otherValidationAuthorities": []
+     },
+     "bic": null,
+     "mic": null,
+     "ocid": "ie/570706",
+     "qcc": "QIEFQG2XT0",
+     "gem": null,
+     "permid": "5092447552",
+     "openSupplyHub": null,
+     "spglobal": [
+      "699044502"
+     ],
+     "conformityFlag": "CONFORMING"
+    },
+    "relationships": {
+     "managing-lou": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/984500RA0C9588F0A643/managing-lou"
+      }
+     },
+     "lei-issuer": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/984500RA0C9588F0A643/lei-issuer"
+      }
+     },
+     "field-modifications": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/984500RA0C9588F0A643/field-modifications"
+      }
+     },
+     "direct-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/984500RA0C9588F0A643/direct-parent-reporting-exception"
+      }
+     },
+     "ultimate-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/984500RA0C9588F0A643/ultimate-parent-reporting-exception"
+      }
+     }
+    },
+    "links": {
+     "self": "https://api.gleif.org/api/v1/lei-records/984500RA0C9588F0A643"
+    }
+   },
+   {
+    "type": "lei-records",
+    "id": "6354001CIRM63ROARK97",
+    "attributes": {
+     "lei": "6354001CIRM63ROARK97",
+     "entity": {
+      "legalName": {
+       "name": "COFFEE & YOGA LIMITED",
+       "language": "en-IE"
+      },
+      "otherNames": [],
+      "transliteratedOtherNames": [],
+      "legalAddress": {
+       "language": "en-IE",
+       "addressLines": [
+        "Example Street 1",
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D08E4F1"
+      },
+      "headquartersAddress": {
+       "language": "en-IE",
+       "addressLines": [
+        "Example Street 1",
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D08E4F1"
+      },
+      "registeredAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "registeredAs": "554141",
+      "jurisdiction": "IE",
+      "category": "GENERAL",
+      "legalForm": {
+       "id": "MNQ7",
+       "other": null
+      },
+      "associatedEntity": {
+       "lei": null,
+       "name": null
+      },
+      "status": "ACTIVE",
+      "expiration": {
+       "date": null,
+       "reason": null
+      },
+      "successorEntity": {
+       "lei": null,
+       "name": null
+      },
+      "successorEntities": [],
+      "creationDate": "2014-12-11T00:00:00Z",
+      "subCategory": null,
+      "otherAddresses": [],
+      "eventGroups": []
+     },
+     "registration": {
+      "initialRegistrationDate": "2024-06-16T23:00:00Z",
+      "lastUpdateDate": "2025-06-16T23:00:00Z",
+      "status": "LAPSED",
+      "nextRenewalDate": "2025-06-16T23:00:00Z",
+      "managingLou": "635400DZBUIMTBCXGA12",
+      "corroborationLevel": "FULLY_CORROBORATED",
+      "validatedAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "validatedAs": "554141",
+      "otherValidationAuthorities": []
+     },
+     "bic": null,
+     "mic": null,
+     "ocid": "ie/554141",
+     "qcc": "QIER2D4YQ1",
+     "gem": null,
+     "permid": "5087996858",
+     "openSupplyHub": null,
+     "spglobal": [
+      "687123150"
+     ],
+     "conformityFlag": "NON_CONFORMING"
+    },
+    "relationships": {
+     "managing-lou": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/6354001CIRM63ROARK97/managing-lou"
+      }
+     },
+     "lei-issuer": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/6354001CIRM63ROARK97/lei-issuer"
+      }
+     },
+     "field-modifications": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/6354001CIRM63ROARK97/field-modifications"
+      }
+     },
+     "direct-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/6354001CIRM63ROARK97/direct-parent-reporting-exception"
+      }
+     },
+     "ultimate-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/6354001CIRM63ROARK97/ultimate-parent-reporting-exception"
+      }
+     }
+    },
+    "links": {
+     "self": "https://api.gleif.org/api/v1/lei-records/6354001CIRM63ROARK97"
+    }
+   },
+   {
+    "type": "lei-records",
+    "id": "254900XBXMDWLJLJ5G70",
+    "attributes": {
+     "lei": "254900XBXMDWLJLJ5G70",
+     "entity": {
+      "legalName": {
+       "name": "GYM PLUS COFFEE LIMITED",
+       "language": "en"
+      },
+      "otherNames": [],
+      "transliteratedOtherNames": [],
+      "legalAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D02 AK46"
+      },
+      "headquartersAddress": {
+       "language": "en",
+       "addressLines": [
+        "Example Street 1"
+       ],
+       "addressNumber": null,
+       "addressNumberWithinBuilding": null,
+       "mailRouting": null,
+       "city": "Dublin",
+       "region": "IE-D",
+       "country": "IE",
+       "postalCode": "D02 AK46"
+      },
+      "registeredAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "registeredAs": "589733",
+      "jurisdiction": "IE",
+      "category": "GENERAL",
+      "legalForm": {
+       "id": "MNQ7",
+       "other": null
+      },
+      "associatedEntity": {
+       "lei": null,
+       "name": null
+      },
+      "status": "ACTIVE",
+      "expiration": {
+       "date": null,
+       "reason": null
+      },
+      "successorEntity": {
+       "lei": null,
+       "name": null
+      },
+      "successorEntities": [],
+      "creationDate": "2016-09-20T00:00:00Z",
+      "subCategory": null,
+      "otherAddresses": [],
+      "eventGroups": []
+     },
+     "registration": {
+      "initialRegistrationDate": "2023-03-06T10:35:46Z",
+      "lastUpdateDate": "2026-03-11T18:31:53Z",
+      "status": "ISSUED",
+      "nextRenewalDate": "2027-03-11T18:31:53Z",
+      "managingLou": "5493001KJTIIGC8Y1R12",
+      "corroborationLevel": "FULLY_CORROBORATED",
+      "validatedAt": {
+       "id": "RA000402",
+       "other": null
+      },
+      "validatedAs": "589733",
+      "otherValidationAuthorities": []
+     },
+     "bic": null,
+     "mic": null,
+     "ocid": "ie/589733",
+     "qcc": "QIE3SUETHH",
+     "gem": null,
+     "permid": "5080154642",
+     "openSupplyHub": null,
+     "spglobal": [
+      "652314402"
+     ],
+     "conformityFlag": "NON_CONFORMING"
+    },
+    "relationships": {
+     "managing-lou": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/254900XBXMDWLJLJ5G70/managing-lou"
+      }
+     },
+     "lei-issuer": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/254900XBXMDWLJLJ5G70/lei-issuer"
+      }
+     },
+     "field-modifications": {
+      "links": {
+       "related": "https://api.gleif.org/api/v1/lei-records/254900XBXMDWLJLJ5G70/field-modifications"
+      }
+     },
+     "direct-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/254900XBXMDWLJLJ5G70/direct-parent-reporting-exception"
+      }
+     },
+     "ultimate-parent": {
+      "links": {
+       "reporting-exception": "https://api.gleif.org/api/v1/lei-records/254900XBXMDWLJLJ5G70/ultimate-parent-reporting-exception"
+      }
+     }
+    },
+    "links": {
+     "self": "https://api.gleif.org/api/v1/lei-records/254900XBXMDWLJLJ5G70"
+    }
+   }
+  ]
+ },
+ "HMRC": {
+  "@odata.context": "https://api.uktradeinfo.com/$metadata#Import(TraderId,MonthId,Trader(CompanyName,Address1,Address2,Address3,PostCode))",
+  "value": [
+   {
+    "TraderId": 482,
+    "MonthId": 202609,
+    "Trader": {
+     "CompanyName": "TICCO FOODS LIMITED",
+     "Address1": "Example Street 1",
+     "Address2": "Example Street 1",
+     "Address3": "Example Street 1",
+     "PostCode": "SL7 1YA"
+    }
+   },
+   {
+    "TraderId": 1893,
+    "MonthId": 202609,
+    "Trader": {
+     "CompanyName": "AH EMPIRE LIMITED",
+     "Address1": "Example Street 1",
+     "Address2": "Example Street 1",
+     "Address3": "Example Street 1",
+     "PostCode": "HA9 0TX"
+    }
+   },
+   {
+    "TraderId": 9648,
+    "MonthId": 202609,
+    "Trader": {
+     "CompanyName": "TOP-OP (FOODS) LIMITED",
+     "Address1": "Example Street 1",
+     "Address2": "Example Street 1",
+     "Address3": "Example Street 1",
+     "PostCode": "HA7 1QU"
+    }
+   }
+  ]
+ }
+}

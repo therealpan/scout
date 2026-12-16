@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Controlli veloci prima di ogni commit. Versionato in .githooks/ e attivato una volta per clone:
+#
+#   git config core.hooksPath .githooks
+#
+# Deve restare sotto i dieci secondi, altrimenti si impara in fretta --no-verify.
+exec "$(git rev-parse --show-toplevel)/qualita/controlli.sh" veloce

@@ -1,0 +1,1 @@
+Leaflet 1.9.4 da registry.npmjs.org, integrità sha512 del registro verificata il 16/12/2026. Solo i file della mappa e la licenza (BSD-2-Clause).

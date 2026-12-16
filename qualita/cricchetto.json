@@ -1,0 +1,88 @@
+{
+ "strumenti": {
+  "ruff": {
+   "comando": [
+    "uvx",
+    "ruff@0.16.10",
+    "check",
+    "--output-format",
+    "json",
+    "--exit-zero",
+    "--force-exclude",
+    "{bersaglio}"
+   ],
+   "estensioni": [
+    ".py"
+   ]
+  },
+  "formato": {
+   "comando": [
+    "uvx",
+    "ruff@0.16.10",
+    "format",
+    "--check",
+    "--output-format",
+    "json",
+    "--force-exclude",
+    "{bersaglio}"
+   ],
+   "estensioni": [
+    ".py"
+   ]
+  },
+  "righe": {
+   "analizza": "righe",
+   "soglia": 500,
+   "estensioni": [
+    ".py"
+   ],
+   "escludi": [
+    "migrations/*"
+   ]
+  },
+  "strict": {
+   "analizza": "marcatore",
+   "marcatore": "# pyright: strict",
+   "regola": "non-strict",
+   "estensioni": [
+    ".py"
+   ],
+   "includi": [
+    "app/*"
+   ]
+  },
+  "pyright": {
+   "comando": [
+    "uvx",
+    "pyright@1.1.414",
+    "--outputjson",
+    "{bersaglio}"
+   ],
+   "tutto": [],
+   "estensioni": [
+    ".py"
+   ],
+   "per_file": false
+  },
+  "vulture": {
+   "comando": [
+    "uvx",
+    "vulture@2.16",
+    "--min-confidence",
+    "80",
+    "{bersaglio}"
+   ],
+   "tutto": [
+    "app"
+   ],
+   "estensioni": [
+    ".py"
+   ],
+   "per_file": false,
+   "uscite_ammesse": [
+    0,
+    3
+   ]
+  }
+ }
+}

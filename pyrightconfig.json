@@ -1,0 +1,8 @@
+{
+  "include": ["app"],
+  "exclude": ["**/__pycache__", ".venv", "migrations", "output", "tmp"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "typeCheckingMode": "standard",
+  "reportMissingModuleSource": "none"
+}

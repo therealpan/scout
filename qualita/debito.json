@@ -1,0 +1,47 @@
+{
+ "voci": {
+  "formato": {},
+  "pyright": {},
+  "righe": {},
+  "ruff": {
+   "strumenti/collaudo.py": {
+    "S603": 3
+   },
+   "tests/test_pertinenza.py": {
+    "S603": 1
+   },
+   "tests/test_settore.py": {
+    "S603": 1
+   }
+  },
+  "strict": {},
+  "vulture": {}
+ },
+ "deroghe": [
+  {
+   "data": "2026-12-15",
+   "strumento": "ruff",
+   "file": "tests/test_settore.py",
+   "regola": "S603",
+   "valore": 1,
+   "motivo": "il test avvia node con codice fisso scritto nel test, senza input esterni"
+  },
+  {
+   "data": "2026-12-15",
+   "strumento": "ruff",
+   "file": "strumenti/collaudo.py",
+   "regola": "S603",
+   "valore": 3,
+   "motivo": "avvia node o git con argomenti fissi del repository, senza input esterni"
+  },
+  {
+   "data": "2026-12-15",
+   "strumento": "ruff",
+   "file": "tests/test_pertinenza.py",
+   "regola": "S603",
+   "valore": 1,
+   "motivo": "avvia node o git con argomenti fissi del repository, senza input esterni"
+  }
+ ],
+ "adozione": "2026-12-14"
+}

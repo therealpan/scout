@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Scout · elenchi di imprese</title>
+<link rel="stylesheet" href="/scout/style.css"><script type="module" src="/scout/js/app.js"></script>
+</head>
+<body class="attesa">
+<section id="accesso" hidden>
+<form id="login">
+<div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="21" cy="21" r="17"/><ellipse cx="21" cy="21" rx="8" ry="17"/><path d="M4 21H38M8 11Q21 17 34 11M8 31Q21 25 34 31"/></g><path fill="#102741" stroke="currentColor" stroke-width="1.6" d="M33 8 24 24 9 34 18 18Z"/><path fill="currentColor" d="m33 8-9 16-6-6Z"/></svg>Scout</div>
+<p>Trova, verifica ed esporta elenchi di imprese.</p>
+<label>Utente<input name="utente" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+<p id="errore" role="alert"></p>
+<button class="primary">Accedi</button>
+</form>
+</section>
+<div id="strumento" hidden>
+<header>
+<div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="21" cy="21" r="17"/><ellipse cx="21" cy="21" rx="8" ry="17"/><path d="M4 21H38M8 11Q21 17 34 11M8 31Q21 25 34 31"/></g><path fill="#102741" stroke="currentColor" stroke-width="1.6" d="M33 8 24 24 9 34 18 18Z"/><path fill="currentColor" d="m33 8-9 16-6-6Z"/></svg>Scout</div>
+<nav>
+<button id="ricerche"><i data-i="history"></i><span>Ricerche</span></button>
+<button id="fonti"><i data-i="stack"></i><span>Fonti</span></button>
+<button id="impostazioni" hidden><i data-i="gear"></i><span>Impostazioni</span></button>
+<button id="esci"><i data-i="exit"></i><span>Esci</span></button>
+</nav>
+</header>
+<div id="mobile"><button class="on">Chat</button><button>Lista</button></div>
+<main>
+<section id="chat" aria-label="Conversazione">
+<div class="bar"><h2>Conversazione</h2><button class="quiet" id="nuova"><i data-i="plus"></i>Nuova</button></div>
+<div id="thread" aria-live="polite"></div>
+<div class="composer"><div id="suggest"></div>
+<form id="send">
+<textarea id="msg" rows="2" placeholder="Descrivi chi cerchi o affina la lista" aria-label="Messaggio a Scout" maxlength="1500"></textarea>
+<div><button id="upload" type="button" class="quiet" title="Importa un file CSV o XML di InfoCamere"><i data-i="clip"></i>InfoCamere</button><input id="file" type="file" accept=".csv,.xml" hidden>
+<button id="submit" title="Invia" aria-label="Invia messaggio"><i data-i="up"></i></button></div>
+</form>
+<div id="nota"></div></div>
+</section>
+<section id="work" aria-label="Lista di imprese">
+<div class="heading"><h1 id="title"></h1>
+<div class="azioni"><button class="second" id="mappa" aria-pressed="false">Mappa</button><button class="second" id="verifica">Verifica tutte</button><button class="primary" id="export"><i data-i="download"></i>Esporta</button></div></div>
+<div id="criteria"></div>
+<div id="mappa-area" hidden><div id="mappa-carta"></div><small id="mappa-nota"></small></div>
+<div id="card">
+<div class="controls"><div id="tabs"></div><label class="find"><i data-i="search"></i><input id="search" type="search" placeholder="Filtra imprese" aria-label="Filtra imprese"></label></div>
+<div id="table"></div><footer><span id="counts"></span><div id="pager"></div></footer>
+</div>
+<p class="disclaimer">La verifica riguarda l’identità dell’impresa. L’interesse commerciale resta da accertare.</p>
+</section>
+</main>
+</div>
+<dialog id="drawer" aria-labelledby="dtitle"><div class="bar"><h2 id="dtitle"></h2><button id="close" aria-label="Chiudi"><i data-i="close"></i></button></div><div id="detail"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

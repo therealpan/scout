@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.omc/
+.pytest_cache/
+.ruff_cache/
+.deposito/
+*.pyc
+collaudo/resoconto.md
+collaudo/dettaglio.json
+# Secrets and local data: never commit
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.sqlite
+*.db
+.DS_Store

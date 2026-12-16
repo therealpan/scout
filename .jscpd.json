@@ -1,0 +1,9 @@
+{
+  "threshold": 3,
+  "minLines": 10,
+  "minTokens": 70,
+  "format": ["python"],
+  "ignore": ["**/.venv/**", "**/migrations/**", "**/tests/**", "**/output/**", "**/tmp/**"],
+  "reporters": ["console"],
+  "gitignore": true
+}

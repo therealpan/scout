@@ -1,0 +1,270 @@
+# pyright: strict
+"""Elenchi per zona: Google Places con API ufficiale, OpenStreetMap, e Exa facoltativa."""
+
+import hashlib
+import re
+from datetime import datetime
+from functools import partial
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+from .archivio import Archivio, aggiorna
+from .fonti_base import Esito, Ricerca
+from .json_sicuro import Json, intero, lista, nodo, numero, testo
+from .mazzo import chiave, chiavi_comuni
+from .modelli import Evidenza, Impresa
+from .prodotti import in_elenco, nome_paese
+from .rete import Richiesta, chiedi_json
+
+GOOGLE = "https://places.googleapis.com/v1/places:searchText"
+# Con questi campi ogni chiamata conta come «Text Search Enterprise»: 1.000 al mese gratuite.
+CAMPI = (
+    "id displayName formattedAddress addressComponents businessStatus primaryType primaryTypeDisplayName "
+    "googleMapsUri websiteUri internationalPhoneNumber"
+)
+OVERPASS = "https://overpass-api.de/api/interpreter"
+CHIAVI_OSM = {"amenity", "craft", "industrial", "office", "shop", "tourism"}
+# Vendita al dettaglio: esclusa quando si cercano produttori o distributori.
+DETTAGLIO = {
+    "pharmacy", "drugstore", "supermarket", "grocery_store", "convenience_store", "hypermarket",
+    "discount_store", "department_store", "shopping_mall", "liquor_store",
+}  # fmt: skip
+PICCOLI = {"SG", "MC", "SM", "LI", "MT", "LU", "AD", "VA", "HK"}
+
+
+class TettoGoogle(Exception):
+    pass
+
+
+def mese_google() -> str:
+    """Le quote Google si azzerano il primo del mese, ora del Pacifico."""
+    return datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m")
+
+
+def _conto_google(voce: str = "") -> str:
+    """Un conteggio per chiave e per voce di costo, chiunque la usi: la quota è del progetto Google."""
+    in_uso = chiave("google")
+    nome = f"google{voce}"
+    if not in_uso or in_uso == chiavi_comuni().get("google"):
+        return f"{nome}.json"
+    return f"{nome}-{hashlib.sha256(in_uso.encode()).hexdigest()[:16]}.json"
+
+
+def uso_google(archivio: Archivio, voce: str = "") -> int:
+    dato, _ = archivio.leggi(_conto_google(voce))
+    return intero(dato, "chiamate") if testo(dato, "mese") == mese_google() else 0
+
+
+def prenota_google(archivio: Archivio, tetto: int, voce: str = "") -> None:
+    """Conta la chiamata prima di farla: il tetto non si supera nemmeno con richieste parallele."""
+
+    def modifica(dato: Json) -> None:
+        usate = intero(dato, "chiamate") if testo(dato, "mese") == mese_google() else 0
+        if usate >= tetto:
+            raise TettoGoogle
+        dato["mese"], dato["chiamate"] = mese_google(), usate + 1
+
+    aggiorna(archivio, _conto_google(voce), modifica)
+
+
+def _componente(x: object, tipo: str) -> str:
+    for c in lista(x, "addressComponents"):
+        if tipo in lista(c, "types"):
+            return testo(c, "shortText" if tipo == "country" else "longText")
+    return ""
+
+
+def _impresa_google(x: object) -> Impresa:
+    return Impresa(
+        nome=testo(x, "displayName", "text")[:300],
+        paese=_componente(x, "country")[:2],
+        indirizzo=testo(x, "formattedAddress")[:300],
+        citta=_componente(x, "locality") or _componente(x, "postal_town"),
+        cap=_componente(x, "postal_code"),
+        sito=testo(x, "websiteUri").split("?")[0],
+        telefono=testo(x, "internationalPhoneNumber"),
+        attivita=testo(x, "primaryTypeDisplayName", "text"),
+        google_id=testo(x, "id"),
+        solo_google=True,
+        sito_da_google=True,
+        motivo="Presente su Google Maps. Identità legale da confermare.",
+        evidenze=[
+            Evidenza(
+                titolo="Google Maps", url=testo(x, "googleMapsUri"), nota="Scheda su Google Maps."
+            )
+        ],
+    )
+
+
+def _pagina_google(archivio: Archivio, tetto: int, corpo: dict[str, object]) -> object:
+    maschera = ",".join(f"places.{c}" for c in CAMPI.split()) + ",nextPageToken"
+    intestazioni = {
+        "X-Goog-Api-Key": chiave("google"),
+        "X-Goog-FieldMask": maschera,
+    }
+    # I contenuti di Google non vanno in cache: si può conservare solo l'identificativo.
+    prenota = partial(prenota_google, archivio, tetto)
+    return chiedi_json(Richiesta(GOOGLE, intestazioni=intestazioni, corpo=corpo, prima=prenota))
+
+
+def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
+    c = r.criteri
+    soggetto = c.prodotto or c.termine
+    ruolo = {"buyer": "distributori", "supplier": "produttori"}.get(c.ruolo, "")
+    richiesta = " ".join(p for p in (ruolo, soggetto, c.luogo, nome_paese(c.paese)) if p)
+    corpo: dict[str, object] = {
+        "textQuery": richiesta,
+        "languageCode": "it",
+        "regionCode": c.paese,
+        "pageSize": 20,
+    }
+    righe: list[Impresa] = []
+    avviso = ""
+    noto = in_elenco(c.prodotto)
+    negozi = c.ruolo == "tutti" or (noto is not None and noto.di_servizio)
+    for _ in range(min(r.imp.google_risultati, r.massimo + 19) // 20):
+        try:
+            dato = _pagina_google(archivio, r.imp.google_tetto_mese, corpo)
+        except TettoGoogle:
+            avviso = "Tetto mensile di Google raggiunto: la fonte riprende il mese prossimo."
+            break
+        aperti = [
+            _impresa_google(x)
+            for x in lista(dato, "places")
+            if testo(x, "businessStatus") in ("OPERATIONAL", "")
+            and (negozi or testo(x, "primaryType") not in DETTAGLIO)
+        ]
+        righe.extend(i for i in aperti if i.nome and i.paese == c.paese)
+        seguito = testo(dato, "nextPageToken")
+        if not seguito:
+            break
+        corpo["pageToken"] = seguito
+    for i in righe:
+        i.ruolo = r.ruolo()
+    return Esito("google", righe, f"Ricerca «{richiesta}»: {len(righe)} luoghi aperti.", avviso)
+
+
+def sito_da_google(archivio: Archivio, tetto: int, impresa: Impresa) -> tuple[str, str]:
+    """Sito e identificativo per un'impresa già nota. Il sito va poi confermato leggendolo."""
+    return luogo_google(archivio, tetto, impresa)[:2]
+
+
+def luogo_google(archivio: Archivio, tetto: int, impresa: Impresa) -> tuple[str, str, str]:
+    """Sito, identificativo e tipo di attività secondo Google, con una sola chiamata."""
+    corpo: dict[str, object] = {
+        "textQuery": f"{impresa.nome} {impresa.citta} {nome_paese(impresa.paese)}",
+        "languageCode": "it",
+        "pageSize": 1,
+    }
+    luoghi = lista(_pagina_google(archivio, tetto, corpo), "places")
+    if not luoghi:
+        return "", "", ""
+    primo = luoghi[0]
+    tipo = testo(primo, "primaryTypeDisplayName", "text")
+    return testo(primo, "websiteUri").split("?")[0], testo(primo, "id"), tipo
+
+
+def etichetta_osm_valida(etichetta: str) -> bool:
+    chiave, _, valore = etichetta.partition("=")
+    return chiave in CHIAVI_OSM and re.fullmatch(r"[a-z_]{2,40}", valore) is not None
+
+
+def _interrogazione(r: Ricerca) -> str:
+    c = r.criteri
+    chiave, _, valore = c.osm.partition("=")
+    cucina = '["cuisine"~"italian|pizza"]' if c.prodotto == "ristoranti italiani" else ""
+    paese = f'area["ISO3166-1"="{c.paese}"]["admin_level"="2"]->.z;'
+    # Il nome del luogo è già ridotto a lettere, cifre, spazi, apostrofi e trattini.
+    luogo = re.sub(r"[^\w '-]", "", c.luogo)
+    zona = (
+        f'{paese}rel(area.z)["boundary"="administrative"][~"^name(:it|:en)?$"~"^{luogo}$",i];'
+        "map_to_area->.z;"
+        if luogo
+        else paese
+    )
+    massimo = min(r.massimo, 1000)
+    return (
+        f'[out:json][timeout:50];{zona}nwr["{chiave}"="{valore}"]{cucina}["name"](area.z);'
+        f"out tags center {massimo};"
+    )
+
+
+def _impresa_osm(x: object, paese: str) -> Impresa:
+    e = nodo(x, "tags")
+    sito = testo(e, "website") or testo(e, "contact:website")
+    via = f"{testo(e, 'addr:street')} {testo(e, 'addr:housenumber')}".strip()
+    url = f"https://www.openstreetmap.org/{testo(x, 'type')}/{testo(x, 'id')}"
+    return Impresa(
+        nome=testo(e, "name")[:300],
+        paese=paese,
+        indirizzo=via,
+        citta=testo(e, "addr:city"),
+        cap=testo(e, "addr:postcode"),
+        sito=sito if sito.startswith("http") else f"https://{sito}" if sito else "",
+        telefono=(testo(e, "phone") or testo(e, "contact:phone"))[:60],
+        lat=numero(x, "lat") or numero(x, "center", "lat"),
+        lon=numero(x, "lon") or numero(x, "center", "lon"),
+        motivo="Presente su OpenStreetMap. Identità legale da confermare.",
+        evidenze=[
+            Evidenza(
+                titolo="OpenStreetMap",
+                url=url,
+                nota="Scheda redatta dai contributori di OpenStreetMap, licenza ODbL.",
+            )
+        ],
+    )
+
+
+def cerca_osm(r: Ricerca) -> Esito:
+    c = r.criteri
+    richiesta = Richiesta(OVERPASS, modulo={"data": _interrogazione(r)}, pausa=5, attesa=60)
+    dato = chiedi_json(richiesta, r.imp.cache_ore)
+    righe = [_impresa_osm(x, c.paese) for x in lista(dato, "elements")]
+    for i in righe:
+        i.ruolo = r.ruolo()
+        i.attivita = (
+            f"{c.prodotto.capitalize()} (OpenStreetMap {c.osm})"
+            if c.prodotto
+            else f"Categoria {c.osm}"
+        )
+    zona = c.luogo or nome_paese(c.paese)
+    return Esito("osm", righe, f"Categoria {c.osm} a {zona}: {len(righe)} attività.")
+
+
+def cerca_exa(r: Ricerca) -> Esito:
+    c = r.criteri
+    ruolo = "manufacturer" if c.ruolo == "supplier" else "importer distributor wholesale"
+    dato = chiedi_json(
+        Richiesta(
+            "https://api.exa.ai/search",
+            intestazioni={"x-api-key": chiave("exa")},
+            corpo={
+                "query": f"{c.prodotto or c.termine} {ruolo} {c.luogo} {nome_paese(c.paese)}",
+                "numResults": 10,
+                "category": "company",
+            },
+        ),
+        r.imp.cache_ore,
+    )
+    righe: dict[str, Impresa] = {}
+    for x in lista(dato, "results"):
+        parti = urlsplit(testo(x, "url"))
+        dominio = (parti.hostname or "").removeprefix("www.")
+        if (
+            parti.scheme != "https"
+            or not dominio
+            or re.search(r"(google|facebook|linkedin|instagram|wikipedia)\.", dominio)
+        ):
+            continue
+        righe[dominio] = Impresa(
+            nome=(testo(x, "title") or dominio)[:300],
+            paese=c.paese,
+            sito=f"https://{parti.hostname}/",
+            ruolo=r.ruolo(),
+            attivita="Da confermare",
+            motivo="Dominio proposto da una ricerca web. Identità da confermare.",
+            evidenze=[
+                Evidenza(titolo="Exa", url=testo(x, "url"), nota="Risultato di ricerca web.")
+            ],
+        )
+    return Esito("exa", list(righe.values()), f"Ricerca web: {len(righe)} domini candidati.")
