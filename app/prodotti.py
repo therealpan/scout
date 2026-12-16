@@ -10,8 +10,12 @@ from typing import NotRequired, TypedDict, cast
 
 from pydantic import TypeAdapter
 
+from .lingua import scegli
+
 DATI = Path(__file__).parent / "dati"
 _PAESI = cast(dict[str, list[str]], json.loads((DATI / "paesi.json").read_text()))
+# Nome inglese dei prodotti in elenco: si mostra e si riconosce, il codice usa quello italiano.
+_IN_INGLESE = cast(dict[str, str], json.loads((DATI / "prodotti_en.json").read_text()))
 
 
 def piano(s: str) -> str:
@@ -54,40 +58,47 @@ def nome_breve(nome: str) -> str:
 
 
 def nome_paese(codice: str) -> str:
-    return _PAESI.get(codice, [codice])[0]
+    nomi = _PAESI.get(codice, [codice])
+    return scegli(nomi[0], nomi[-1])
+
+
+def nome_prodotto(nome: str) -> str:
+    """Il prodotto come lo legge l'utente: in inglese se è in elenco e la lingua è l'inglese."""
+    return scegli(nome, _IN_INGLESE.get(nome, ""))
 
 
 _ALIAS = {
-    "GB": r"uk|gb|regno unito|gran bretagna|inghilterra|ingles[ei]|british|britannic\w*|londra",
-    "IT": r"italia|italy|italian[aeio]",
-    "FR": r"francia|france|frances[ei]",
-    "DE": r"germania|germany|tedesc\w+",
-    "ES": r"spagna|spain|spagnol\w+",
+    "GB": r"uk|gb|regno unito|gran bretagna|inghilterra|ingles[ei]|british|britannic\w*|londra|"
+    r"united kingdom|great britain|britain|england|english",
+    "IT": r"italia|italy|italian[aeio]?",
+    "FR": r"francia|france|frances[ei]|french",
+    "DE": r"germania|germany|tedesc\w+|german",
+    "ES": r"spagna|spain|spagnol\w+|spanish",
     "US": r"usa|stati uniti|united states|america|american[aeio]",
-    "AE": r"emirati(?: arabi(?: uniti)?)?|uae|dubai|abu dhabi",
-    "NL": r"paesi bassi|olanda|olandes[ei]",
-    "CH": r"svizzera|svizzer[aeio]",
-    "AT": r"austria|austriac\w+",
-    "CA": r"canada|canades[ei]",
+    "AE": r"emirati(?: arabi(?: uniti)?)?|uae|dubai|abu dhabi|united arab emirates|emirates",
+    "NL": r"paesi bassi|olanda|olandes[ei]|netherlands|holland|dutch",
+    "CH": r"svizzera|svizzer[aeio]|switzerland|swiss",
+    "AT": r"austria|austriac\w+|austrian",
+    "CA": r"canada|canades[ei]|canadian",
     "SG": r"singapore",
-    "NO": r"norvegia|norveges[ei]",
-    "FI": r"finlandia|finlandes[ei]",
-    "CZ": r"repubblica ceca|cechia|cec(?:a|o|he|hi)",
-    "SK": r"slovacchia|slovacc\w+",
-    "EE": r"estonia|estone|estoni",
-    "LV": r"lettonia|lettone|lettoni",
+    "NO": r"norvegia|norveges[ei]|norway|norwegian",
+    "FI": r"finlandia|finlandes[ei]|finland|finnish",
+    "CZ": r"repubblica ceca|cechia|cec(?:a|o|he|hi)|czech republic|czechia|czech",
+    "SK": r"slovacchia|slovacc\w+|slovakia|slovak",
+    "EE": r"estonia|estone|estoni|estonian",
+    "LV": r"lettonia|lettone|lettoni|latvia|latvian",
     "MC": r"monaco|principato di monaco|montecarlo|monte carlo",
-    "TR": r"turchia|turc\w+",
-    "KR": r"corea del sud|corea",
+    "TR": r"turchia|turc\w+|turkey|turkiye|turkish",
+    "KR": r"corea del sud|corea|south korea|korea|korean",
     "BE": r"belgio|belgium|belg[aei]|belgian",
-    "PT": r"portogallo|portugal|portoghes[ei]",
+    "PT": r"portogallo|portugal|portoghes[ei]|portuguese",
     "PL": r"polonia|poland|polacc\w+|polish",
-    "SE": r"svezia|sweden|svedes[ei]",
-    "DK": r"danimarca|denmark|danes[ei]",
-    "IE": r"irlanda|ireland|irlandes[ei]",
-    "GR": r"grecia|greece|grec[oai]|greche",
-    "JP": r"giappone|japan|giappones[ei]",
-    "CN": r"cina|china|cines[ei]",
+    "SE": r"svezia|sweden|svedes[ei]|swedish",
+    "DK": r"danimarca|denmark|danes[ei]|danish",
+    "IE": r"irlanda|ireland|irlandes[ei]|irish",
+    "GR": r"grecia|greece|grec[oai]|greche|greek",
+    "JP": r"giappone|japan|giappones[ei]|japanese",
+    "CN": r"cina|china|cines[ei]|chinese",
 }
 
 
@@ -367,7 +378,15 @@ def trova_prodotto(testo: str) -> Prodotto | None:
     normale = piano(testo)
     # I macchinari e i ristoranti sono più specifici dell'alimento che nominano.
     ordinati = sorted(PRODOTTI, key=lambda p: p.nome not in _SPECIFICI)
-    return next((p for p in ordinati if re.search(p.modello, normale)), None)
+    return next((p for p in ordinati if re.search(p.modello, normale)), None) or next(
+        (p for p in ordinati if _in_inglese(p, normale)), None
+    )
+
+
+def _in_inglese(p: Prodotto, normale: str) -> bool:
+    """«Coffee importers», «e-bikes»: il nome inglese, anche al plurale."""
+    nome = _IN_INGLESE.get(p.nome, "")
+    return bool(nome) and re.search(rf"\b{re.escape(piano(nome))}s?\b", normale) is not None
 
 
 def classi_produzione(nace: str, prodotto: str) -> list[str]:
@@ -379,7 +398,8 @@ def classi_produzione(nace: str, prodotto: str) -> list[str]:
 
 def in_elenco(nome: str) -> Prodotto | None:
     """Il prodotto con questo nome esatto: «sacchetti per caffè» non è caffè."""
-    return next((p for p in PRODOTTI if p.nome == nome.lower()), None)
+    n = nome.lower()
+    return next((p for p in PRODOTTI if n in (p.nome, _IN_INGLESE.get(p.nome, "").lower())), None)
 
 
 def senza_parola(prodotto: Prodotto, paese: str) -> bool:

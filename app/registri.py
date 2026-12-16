@@ -8,7 +8,8 @@ from dataclasses import dataclass, replace
 
 from .fonti_base import INDIZIO, Esito, Ricerca, nel_luogo, nome_locale
 from .json_sicuro import intero, lista, nodo, testo
-from .modelli import FONTI, Evidenza, Impresa
+from .lingua import t
+from .modelli import Evidenza, Impresa, nome_fonte
 from .prodotti import NACE21, classi_francesi, nome_normale
 from .rete import NonRaggiungibile, Richiesta, chiedi_json
 
@@ -46,11 +47,21 @@ def _verificata(fonte: str, paese: str, nome: str, numero: str, url: str) -> Imp
     return Impresa(
         nome=nome[:300],
         paese=paese,
-        registro=FONTI[fonte],
+        registro=nome_fonte(fonte),
         numero=numero,
         stato="verificata",
-        motivo=f"Iscritta e attiva in {FONTI[fonte]} con numero {numero}.",
-        evidenze=[Evidenza(titolo=FONTI[fonte], url=url, nota=f"Numero {numero}, impresa attiva.")],
+        motivo=t(
+            "Iscritta e attiva in {valore} con numero {numero}.",
+            valore=nome_fonte(fonte),
+            numero=numero,
+        ),
+        evidenze=[
+            Evidenza(
+                titolo=nome_fonte(fonte),
+                url=url,
+                nota=t("Numero {numero}, impresa attiva.", numero=numero),
+            )
+        ],
     )
 
 
@@ -307,7 +318,10 @@ def cerca(r: Ricerca) -> Esito:
     per_nome = Domanda(termine=c.termine)
     if reg.nuova_nace and not re.fullmatch(r"\d{2}\.\d{2}", c.nace):
         # Nella rev. 2.1 gli stessi gruppi indicano altri settori: si converte solo la classe intera.
-        avviso = f"{FONTI[reg.fonte]}: indica la classe NACE a quattro cifre, come 46.34."
+        avviso = t(
+            "{valore}: indica la classe NACE a quattro cifre, come 46.34.",
+            valore=nome_fonte(reg.fonte),
+        )
         return (
             replace(_elenco(r, reg, per_nome), avviso=avviso)
             if c.termine
@@ -320,7 +334,10 @@ def cerca(r: Ricerca) -> Esito:
         # Anche il registro ceco, che rifiuta i settori con più di mille imprese.
         if not c.termine:
             raise
-        avviso = f"{FONTI[reg.fonte]}: ricerca per settore non riuscita, elenco per nome."
+        avviso = t(
+            "{valore}: ricerca per settore non riuscita, elenco per nome.",
+            valore=nome_fonte(reg.fonte),
+        )
         return replace(_elenco(r, reg, per_nome), avviso=avviso)
     return esito if esito.righe or not c.termine else _elenco(r, reg, per_nome)
 
@@ -338,24 +355,32 @@ def _elenco(r: Ricerca, reg: Registro, domanda: Domanda) -> Esito:
         except NonRaggiungibile:
             if not pagina:
                 raise
-            avviso = f"{FONTI[reg.fonte]} ha risposto solo in parte."
+            avviso = t("{valore} ha risposto solo in parte.", valore=nome_fonte(reg.fonte))
             break
         righe.extend(i for i in nuove if nel_luogo(i, luogo))
         if (pagina + 1) * reg.per_pagina >= totale or len(righe) >= r.massimo:
             break
     revisione = " rev. 2.1" if reg.nuova_nace else ""
     criterio = (
-        f"NACE {domanda.nace}{revisione}" if per_nace else f"nome contenente «{domanda.termine}»"
+        t("NACE {nace}{revisione}", nace=domanda.nace, revisione=revisione)
+        if per_nace
+        else t("nome contenente «{termine}»", termine=domanda.termine)
     )
     for i in righe:
         i.ruolo = r.ruolo()
         if not i.attivita:
-            i.attivita = "Codice attività dichiarato" if per_nace else INDIZIO
+            i.attivita = t("Codice attività dichiarato") if per_nace else t(INDIZIO)
         i.evidenze[0].nota += f" Criterio: {criterio}."
     # L'API francese non conta oltre diecimila.
-    almeno = "almeno " if reg.fonte == "francia" and totale == TETTO_FRANCIA else ""
-    passo = f"{criterio}, {almeno}{totale} iscrizioni trovate, {min(len(righe), r.massimo)} attive in lista."
-    passo += f" Sede a {r.criteri.luogo}." if luogo else ""
+    almeno = t("almeno ") if reg.fonte == "francia" and totale == TETTO_FRANCIA else ""
+    passo = t(
+        "{criterio}, {almeno}{totale} iscrizioni trovate, {valore} attive in lista.",
+        criterio=criterio,
+        almeno=almeno,
+        totale=totale,
+        valore=min(len(righe), r.massimo),
+    )
+    passo += t(" Sede a {luogo}.", luogo=r.criteri.luogo) if luogo else ""
     return Esito(reg.fonte, righe[: r.massimo], passo, avviso)
 
 

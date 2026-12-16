@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from .fonti_base import Esito, Ricerca, nel_luogo
 from .json_sicuro import intero, lista, testo
+from .lingua import scegli, t
 from .modelli import Evidenza, Impresa
 from .rete import NonRaggiungibile, Richiesta, chiedi, chiedi_json
 
@@ -30,8 +31,12 @@ def periodo_predefinito(oggi: date | None = None) -> tuple[int, int]:
     return sposta_mese(ultimo, -2), ultimo
 
 
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
 def scrivi_mese(mese: int) -> str:
-    return f"{MESI[mese % 100 - 1]} {mese // 100}"
+    nome = scegli(MESI[mese % 100 - 1], MONTHS[mese % 100 - 1])
+    return f"{nome} {mese // 100}"
 
 
 def _descrizione_hs(hs: str) -> str:
@@ -67,7 +72,7 @@ def _pagine_hmrc(hs: str, inizio: int, fine: int, cache_ore: int) -> tuple[list[
         if not seguito:
             return voci, True
         if not seguito.startswith(HMRC + "/"):
-            raise NonRaggiungibile("HMRC: seguito non riconosciuto")
+            raise NonRaggiungibile(t("HMRC: seguito non riconosciuto"))
         richiesta = Richiesta(seguito, pausa=1, attesa=45)
     return voci, False
 
@@ -85,7 +90,7 @@ def _impresa_hmrc(x: object, hs: str, descrizione: str) -> Impresa:
         cap=testo(x, "Trader", "PostCode"),
         ruolo="Importatore",
         attivita=f"Importazioni HS {hs} documentate",
-        motivo="Importatore documentato dalla dogana. Identità da confermare nel registro.",
+        motivo=t("Importatore documentato dalla dogana. Identità da confermare nel registro."),
         evidenze=[
             Evidenza(
                 titolo="HMRC UK Trade Info",
@@ -101,7 +106,9 @@ def cerca_hmrc(r: Ricerca) -> Esito:
     inizio, fine = (c.da_mese, c.a_mese) if c.da_mese and c.a_mese else periodo_predefinito()
     descrizione = _descrizione_hs(c.hs)
     if not descrizione:
-        return Esito("hmrc", avviso=f"Il codice HS {c.hs} non esiste nella nomenclatura HMRC.")
+        return Esito(
+            "hmrc", avviso=t("Il codice HS {hs} non esiste nella nomenclatura HMRC.", hs=c.hs)
+        )
     trovate: dict[str, Impresa] = {}
     mesi_usciti: set[int] = set()
     voci, completo = _pagine_hmrc(c.hs, inizio, fine, r.imp.cache_ore)
@@ -120,13 +127,21 @@ def cerca_hmrc(r: Ricerca) -> Esito:
     for i in righe:
         i.mesi.sort()
         elenco = ", ".join(scrivi_mese(m) for m in i.mesi)
-        i.evidenze[0].nota += f". Importazioni in {elenco}. Origine della merce non indicata."
-    periodo = f"da {scrivi_mese(inizio)} a {scrivi_mese(fine)}"
+        i.evidenze[0].nota += t(
+            ". Importazioni in {elenco}. Origine della merce non indicata.", elenco=elenco
+        )
+    periodo = t("da {inizio} a {fine}", inizio=scrivi_mese(inizio), fine=scrivi_mese(fine))
     mancanti = sum(1 for m in (inizio, fine) if m not in mesi_usciti)
-    avviso = "Parte del periodo non è ancora pubblicata da HMRC." if mancanti else ""
+    avviso = t("Parte del periodo non è ancora pubblicata da HMRC.") if mancanti else ""
     if not completo:
-        avviso = "HMRC ha risposto solo in parte. Restringi il periodo per un elenco completo."
-    passo = f"HS {c.hs} ({descrizione}), {periodo}: {len(righe)} società importatrici."
+        avviso = t("HMRC ha risposto solo in parte. Restringi il periodo per un elenco completo.")
+    passo = t(
+        "HS {hs} ({descrizione}), {periodo}: {n_righe} società importatrici.",
+        hs=c.hs,
+        descrizione=descrizione,
+        periodo=periodo,
+        n_righe=len(righe),
+    )
     return Esito("hmrc", righe[: r.massimo], passo, avviso)
 
 
@@ -146,7 +161,11 @@ def cerca_cid(r: Ricerca) -> Esito:
             celle = [td.get_text(" ", strip=True) for td in riga.select("td")]
             if len(celle) != COLONNE_CID or not celle[0]:
                 continue
-            nota = f"Tra i maggiori importatori per HS {hs} nel {anno}. Valori non pubblicati."
+            nota = t(
+                "Tra i maggiori importatori per HS {hs} nel {anno}. Valori non pubblicati.",
+                hs=hs,
+                anno=anno,
+            )
             righe.append(
                 Impresa(
                     nome=celle[0][:300],
@@ -156,7 +175,9 @@ def cerca_cid(r: Ricerca) -> Esito:
                     cap=celle[3],
                     ruolo="Importatore",
                     attivita=f"Importazioni HS {hs} documentate",
-                    motivo="Importatore documentato dal governo canadese. Identità da confermare.",
+                    motivo=t(
+                        "Importatore documentato dal governo canadese. Identità da confermare."
+                    ),
                     evidenze=[
                         Evidenza(
                             titolo="Canadian Importers Database", url=str(pagina.url), nota=nota

@@ -32,6 +32,10 @@ qualita/controlli.sh completo
 - A significant design choice needs a short decision record in `docs/decisioni/`.
 - To add a country register, follow [docs/adding-a-register.md](docs/adding-a-register.md).
 - Keep the existing style: Italian names and comments in the code, as in the rest of the project.
+- Interface and agent text is written in Italian in the code and translated at display time. The Italian text is the key.
+  - Server: wrap the text in `t()` (or `da_tradurre()` for a constant) from `app/lingua.py`, and add the English text to `app/dati/en.json`.
+  - Page: wrap the text in `t()` from `scout/js/lingua.js`, or mark static HTML with `data-t`, and add the English text to `scout/js/en.js`.
+  - Use `{name}` placeholders, never string concatenation. `tests/test_lingua.py` and `tests/test_lingua_pagina.py` fail when a text has no translation.
 
 ## Secrets
 

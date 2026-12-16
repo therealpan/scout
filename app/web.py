@@ -23,6 +23,7 @@ from . import (
     esporta,
     google_scheda,
     hvd,
+    lingua,
     modello_ai,
     personali,
     pertinenza,
@@ -37,12 +38,15 @@ from .archivio import Archivio, ArchivioNonDisponibile, Conflitto, aggiorna
 from .dipendenze import BISCOTTO, Chi, Deposito, Imp, Suo, col_suo_modello, impostazioni, solo_admin
 from .fonti_base import Ricerca
 from .json_sicuro import Json, intero, nodo, testo
+from .lingua import da_tradurre, t
 from .mazzo import SERVIZI, Mazzo, chiavi_comuni, nel_filo, proprietario, usa
-from .modelli import FONTI, Criteri, Formato, Impostazioni, Impresa
+from .modelli import FONTI, Criteri, Formato, Impostazioni, Impresa, nome_fonte
 from .prodotti import nome_paese
 
 PESO_RICHIESTA = 4_400_000
-TROPPO_GRANDE = "Superi i 4 MB per file. Riduci la lista con un filtro, oppure dividi il file."
+TROPPO_GRANDE = da_tradurre(
+    "Superi i 4 MB per file. Riduci la lista con un filtro, oppure dividi il file."
+)
 IN_PRODUZIONE = os.getenv("VERCEL_ENV") == "production"
 OSPITI = {"lab.pallanca.net", "scout.pallanca.net"}
 SECONDI_RICERCA = 270  # sotto i 300 s della funzione, con margine per firmare e rispondere
@@ -56,15 +60,15 @@ def _rifiuto_iniziale(richiesta: Request) -> tuple[int, str] | None:
     """Host ammesso, stessa origine per ogni scrittura, peso massimo."""
     host = richiesta.url.hostname or ""
     if host not in (OSPITI if IN_PRODUZIONE else OSPITI | OSPITI_PROVA):
-        return 421, "Indirizzo non ammesso."
+        return 421, da_tradurre("Indirizzo non ammesso.")
     if richiesta.method in ("GET", "HEAD"):
         return None
     origine = richiesta.headers.get("origin", "")
     ospite = richiesta.headers.get("host", "")
     if origine not in (f"https://{ospite}", f"http://{ospite}"):
-        return 403, "Origine non ammessa."
+        return 403, da_tradurre("Origine non ammessa.")
     if richiesta.headers.get("sec-fetch-site", "same-origin") != "same-origin":
-        return 403, "Origine non ammessa."
+        return 403, da_tradurre("Origine non ammessa.")
     peso = richiesta.headers.get("content-length", "")
     if not peso.isdigit() or int(peso) > PESO_RICHIESTA:
         return 413, TROPPO_GRANDE
@@ -75,11 +79,12 @@ def _rifiuto_iniziale(richiesta: Request) -> tuple[int, str] | None:
 async def protezioni(
     richiesta: Request, prosegui: Callable[[Request], Awaitable[Response]]
 ) -> Response:
-    rifiuto = _rifiuto_iniziale(richiesta)
-    if rifiuto:
-        risposta: Response = JSONResponse({"errore": rifiuto[1]}, rifiuto[0])
-    else:
-        risposta = await prosegui(richiesta)
+    with lingua.usa(lingua.da_intestazione(richiesta.headers.get("x-lingua", ""))):
+        rifiuto = _rifiuto_iniziale(richiesta)
+        if rifiuto:
+            risposta: Response = JSONResponse({"errore": t(rifiuto[1])}, rifiuto[0])
+        else:
+            risposta = await prosegui(richiesta)
     risposta.headers["Cache-Control"] = "no-store"
     risposta.headers["X-Content-Type-Options"] = "nosniff"
     risposta.headers["Referrer-Policy"] = "no-referrer"
@@ -89,21 +94,23 @@ async def protezioni(
 
 @app.exception_handler(Rifiutato)
 async def su_rifiuto(_: Request, e: Rifiutato) -> JSONResponse:
-    return JSONResponse({"errore": e.messaggio}, e.codice)
+    return JSONResponse({"errore": t(e.messaggio)}, e.codice)
 
 
 @app.exception_handler(ArchivioNonDisponibile)
 async def su_archivio(_: Request, e: ArchivioNonDisponibile) -> JSONResponse:
     logging.error("Archivio: %s", e)
     return JSONResponse(
-        {"errore": "Servizio momentaneamente non disponibile. Riprova tra poco."}, 503
+        {"errore": t("Servizio momentaneamente non disponibile. Riprova tra poco.")}, 503
     )
 
 
 @app.exception_handler(RequestValidationError)
 async def su_dati(_: Request, e: RequestValidationError) -> JSONResponse:
     campi = {str(x["loc"][-1]) for x in e.errors()}
-    return JSONResponse({"errore": f"Valore non valido: {', '.join(sorted(campi))}."}, 422)
+    return JSONResponse(
+        {"errore": t("Valore non valido: {campi}.", campi=", ".join(sorted(campi)))}, 422
+    )
 
 
 class Credenziali(BaseModel):
@@ -191,8 +198,8 @@ def stato(chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
         "utente": chi,
         "formati": imp.formati,
         "verifica_auto": imp.verifica_auto,
-        "fonti": [nome for codice, nome in FONTI.items() if imp.attiva(codice)],
-        "esempi": dialogo.ESEMPI,
+        "fonti": [nome_fonte(codice) for codice in FONTI if imp.attiva(codice)],
+        "esempi": dialogo.esempi(),
         # Chiave pubblica della sola Maps Embed API, limitata ai domini di Scout: va nel browser.
         "mappa": os.getenv("SCOUT_MAPPA_CHIAVE", ""),
     }
@@ -352,14 +359,20 @@ def carica(
         accesso.consuma_guest(deposito, imp, "ricerche")
     massimo = _per_utente(imp, chi).risultati_max
     righe = imprese[:massimo]
-    passo = f"{len(imprese)} iscrizioni nel file, {len(righe)} in lista."
+    passo = t(
+        "{tutte} iscrizioni nel file, {righe} in lista.", tutte=len(imprese), righe=len(righe)
+    )
     return {
         "righe": [accesso.firma_impresa(i).model_dump() for i in righe],
-        "passi": [(FONTI["infocamere"], passo)],
+        "passi": [(nome_fonte("infocamere"), passo)],
         "avvisi": []
         if len(righe) == len(imprese)
         else [
-            f"Il file ha {len(imprese)} imprese: mostro le prime {massimo}. Indica CAP o NACE e ricaricalo."
+            t(
+                "Il file ha {tutte} imprese: mostro le prime {massimo}. Indica CAP o NACE e ricaricalo.",
+                tutte=len(imprese),
+                massimo=massimo,
+            )
         ],
     }
 
@@ -453,7 +466,7 @@ def apri_google(dati: SchedaGoogle, chi: Chi, deposito: Deposito, imp: Imp) -> d
 def leggi_impostazioni(deposito: Deposito, imp: Imp) -> dict[str, object]:
     return {
         "valori": imp.model_dump(),
-        "fonti": FONTI,
+        "fonti": {codice: nome_fonte(codice) for codice in FONTI},
         "modelli": modello_ai.MODELLI,
         "chiavi": {nome: bool(os.getenv(var)) for nome, var in SERVIZI.values()},
         "guest_usate": accesso.ricerche_guest(deposito, imp),

@@ -17,6 +17,7 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 
+from .lingua import t
 from .mazzo import corrente
 
 AGENTE = "ScoutLab/1.0 (+https://lab.pallanca.net/scout)"
@@ -72,7 +73,7 @@ def attendi_turno(dominio: str, pausa: float) -> None:
         adesso = time.monotonic()
         turno = max(adesso, _prossimo.get(dominio, 0.0))
         if turno > adesso + tempo_rimasto():
-            raise NonRaggiungibile(f"{dominio}: tempo esaurito")
+            raise NonRaggiungibile(t("{dominio}: tempo esaurito", dominio=dominio))
         _prossimo[dominio] = turno + pausa
     if turno > adesso:
         time.sleep(turno - adesso)
@@ -117,7 +118,7 @@ def chiedi(r: Richiesta) -> httpx.Response:
     for tentativo in range(TENTATIVI):
         attendi_turno(dominio, r.pausa)
         if tempo_rimasto() <= 1:
-            raise NonRaggiungibile(f"{dominio}: tempo esaurito")
+            raise NonRaggiungibile(t("{dominio}: tempo esaurito", dominio=dominio))
         if r.prima:
             r.prima()
         risposta: httpx.Response | None = None
@@ -135,7 +136,7 @@ def chiedi(r: Richiesta) -> httpx.Response:
             return risposta
         if tentativo < TENTATIVI - 1:
             time.sleep(_attesa(risposta, tentativo))
-    raise NonRaggiungibile(f"{dominio}: nessuna risposta utile")
+    raise NonRaggiungibile(t("{dominio}: nessuna risposta utile", dominio=dominio))
 
 
 def chiedi_json(r: Richiesta, cache_ore: int = 0) -> object:
@@ -150,7 +151,7 @@ def chiedi_json(r: Richiesta, cache_ore: int = 0) -> object:
     try:
         dato: object = chiedi(r).json()
     except ValueError as e:
-        raise NonRaggiungibile("Risposta non leggibile") from e
+        raise NonRaggiungibile(t("Risposta non leggibile")) from e
     if cache_ore:
         if len(_cache) > VOCI_CACHE:
             _cache.clear()
@@ -163,9 +164,9 @@ def indirizzo_pubblico(host: str) -> str:
     try:
         trovati = {str(x[4][0]) for x in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)}
     except (OSError, UnicodeError) as e:
-        raise NonRaggiungibile("Dominio inesistente") from e
+        raise NonRaggiungibile(t("Dominio inesistente")) from e
     if not trovati or not all(ipaddress.ip_address(x).is_global for x in trovati):
-        raise NonRaggiungibile("Indirizzo non pubblico")
+        raise NonRaggiungibile(t("Indirizzo non pubblico"))
     return sorted(trovati, key=lambda x: (":" in x, x))[0]
 
 
@@ -194,7 +195,7 @@ def _scarica(
     parti = urlsplit(url)
     host = parti.hostname or ""
     if parti.scheme not in ("http", "https") or parti.port not in (None, 80, 443) or parti.username:
-        raise NonRaggiungibile("Indirizzo non ammesso")
+        raise NonRaggiungibile(t("Indirizzo non ammesso"))
     ip = indirizzo_pubblico(host)
     bersaglio = httpx.URL(url).copy_with(host=ip)
     intestazioni = {
@@ -214,9 +215,9 @@ def _scarica(
             for pezzo in r.iter_bytes():
                 dati.extend(pezzo)
                 if len(dati) > peso:
-                    raise TroppoGrande("Contenuto troppo grande")
+                    raise TroppoGrande(t("Contenuto troppo grande"))
                 if time.monotonic() > scadenza:
-                    raise NonRaggiungibile("Risposta troppo lenta")
+                    raise NonRaggiungibile(t("Risposta troppo lenta"))
             return r.status_code, r.headers, bytes(dati)
     except (httpx.HTTPError, httpx.InvalidURL) as e:
         raise NonRaggiungibile(type(e).__name__) from e
@@ -234,7 +235,7 @@ class Lettore:
     def _tempo(self) -> float:
         rimasto = self.scadenza - time.monotonic()
         if rimasto <= 1:
-            raise NonRaggiungibile("Tempo esaurito")
+            raise NonRaggiungibile(t("Tempo esaurito"))
         return min(rimasto, 12.0)
 
     def _regole(self, origine: str, host: str) -> RobotFileParser | None:
@@ -260,7 +261,7 @@ class Lettore:
             if stato not in (301, 302, 303, 307, 308) or not intestazioni.get("location"):
                 return stato, url, corpo
             url = urljoin(url, intestazioni["location"])
-        raise NonRaggiungibile("Troppi reindirizzamenti")
+        raise NonRaggiungibile(t("Troppi reindirizzamenti"))
 
     def _turno(self, url: str) -> None:
         parti = urlsplit(url)
@@ -269,13 +270,13 @@ class Lettore:
         pausa = self.pausa
         if regole is not None:
             if not regole.can_fetch(AGENTE, url):
-                raise NonRaggiungibile("Pagina esclusa da robots.txt")
+                raise NonRaggiungibile(t("Pagina esclusa da robots.txt"))
             pausa = min(max(pausa, float(regole.crawl_delay(AGENTE) or 0)), PAUSA_MAX)
         attendi_turno(host, pausa)
 
     def pagina(self, url: str) -> Pagina:
         if self.restanti <= 0:
-            raise NonRaggiungibile("Numero massimo di pagine raggiunto")
+            raise NonRaggiungibile(t("Numero massimo di pagine raggiunto"))
         self.restanti -= 1
         stato, finale, corpo = self._segui(url, contenuto=True)
         if stato in RIPROVA:
@@ -292,10 +293,10 @@ def scarica_dati(url: str, peso: int = 8_000_000) -> bytes:
     tentativo = 0
     for _ in range(6):
         if not url.startswith("https://"):
-            raise NonRaggiungibile("Serve un indirizzo https")
+            raise NonRaggiungibile(t("Serve un indirizzo https"))
         rimasto = scadenza - time.monotonic()
         if rimasto <= 1:
-            raise NonRaggiungibile("Tempo esaurito")
+            raise NonRaggiungibile(t("Tempo esaurito"))
         stato, intestazioni, corpo = _scarica(url, rimasto, peso, "application/json,text/csv,*/*")
         if stato in (301, 302, 303, 307, 308) and intestazioni.get("location"):
             url = urljoin(url, intestazioni["location"])
@@ -308,7 +309,7 @@ def scarica_dati(url: str, peso: int = 8_000_000) -> bytes:
             raise AccessoRiservato(f"HTTP {stato}")
         else:
             raise NonRaggiungibile(f"HTTP {stato}")
-    raise NonRaggiungibile("Troppi reindirizzamenti")
+    raise NonRaggiungibile(t("Troppi reindirizzamenti"))
 
 
 def scarica_json(url: str) -> object:
@@ -316,7 +317,7 @@ def scarica_json(url: str) -> object:
     try:
         dato: object = json.loads(scarica_dati(url))
     except ValueError as e:
-        raise NonRaggiungibile("Risposta non leggibile") from e
+        raise NonRaggiungibile(t("Risposta non leggibile")) from e
     return dato
 
 

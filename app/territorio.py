@@ -11,9 +11,10 @@ from zoneinfo import ZoneInfo
 from .archivio import Archivio, aggiorna
 from .fonti_base import Esito, Ricerca
 from .json_sicuro import Json, intero, lista, nodo, numero, testo
+from .lingua import t
 from .mazzo import chiave, chiavi_comuni
 from .modelli import Evidenza, Impresa
-from .prodotti import in_elenco, nome_paese
+from .prodotti import in_elenco, nome_paese, nome_prodotto
 from .rete import Richiesta, chiedi_json
 
 GOOGLE = "https://places.googleapis.com/v1/places:searchText"
@@ -87,10 +88,12 @@ def _impresa_google(x: object) -> Impresa:
         google_id=testo(x, "id"),
         solo_google=True,
         sito_da_google=True,
-        motivo="Presente su Google Maps. Identità legale da confermare.",
+        motivo=t("Presente su Google Maps. Identità legale da confermare."),
         evidenze=[
             Evidenza(
-                titolo="Google Maps", url=testo(x, "googleMapsUri"), nota="Scheda su Google Maps."
+                titolo=t("Google Maps"),
+                url=testo(x, "googleMapsUri"),
+                nota=t("Scheda su Google Maps."),
             )
         ],
     )
@@ -126,7 +129,7 @@ def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
         try:
             dato = _pagina_google(archivio, r.imp.google_tetto_mese, corpo)
         except TettoGoogle:
-            avviso = "Tetto mensile di Google raggiunto: la fonte riprende il mese prossimo."
+            avviso = t("Tetto mensile di Google raggiunto: la fonte riprende il mese prossimo.")
             break
         aperti = [
             _impresa_google(x)
@@ -141,7 +144,16 @@ def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
         corpo["pageToken"] = seguito
     for i in righe:
         i.ruolo = r.ruolo()
-    return Esito("google", righe, f"Ricerca «{richiesta}»: {len(righe)} luoghi aperti.", avviso)
+    return Esito(
+        "google",
+        righe,
+        t(
+            "Ricerca «{richiesta}»: {n_righe} luoghi aperti.",
+            richiesta=richiesta,
+            n_righe=len(righe),
+        ),
+        avviso,
+    )
 
 
 def sito_da_google(archivio: Archivio, tetto: int, impresa: Impresa) -> tuple[str, str]:
@@ -204,12 +216,12 @@ def _impresa_osm(x: object, paese: str) -> Impresa:
         telefono=(testo(e, "phone") or testo(e, "contact:phone"))[:60],
         lat=numero(x, "lat") or numero(x, "center", "lat"),
         lon=numero(x, "lon") or numero(x, "center", "lon"),
-        motivo="Presente su OpenStreetMap. Identità legale da confermare.",
+        motivo=t("Presente su OpenStreetMap. Identità legale da confermare."),
         evidenze=[
             Evidenza(
                 titolo="OpenStreetMap",
                 url=url,
-                nota="Scheda redatta dai contributori di OpenStreetMap, licenza ODbL.",
+                nota=t("Scheda redatta dai contributori di OpenStreetMap, licenza ODbL."),
             )
         ],
     )
@@ -223,12 +235,15 @@ def cerca_osm(r: Ricerca) -> Esito:
     for i in righe:
         i.ruolo = r.ruolo()
         i.attivita = (
-            f"{c.prodotto.capitalize()} (OpenStreetMap {c.osm})"
+            f"{nome_prodotto(c.prodotto).capitalize()} (OpenStreetMap {c.osm})"
             if c.prodotto
-            else f"Categoria {c.osm}"
+            else t("Categoria {osm}", osm=c.osm)
         )
     zona = c.luogo or nome_paese(c.paese)
-    return Esito("osm", righe, f"Categoria {c.osm} a {zona}: {len(righe)} attività.")
+    passo = t(
+        "Categoria {osm} a {zona}: {quante} attività.", osm=c.osm, zona=zona, quante=len(righe)
+    )
+    return Esito("osm", righe, passo)
 
 
 def cerca_exa(r: Ricerca) -> Esito:
@@ -262,9 +277,13 @@ def cerca_exa(r: Ricerca) -> Esito:
             sito=f"https://{parti.hostname}/",
             ruolo=r.ruolo(),
             attivita="Da confermare",
-            motivo="Dominio proposto da una ricerca web. Identità da confermare.",
+            motivo=t("Dominio proposto da una ricerca web. Identità da confermare."),
             evidenze=[
-                Evidenza(titolo="Exa", url=testo(x, "url"), nota="Risultato di ricerca web.")
+                Evidenza(titolo="Exa", url=testo(x, "url"), nota=t("Risultato di ricerca web."))
             ],
         )
-    return Esito("exa", list(righe.values()), f"Ricerca web: {len(righe)} domini candidati.")
+    return Esito(
+        "exa",
+        list(righe.values()),
+        t("Ricerca web: {n_righe} domini candidati.", n_righe=len(righe)),
+    )

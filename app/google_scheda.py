@@ -9,6 +9,7 @@ se un'apertura rientra nel tetto, perché ogni apertura del componente è fattur
 import re
 
 from .archivio import Archivio, ArchivioNonDisponibile
+from .lingua import t
 from .modelli import Impostazioni
 from .territorio import TettoGoogle, prenota_google
 
@@ -22,7 +23,7 @@ def apertura(archivio: Archivio, imp: Impostazioni, identificativo: str) -> dict
     try:
         prenota_google(archivio, imp.google_scheda_mese, "-scheda")
     except TettoGoogle:
-        return {"ok": False, "avviso": "Scheda Google: tetto mensile raggiunto."}
+        return {"ok": False, "avviso": t("Scheda Google: tetto mensile raggiunto.")}
     except ArchivioNonDisponibile:
-        return {"ok": False, "avviso": "Scheda Google non disponibile in questo momento."}
+        return {"ok": False, "avviso": t("Scheda Google non disponibile in questo momento.")}
     return {"ok": True, "avviso": ""}

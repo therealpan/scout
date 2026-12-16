@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 
 from .fonti_base import Esito, Ricerca, nel_luogo
 from .json_sicuro import lista, nodo, testo
+from .lingua import da_tradurre, t
 from .modelli import Evidenza, Impresa
 from .prodotti import piano
 from .rete import NonRaggiungibile, Richiesta, chiedi_json
@@ -17,13 +18,13 @@ RIGHE = 50  # Massimo concesso dal servizio per ogni richiesta.
 TIPI = {"N": "node", "W": "way", "R": "relation"}
 # Prima chi produce e gli uffici, poi i negozi.
 CATEGORIE = {
-    "man_made": "Stabilimento",
-    "industrial": "Stabilimento",
-    "craft": "Laboratorio",
-    "building": "Stabilimento",
-    "landuse": "Stabilimento",
-    "office": "Ufficio",
-    "shop": "Negozio",
+    "man_made": da_tradurre("Stabilimento"),
+    "industrial": da_tradurre("Stabilimento"),
+    "craft": da_tradurre("Laboratorio"),
+    "building": da_tradurre("Stabilimento"),
+    "landuse": da_tradurre("Stabilimento"),
+    "office": da_tradurre("Ufficio"),
+    "shop": da_tradurre("Negozio"),
 }
 # Un gruppo per richiesta: ognuna restituisce al massimo 50 luoghi.
 ETICHETTE = [["office", "craft", "man_made", "building:industrial", "landuse:industrial"], ["shop"]]
@@ -93,13 +94,13 @@ def _impresa(x: object, r: Ricerca, z: Zona | None, parola: str) -> Impresa | No
         citta=testo(p, "city")[:300],
         cap=testo(p, "postcode")[:10],
         ruolo=r.ruolo(),
-        attivita=f"{CATEGORIE[gruppo]}, indizio dal nome",
-        motivo="Presente su OpenStreetMap. Identità legale da confermare.",
+        attivita=t("{valore}, indizio dal nome", valore=t(CATEGORIE[gruppo])),
+        motivo=t("Presente su OpenStreetMap. Identità legale da confermare."),
         evidenze=[
             Evidenza(
                 titolo="OpenStreetMap",
                 url=f"https://www.openstreetmap.org/{tipo}/{testo(p, 'osm_id')}",
-                nota="Scheda redatta dai contributori di OpenStreetMap, licenza ODbL.",
+                nota=t("Scheda redatta dai contributori di OpenStreetMap, licenza ODbL."),
             )
         ],
     )
@@ -123,7 +124,7 @@ def cerca(r: Ricerca) -> Esito:
     dove = z.descrizione if z else c.luogo or "Italia"
     riquadro = _riquadro(c.luogo, z, r.imp.cache_ore)
     if not riquadro:
-        return Esito("osm", passo=f"Zona «{dove}» non riconosciuta.")
+        return Esito("osm", passo=t("Zona «{dove}» non riconosciuta.", dove=dove))
     righe: dict[tuple[str, str], Impresa] = {}
     guaste = 0
     richieste = [(parola, gruppo) for parola in r.parole for gruppo in ETICHETTE]
@@ -137,10 +138,15 @@ def cerca(r: Ricerca) -> Esito:
             if i:
                 righe.setdefault((piano(i.nome), i.citta), i)
     if guaste == len(richieste):
-        raise NonRaggiungibile("photon.komoot.io: nessuna risposta utile")
+        raise NonRaggiungibile(t("photon.komoot.io: nessuna risposta utile"))
     ordine = list(dict.fromkeys(CATEGORIE.values()))
     trovate = sorted(righe.values(), key=lambda i: ordine.index(i.attivita.partition(",")[0]))
     parole = " o ".join(f"«{p}»" for p in r.parole)
-    passo = f"Nome contenente {parole}, {dove}: {len(trovate)} attività."
-    avviso = "OpenStreetMap ha risposto solo in parte: la lista può essere incompleta."
+    passo = t(
+        "Nome contenente {parole}, {dove}: {n_trovate} attività.",
+        parole=parole,
+        dove=dove,
+        n_trovate=len(trovate),
+    )
+    avviso = t("OpenStreetMap ha risposto solo in parte: la lista può essere incompleta.")
     return Esito("osm", trovate[: r.massimo], passo, avviso if guaste else "")

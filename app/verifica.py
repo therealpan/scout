@@ -8,8 +8,9 @@ import time
 from . import catalogo, hvd, sito
 from .archivio import Archivio, ArchivioNonDisponibile
 from .fonti_base import nel_luogo
+from .lingua import t
 from .mazzo import chiave
-from .modelli import FONTI, Evidenza, Impostazioni, Impresa
+from .modelli import Evidenza, Impostazioni, Impresa, nome_fonte
 from .prodotti import nome_normale
 from .registri import REGISTRI, per_nome
 from .registri_uk_lei import chiave_uk, controlla_iva, lei_per_nome, uk_per_nome
@@ -65,7 +66,7 @@ def _verifica_registro(i: Impresa, imp: Impostazioni) -> None:
     try:
         trovata = _cerca_nel_registro(i, imp)
     except NonRaggiungibile as e:
-        i.motivo = f"Registro non raggiungibile in questo momento ({e})."[:300]
+        i.motivo = t("Registro non raggiungibile in questo momento ({errore}).", errore=e)[:300]
         return
     if trovata is None:
         return
@@ -89,11 +90,13 @@ def _applica_lettura(i: Impresa, letto: sito.Lettura, motivo: str) -> None:
         i.indirizzo = i.indirizzo or letto.indirizzo
         i.sito_titolo, i.sito_immagine, i.sito_icona = letto.titolo, letto.immagine, letto.icona
         i.social = i.social or (letto.social if motivo else [])
-    nota = f"Pagine lette: {len(letto.pagine)}."
+    nota = t("Pagine lette: {n_pagine}.", n_pagine=len(letto.pagine))
     nota += (
-        f" Corrispondenza: {motivo}." if motivo else " Corrispondenza con l'impresa non provata."
+        t(" Corrispondenza: {motivo}.", motivo=motivo)
+        if motivo
+        else t(" Corrispondenza con l'impresa non provata.")
     )
-    i.evidenze.append(Evidenza(titolo="Sito ufficiale", url=letto.pagine[0], nota=nota))
+    i.evidenze.append(Evidenza(titolo=t("Sito ufficiale"), url=letto.pagine[0], nota=nota))
 
 
 def _candidati(i: Impresa, imp: Impostazioni, archivio: Archivio) -> list[str]:
@@ -116,8 +119,8 @@ def _leggi_sito(i: Impresa, imp: Impostazioni, archivio: Archivio) -> sito.Lettu
         if not letto.errore:
             _applica_lettura(i, letto, sito.conferma(i, letto))
             return letto
-        nota = f"Sito non leggibile: {letto.errore}."
-        i.evidenze.append(Evidenza(titolo="Sito ufficiale", url=i.sito, nota=nota))
+        nota = t("Sito non leggibile: {errore}.", errore=letto.errore)
+        i.evidenze.append(Evidenza(titolo=t("Sito ufficiale"), url=i.sito, nota=nota))
         return None
     for candidato in _candidati(i, imp, archivio):
         letto = sito.leggi(candidato, i.paese, Lettore(imp.pausa_dominio, imp.pagine_sito, 25))
@@ -153,18 +156,20 @@ def _verifica_iva(i: Impresa, letto: sito.Lettura | None, imp: Impostazioni) -> 
             continue
         dettaglio = f"Partita IVA {piva} valida"
         dettaglio += (
-            f", intestata a {nome}" if nome else ", intestatario non comunicato dallo Stato"
+            t(", intestata a {nome}", nome=nome)
+            if nome
+            else t(", intestatario non comunicato dallo Stato")
         )
         url = "https://ec.europa.eu/taxation_customs/vies/"
-        i.evidenze.append(Evidenza(titolo=FONTI["vies"], url=url, nota=f"{dettaglio}."))
+        i.evidenze.append(Evidenza(titolo=nome_fonte("vies"), url=url, nota=f"{dettaglio}."))
         i.piva = piva
         if coincide:
             i.indirizzo = i.indirizzo or sede[:300]
             i.sito_confermato |= letto is not None and piva in letto.partite_iva
             if i.stato != "verificata":
                 i.stato = "verificata"
-                i.registro, i.numero = FONTI["vies"], piva
-                i.motivo = f"Partita IVA {piva} valida in VIES, nome coincidente."
+                i.registro, i.numero = nome_fonte("vies"), piva
+                i.motivo = t("Partita IVA {piva} valida in VIES, nome coincidente.", piva=piva)
         elif i.stato == "non_verificata":
             i.stato, i.motivo = "parziale", f"{dettaglio}. Il nome non coincide o non è noto."[:300]
         return
@@ -180,19 +185,19 @@ def _verifica_infocamere(i: Impresa, letto: sito.Lettura | None, imp: Impostazio
             trovate = hvd.per_cf(piva[2:])
         except NonRaggiungibile as e:
             logging.warning("InfoCamere: %s", e)
-            nota = "Non ha risposto durante la verifica: conferma non eseguita, da ripetere."
-            i.evidenze.append(Evidenza(titolo=FONTI["infocamere"], url=hvd.PORTALE, nota=nota))
+            nota = t("Non ha risposto durante la verifica: conferma non eseguita, da ripetere.")
+            i.evidenze.append(Evidenza(titolo=nome_fonte("infocamere"), url=hvd.PORTALE, nota=nota))
             return False
-        for t in trovate:
-            if nome_normale(t.nome) != nome_normale(i.nome):
+        for trovata in trovate:
+            if nome_normale(trovata.nome) != nome_normale(i.nome):
                 continue
-            i.stato, i.motivo = t.stato, t.motivo
-            i.registro, i.numero, i.cf = t.registro, t.numero, t.numero
+            i.stato, i.motivo = trovata.stato, trovata.motivo
+            i.registro, i.numero, i.cf = trovata.registro, trovata.numero, trovata.numero
             # La sede legale e il codice attività sono quelli del registro.
             for campo in ("nace", "indirizzo", "citta", "cap"):
-                setattr(i, campo, getattr(t, campo) or getattr(i, campo))
+                setattr(i, campo, getattr(trovata, campo) or getattr(i, campo))
             i.sito_confermato |= letto is not None and piva in letto.partite_iva
-            i.evidenze.extend(t.evidenze)
+            i.evidenze.extend(trovata.evidenze)
             return True
     return True
 
@@ -222,9 +227,9 @@ def completa(i: Impresa, imp: Impostazioni, archivio: Archivio) -> Impresa:
         completi = _riscontri(i, imp, archivio, originale)
     if i.stato == "non_verificata" and i.sito_confermato:
         i.stato = "parziale"
-        i.motivo = "Sito dell'impresa confermato. Manca un registro con nome coincidente."
-    if i.stato == "non_verificata" and "non raggiungibile" not in i.motivo:
-        i.motivo = "Nessun registro consultato riporta un'unica impresa attiva con questo nome."
+        i.motivo = t("Sito dell'impresa confermato. Manca un registro con nome coincidente.")
+    if i.stato == "non_verificata" and t("non raggiungibile") not in i.motivo:
+        i.motivo = t("Nessun registro consultato riporta un'unica impresa attiva con questo nome.")
     i.evidenze = i.evidenze[:30]
     # Finché nulla conferma l'impresa, i dati di Google restano in lista e non nei file.
     # Con un numero di iscrizione i dati vengono già da un registro, anche aggiunto in automatico.

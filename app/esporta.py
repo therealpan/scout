@@ -15,10 +15,15 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from .dogane import scrivi_mese
+from .lingua import da_tradurre, t
 from .modelli import Criteri, Formato, Impresa
-from .prodotti import DATI, nome_paese
+from .prodotti import DATI, nome_paese, nome_prodotto
 
-STATI = {"verificata": "Verificata", "parziale": "Parziale", "non_verificata": "Non verificata"}
+STATI = {
+    "verificata": da_tradurre("Verificata"),
+    "parziale": da_tradurre("Parziale"),
+    "non_verificata": da_tradurre("Non verificata"),
+}
 TIPI: dict[Formato, str] = {
     "csv": "text/csv; charset=utf-8",
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -26,11 +31,11 @@ TIPI: dict[Formato, str] = {
     "json": "application/json",
 }
 COLONNE = [
-    ("Impresa", 34), ("Stato di verifica", 16), ("Motivo", 44), ("Registro", 26), ("Numero", 18),
-    ("Partita IVA", 18), ("Paese", 16), ("Indirizzo", 36), ("CAP", 10), ("Città", 18), ("Ruolo", 20),
-    ("Attività", 30), ("NACE", 10), ("Mesi di importazione", 24), ("Sito", 30),
-    ("Sito confermato", 12), ("Email", 28), ("Telefono", 20), ("Descrizione", 50),
-    ("Fonti", 60), ("Note delle fonti", 70),
+    (da_tradurre("Impresa"), 34), (da_tradurre("Stato di verifica"), 16), (da_tradurre("Motivo"), 44), (da_tradurre("Registro"), 26), (da_tradurre("Numero"), 18),
+    (da_tradurre("Partita IVA"), 18), (da_tradurre("Paese"), 16), (da_tradurre("Indirizzo"), 36), (da_tradurre("CAP"), 10), (da_tradurre("Città"), 18), (da_tradurre("Ruolo"), 20),
+    (da_tradurre("Attività"), 30), (da_tradurre("NACE"), 10), (da_tradurre("Mesi di importazione"), 24), (da_tradurre("Sito"), 30),
+    (da_tradurre("Sito confermato"), 12), (da_tradurre("Email"), 28), (da_tradurre("Telefono"), 20), (da_tradurre("Descrizione"), 50),
+    (da_tradurre("Fonti"), 60), (da_tradurre("Note delle fonti"), 70),
 ]  # fmt: skip
 BLU = (13, 36, 60)
 
@@ -42,15 +47,15 @@ def _pubblicabile(i: Impresa) -> Impresa:
     """
     if not i.solo_google:
         if i.sito_da_google and not i.sito_confermato:
-            prove = [e for e in i.evidenze if e.titolo != "Sito ufficiale"]
+            prove = [e for e in i.evidenze if e.titolo != t("Sito ufficiale")]
             return i.model_copy(update={"sito": "", "evidenze": prove})
         return i
     return Impresa(
-        nome="Scheda Google Maps da confermare",
+        nome=t("Scheda Google Maps da confermare"),
         paese=i.paese,
         google_id=i.google_id,
         ruolo=i.ruolo,
-        motivo="Dati consultabili sulla scheda Google. Verifica l'impresa per averli nel file.",
+        motivo=t("Dati consultabili sulla scheda Google. Verifica l'impresa per averli nel file."),
         evidenze=i.evidenze,
     )
 
@@ -67,10 +72,10 @@ def _apostrofi(frase: str) -> str:
 def _riga(i: Impresa) -> list[str]:
     fonti = [f"{e.titolo} ({e.data}) {e.url}".strip() for e in i.evidenze]
     return [
-        i.nome, STATI[i.stato], _apostrofi(i.motivo), i.registro, i.numero, i.piva, nome_paese(i.paese),
+        i.nome, t(STATI[i.stato]), _apostrofi(i.motivo), i.registro, i.numero, i.piva, nome_paese(i.paese),
         i.indirizzo, i.cap, i.citta, i.ruolo, i.attivita, i.nace,
         ", ".join(scrivi_mese(m) for m in i.mesi ), i.sito,
-        "Sì" if i.sito_confermato else "No" if i.sito else "", i.email, i.telefono, i.descrizione,
+        t("Sì") if i.sito_confermato else t("No") if i.sito else "", i.email, i.telefono, i.descrizione,
         " | ".join(fonti), " | ".join(e.nota for e in i.evidenze if e.nota),
     ]  # fmt: skip
 
@@ -84,7 +89,7 @@ def _innocua(cella: str) -> str:
 def _csv(imprese: list[Impresa]) -> bytes:
     uscita = io.StringIO()
     scrittore = csv.writer(uscita, delimiter=";")
-    scrittore.writerow([c for c, _ in COLONNE])
+    scrittore.writerow([t(c) for c, _ in COLONNE])
     scrittore.writerows([_innocua(c) for c in _riga(i)] for i in imprese)
     return uscita.getvalue().encode("utf-8-sig")
 
@@ -92,8 +97,8 @@ def _csv(imprese: list[Impresa]) -> bytes:
 def _xlsx(imprese: list[Impresa], titolo: str) -> bytes:
     cartella = Workbook()
     foglio = cartella.worksheets[0]
-    foglio.title = "Imprese"
-    foglio.append([c for c, _ in COLONNE])
+    foglio.title = t("Imprese")
+    foglio.append([t(c) for c, _ in COLONNE])
     for i in imprese:
         foglio.append([_innocua(c) for c in _riga(i)])
     for numero, (_, larghezza) in enumerate(COLONNE, 1):
@@ -107,7 +112,7 @@ def _xlsx(imprese: list[Impresa], titolo: str) -> bytes:
             cella.number_format = "@"
     foglio.freeze_panes = "B2"
     foglio.auto_filter.ref = foglio.dimensions
-    note = cartella.create_sheet("Lettura")
+    note = cartella.create_sheet(t("Lettura"))
     for voce in _legenda(titolo, len(imprese)):
         note.append([_apostrofi(voce)])
     note.column_dimensions["A"].width = 120
@@ -119,11 +124,18 @@ def _xlsx(imprese: list[Impresa], titolo: str) -> bytes:
 def _legenda(titolo: str, quante: int) -> list[str]:
     return [
         titolo,
-        f"{quante} imprese, elenco del {date.today().strftime('%d/%m/%Y')}.",
-        "Verificata: numero di registro, partita IVA o codice LEI attivo con nome coincidente.",
-        "Parziale: sito confermato, partita IVA valida o file InfoCamere, senza riscontro ufficiale sul nome.",
-        "Non verificata: presente in una fonte, identità da confermare prima dell'uso.",
-        "La verifica riguarda l'identità dell'impresa, non il suo interesse commerciale.",
+        t(
+            "{quante} imprese, elenco del {giorno}.",
+            quante=quante,
+            giorno=date.today().strftime("%d/%m/%Y"),
+        ),
+        t("Verificata: numero di registro, partita IVA o codice LEI attivo con nome coincidente."),
+        t(
+            "Parziale: sito confermato, partita IVA valida o file InfoCamere, "
+            "senza riscontro ufficiale sul nome."
+        ),
+        t("Non verificata: presente in una fonte, identità da confermare prima dell'uso."),
+        t("La verifica riguarda l'identità dell'impresa, non il suo interesse commerciale."),
     ]
 
 
@@ -132,7 +144,7 @@ class _Documento(FPDF):
         self.set_y(-12)
         self.set_font("DejaVu", size=7)
         self.set_text_color(96, 114, 134)
-        self.cell(0, 5, f"Scout · pagina {self.page_no()} di {{nb}}", align="R")
+        self.cell(0, 5, t("Scout · pagina {pagina} di {{nb}}", pagina=self.page_no()), align="R")
 
 
 def _pdf(imprese: list[Impresa], titolo: str) -> bytes:
@@ -161,16 +173,17 @@ def _pdf(imprese: list[Impresa], titolo: str) -> bytes:
         padding=1.4,
         borders_layout=TableBordersLayout.HORIZONTAL_LINES,
     ) as tabella:
-        tabella.row(["Impresa e sede", "Verifica", "Attività", "Contatti", "Fonti"])
+        tabella.row([t("Impresa e sede"), t("Verifica"), t("Attività"), t("Contatti"), t("Fonti")])
         for i in imprese:
             sede = ", ".join(p for p in (i.indirizzo, i.cap, i.citta, nome_paese(i.paese)) if p)
-            sito = f"{i.sito}{'' if i.sito_confermato else ' (da confermare)'}" if i.sito else ""
+            da_confermare = "" if i.sito_confermato else t(" (da confermare)")
+            sito = f"{i.sito}{da_confermare}" if i.sito else ""
             tabella.row(
                 [
                     f"{i.nome}\n{sede}",
-                    f"{STATI[i.stato]}\n{_apostrofi(i.motivo)}",
+                    f"{t(STATI[i.stato])}\n{_apostrofi(i.motivo)}",
                     "\n".join(p for p in (i.ruolo, i.attivita, i.descrizione[:160]) if p),
-                    "\n".join(p for p in (sito, i.email, i.telefono) if p) or "Non trovati",
+                    "\n".join(p for p in (sito, i.email, i.telefono) if p) or t("Non trovati"),
                     "\n".join(f"{e.titolo}, {_giorno(e.data)}" for e in i.evidenze[:6]),
                 ]
             )
@@ -207,10 +220,10 @@ def _json(imprese: list[Impresa], criteri: Criteri, titolo: str) -> bytes:
 
 
 def titolo_lista(c: Criteri) -> str:
-    chi = {"buyer": "Potenziali clienti", "supplier": "Potenziali fornitori"}.get(
-        c.ruolo, "Imprese"
+    chi = {"buyer": t("Potenziali clienti"), "supplier": t("Potenziali fornitori")}.get(
+        c.ruolo, t("Imprese")
     )
-    cosa = c.prodotto or c.termine
+    cosa = nome_prodotto(c.prodotto) if c.prodotto else c.termine
     dove = ", ".join(p for p in (c.luogo, nome_paese(c.paese) if c.paese else "") if p)
     return " · ".join(p for p in (chi, cosa, dove) if p)
 

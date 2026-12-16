@@ -4,10 +4,11 @@
 import re
 from dataclasses import dataclass, field
 
+from .lingua import da_tradurre, t
 from .modelli import Criteri, Impostazioni, Impresa
 from .prodotti import piano
 
-INDIZIO = "Indizio dal nome"
+INDIZIO = da_tradurre("Indizio dal nome")
 # I registri scrivono le città nella lingua del paese.
 CITTA = {
     "parigi": "Paris", "marsiglia": "Marseille", "lione": "Lyon", "nizza": "Nice", "tolosa": "Toulouse",
@@ -58,6 +59,6 @@ class Ricerca:
         return list(dict.fromkeys(p for p in tutte if p))[:4]
 
     def ruolo(self) -> str:
-        return {"buyer": "Potenziale cliente", "supplier": "Potenziale fornitore"}.get(
-            self.criteri.ruolo, "Impresa del settore"
+        return {"buyer": t("Potenziale cliente"), "supplier": t("Potenziale fornitore")}.get(
+            self.criteri.ruolo, t("Impresa del settore")
         )

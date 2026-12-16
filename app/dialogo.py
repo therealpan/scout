@@ -18,8 +18,17 @@ from .interprete import (
     senza_mercato,
 )
 from .liberi import parola_utile, prodotto_libero
+from .lingua import da_tradurre, t
 from .modelli import Criteri, Formato, Impostazioni
-from .prodotti import codice_valido, in_elenco, nome_paese, piano, senza_parola, trova_paesi
+from .prodotti import (
+    codice_valido,
+    in_elenco,
+    nome_paese,
+    nome_prodotto,
+    piano,
+    senza_parola,
+    trova_paesi,
+)
 from .registri import REGISTRI
 from .zone_it import zona
 
@@ -40,16 +49,26 @@ DOMANDA = re.compile(
     r"^(ma |e |perche |come mai |cosa ci fa |che ci fa |che c'entra )*(?:c'e |ci sono )?(?:anche )?"
     r"(?:la |il |lo |le |i |gli |l')?([a-z0-9][a-z0-9' &.-]{2,40}?)\s*(?:in lista|qui)?\s*\?+$"
 )
+# «Why is Acme here?», «what about Acme?»: la stessa domanda in inglese.
+DOMANDA_EN = re.compile(
+    r"^((?:why (?:is |are )(?:there )?|what about |how come |and )*)(?:the |a |an )?"
+    r"([a-z0-9][a-z0-9' &.-]{2,40}?)\s*(?:in (?:the |this )?list|on (?:the |this )?list|here)?\s*\?+$"
+)
 NON_NOMI = re.compile(
     r"^(?:perche|come|cosa|quant[ei]|quali|dove|quando|davvero|sicur[oa]|proprio|quest[ie]|quell[ei]|"
-    r"tutt[ei]|cosi|solo|altr[ei])\b"
+    r"tutt[ei]|cosi|solo|altr[ei]|why|how|what|which|where|when|really|sure|this|these|those|all|"
+    r"only|others?)\b"
 )
 ESEMPI = [
-    "Importatori di caffè nel Regno Unito",
-    "Distributori di vino in Francia",
-    "Gelaterie a Vienna",
-    "Produttori di cioccolato in Repubblica Ceca",
+    da_tradurre("Importatori di caffè nel Regno Unito"),
+    da_tradurre("Distributori di vino in Francia"),
+    da_tradurre("Gelaterie a Vienna"),
+    da_tradurre("Produttori di cioccolato in Repubblica Ceca"),
 ]
+
+
+def esempi() -> list[str]:
+    return [t(e) for e in ESEMPI]
 
 
 class Risposta(BaseModel):
@@ -90,22 +109,32 @@ def _formato(s: str) -> Formato | None:
 def _generale(m: Messaggio, s: str, imp: Impostazioni) -> Risposta | None:
     """Saluti, ritorno indietro, filtri da togliere ed esportazione."""
     if re.search(
-        r"^(?:ciao|salve|buongiorno)[!. ]*$|^aiuto|cosa (?:puoi|sai) fare|come funzion", s
+        r"^(?:ciao|salve|buongiorno|hi|hello|hey)[!. ]*$|^(?:aiuto|help)|cosa (?:puoi|sai) fare|"
+        r"come funzion|what can you do|how does (?:it|this|scout) work",
+        s,
     ):
         return Risposta(
-            testo="Indica chi cerchi, per quale prodotto e in quale paese o città. Trovo le imprese, "
-            "le verifico nei registri, leggo i loro siti e preparo il file nel formato che scegli.",
+            testo=t(
+                "Indica chi cerchi, per quale prodotto e in quale paese o città. Trovo le imprese, "
+                "le verifico nei registri, leggo i loro siti e preparo il file nel formato che scegli."
+            ),
             criteri=m.criteri,
-            suggerimenti=ESEMPI,
+            suggerimenti=esempi(),
         )
-    if re.search(r"\b(annulla|passo indietro|torna indietro)\b", s):
-        return Risposta(testo="Torno alla lista precedente.", criteri=m.criteri, azione="annulla")
-    if re.search(r"(?:togli|azzera|rimuovi).*\bfiltri\b|^mostra(?:mi)? tutt[ie]$", s):
+    if re.search(r"\b(annulla|passo indietro|torna indietro|undo|go back|step back)\b", s):
+        return Risposta(
+            testo=t("Torno alla lista precedente."), criteri=m.criteri, azione="annulla"
+        )
+    if re.search(
+        r"(?:togli|azzera|rimuovi|remove|clear|reset).*\b(?:filtri|filters?)\b|"
+        r"^mostra(?:mi)? tutt[ie]$|^show (?:me )?(?:them )?all$",
+        s,
+    ):
         senza = m.criteri.model_copy(update=Criteri().model_dump(include=set(FILTRI)))
-        return Risposta(testo="Ho tolto i filtri.", criteri=senza, azione="filtra")
+        return Risposta(testo=t("Ho tolto i filtri."), criteri=senza, azione="filtra")
     formato = _formato(s)
     solo_formato = formato is not None and not leggi(m.testo).campi
-    if solo_formato or re.search(r"\b(esporta\w*|scarica\w*|export)\b", s):
+    if solo_formato or re.search(r"\b(esporta\w*|scarica\w*|export\w*|download\w*)\b", s):
         return _esporta(m, formato, imp)
     return None
 
@@ -117,16 +146,24 @@ def _sulla_lista(m: Messaggio, s: str) -> Risposta | None:
     if lettura.campi.get("escludi") and stesso and not altrove:
         # Solo un'esclusione sulla lista che c'è: con un'altra ricerca, l'esclusione la accompagna.
         return _escludi(m, str(lettura.campi["escludi"]))
-    if re.search(r"^(?:verifica|controlla|arricchisci|completa)\w*\b", s):
-        return Risposta(testo="Verifico le imprese rimaste.", criteri=m.criteri, azione="verifica")
+    if re.search(r"^(?:verifica|controlla|arricchisci|completa|verify|check|enrich)\w*\b", s):
+        return Risposta(
+            testo=t("Verifico le imprese rimaste."), criteri=m.criteri, azione="verifica"
+        )
     scheda = re.search(
-        r"(?:spiega\w*|parlami di|dettagli (?:di|su)|apri(?: la scheda di)?|chi e) (.{2,80})", s
+        r"(?:spiega\w*|parlami di|dettagli (?:di|su)|apri(?: la scheda di)?|chi e|explain|"
+        r"tell me about|details (?:of|on|about)|open(?: the card (?:of|for))?|who is) (.{2,80})",
+        s,
     )
-    if re.search(r"\b(?:ripeti|rifai|ripetere|rifare)\w* (?:la |questa )?ricerca\b", s):
-        return Risposta(testo="Ripeto la ricerca.", criteri=m.criteri, azione="cerca")
-    domanda = DOMANDA.search(s)
+    if re.search(
+        r"\b(?:(?:ripeti|rifai|ripetere|rifare)\w* (?:la |questa )?ricerca|"
+        r"(?:repeat|redo|rerun|run again) (?:the |this )?search)\b",
+        s,
+    ):
+        return Risposta(testo=t("Ripeto la ricerca."), criteri=m.criteri, azione="cerca")
+    domanda = DOMANDA.search(s) or DOMANDA_EN.search(s)
     # «e in Spagna?» chiede un'altra ricerca; «ma la coop?» e «perché c'è…» chiedono della lista.
-    forte = domanda is not None and (domanda[1] or "").strip() not in ("", "e")
+    forte = domanda is not None and (domanda[1] or "").strip() not in ("", "e", "and")
     if (
         domanda
         and not NON_NOMI.match(domanda[2])
@@ -141,7 +178,7 @@ def _sulla_lista(m: Messaggio, s: str) -> Risposta | None:
         return Risposta(testo="", criteri=m.criteri, azione="perche", nome=domanda[2])
     if scheda:
         return Risposta(
-            testo="Apro la scheda con fonti e date.",
+            testo=t("Apro la scheda con fonti e date."),
             criteri=m.criteri,
             azione="scheda",
             nome=scheda[1].strip(" ?."),
@@ -152,38 +189,43 @@ def _sulla_lista(m: Messaggio, s: str) -> Risposta | None:
 def _esporta(m: Messaggio, formato: Formato | None, imp: Impostazioni) -> Risposta:
     if not m.imprese:
         return Risposta(
-            testo="Prima serve una lista. Quali imprese cerchi?",
+            testo=t("Prima serve una lista. Quali imprese cerchi?"),
             criteri=m.criteri,
-            suggerimenti=ESEMPI,
+            suggerimenti=esempi(),
         )
     if formato and formato in imp.formati:
         return Risposta(
-            testo=f"Preparo il file {formato.upper()}.",
+            testo=t("Preparo il file {formato}.", formato=formato.upper()),
             criteri=m.criteri,
             azione="esporta",
             formato=formato,
         )
-    testo = f"Il formato {formato.upper()} non è attivo. " if formato else ""
+    testo = t("Il formato {formato} non è attivo. ", formato=formato.upper()) if formato else ""
     return Risposta(
-        testo=testo + "In quale formato vuoi la lista?", criteri=m.criteri, azione="scegli_formato"
+        testo=testo + t("In quale formato vuoi la lista?"),
+        criteri=m.criteri,
+        azione="scegli_formato",
     )
 
 
 def _manca(c: Criteri) -> tuple[str, list[str]] | None:
     """Prima informazione indispensabile che manca, con le risposte più probabili."""
     if not (c.prodotto or c.termine or c.hs or c.nace or c.osm or c.cf):
-        return "Per quale prodotto o settore?", ["Caffè", "Vino", "Pasta", "Cioccolato"]
+        prodotti = ["caffè", "vino", "pasta", "cioccolato"]
+        return t("Per quale prodotto o settore?"), [nome_prodotto(p).capitalize() for p in prodotti]
     if not c.paese:
-        return "In quale paese le cerchi?", ["Regno Unito", "Francia", "Germania", "Singapore"]
+        return t("In quale paese le cerchi?"), [nome_paese(p) for p in ("GB", "FR", "DE", "SG")]
     if not c.ruolo:
-        return "Cerchi clienti o fornitori?", ["Importatori e distributori", "Produttori"]
+        return t("Cerchi clienti o fornitori?"), [t("Importatori e distributori"), t("Produttori")]
     if c.prodotto and not in_elenco(c.prodotto) and not _cercabile(c):
-        testo = (
-            f"Cerco «{c.prodotto}» in {nome_paese(c.paese)}. "
-            "Quale parola, nella lingua del paese, compare nei nomi di queste imprese?"
+        testo = t(
+            "Cerco «{prodotto}» in {paese}. "
+            "Quale parola, nella lingua del paese, compare nei nomi di queste imprese?",
+            prodotto=c.prodotto,
+            paese=nome_paese(c.paese),
         )
         if _per_settore(c.paese):
-            testo += " In alternativa indica il codice NACE del settore."
+            testo += t(" In alternativa indica il codice NACE del settore.")
         return testo, [c.prodotto.split()[0]]
     return None
 
@@ -270,15 +312,23 @@ def _conserva(m: Messaggio, letti: dict[str, object], campi: dict[str, object]) 
 
 
 def _annuncia(c: Criteri) -> str:
-    chi = {"buyer": "potenziali clienti", "supplier": "potenziali fornitori"}.get(
-        c.ruolo, "imprese"
-    )
-    cosa = f" per {c.prodotto or c.termine}" if c.prodotto or c.termine else ""
+    chi = {
+        "buyer": t("potenziali clienti"),
+        "supplier": t("potenziali fornitori"),
+    }.get(c.ruolo, t("imprese"))
+    prodotto = nome_prodotto(c.prodotto) if c.prodotto else c.termine
+    cosa = t(" per {prodotto}", prodotto=prodotto) if prodotto else ""
     z = zona(c.luogo) if c.paese == "IT" else None
-    dove = f" {'in' if z and z.regione else 'a'} {c.luogo}" if c.luogo else ""
+    dove = ""
+    if c.luogo:
+        regione = z is not None and bool(z.regione)
+        dove = t(" in {luogo}", luogo=c.luogo) if regione else t(" a {luogo}", luogo=c.luogo)
     codici = [f"HS {c.hs}" if c.hs else "", f"NACE {c.nace}" if c.nace else ""]
     nota = ", ".join(x for x in codici if x)
-    return f"Cerco {chi}{cosa}{dove}, {nome_paese(c.paese)}" + (f" ({nota})." if nota else ".")
+    testo = t(
+        "Cerco {chi}{cosa}{dove}, {paese}", chi=chi, cosa=cosa, dove=dove, paese=nome_paese(c.paese)
+    )
+    return testo + (f" ({nota})." if nota else ".")
 
 
 def _aggiungi_libero(m: Messaggio, campi: dict[str, object]) -> None:
@@ -323,9 +373,11 @@ def _attende_codice(m: Messaggio) -> bool:
 
 def _non_capito(m: Messaggio, motore: str = "regole") -> Risposta:
     return Risposta(
-        testo="Non ho riconosciuto un criterio. Indica prodotto, paese o il filtro che ti serve.",
+        testo=t(
+            "Non ho riconosciuto un criterio. Indica prodotto, paese o il filtro che ti serve."
+        ),
         criteri=m.base,
-        suggerimenti=ESEMPI,
+        suggerimenti=esempi(),
         motore=motore,
         in_sospeso=m.sospeso is not None,
     )
@@ -333,7 +385,7 @@ def _non_capito(m: Messaggio, motore: str = "regole") -> Risposta:
 
 def _quale_paese(m: Messaggio, campi: dict[str, object], paesi: list[str], motore: str) -> Risposta:
     return Risposta(
-        testo="Lavoro su un paese alla volta. Da quale cominciamo?",
+        testo=t("Lavoro su un paese alla volta. Da quale cominciamo?"),
         criteri=applica(
             senza_mercato(m.base), {k: v for k, v in campi.items() if k not in ("paese", "luogo")}
         ),
@@ -357,8 +409,12 @@ def _componi(m: Messaggio, campi: dict[str, object], motore: str) -> Risposta:
         )
     nuovi = completa_da_prodotto(nuovi)
     uguale = all(getattr(nuovi, k) == getattr(m.criteri, k) for k in RICERCA)
-    if uguale and m.imprese and not re.search(r"aggiorna|ripeti|di nuovo", piano(m.testo)):
-        testo = "La ricerca non cambia: tengo la lista che hai."
+    if (
+        uguale
+        and m.imprese
+        and not re.search(r"aggiorna|ripeti|di nuovo|refresh|update|again", piano(m.testo))
+    ):
+        testo = t("La ricerca non cambia: tengo la lista che hai.")
         return Risposta(testo=testo, criteri=nuovi, azione="filtra")
     return Risposta(testo=_annuncia(nuovi), criteri=nuovi, azione="cerca", motore=motore)
 
@@ -389,7 +445,8 @@ def _escludi(m: Messaggio, nuove: str) -> Risposta:
     """Nasconde dalla lista attuale, senza rifare la ricerca. Il filtro resta per i seguiti."""
     voci = list(dict.fromkeys(v.strip() for v in f"{m.criteri.escludi},{nuove}".split(",")))
     unite = ", ".join(v for v in voci if v)[:120]
-    testo = "Tolgo dalla lista: " + ", ".join(f"«{v}»" for v in nuove.split(", ")) + "."
+    voci_nuove = ", ".join(f"«{v}»" for v in nuove.split(", "))
+    testo = t("Tolgo dalla lista: {voci}.", voci=voci_nuove)
     return Risposta(
         testo=testo, criteri=m.criteri.model_copy(update={"escludi": unite}), azione="filtra"
     )
@@ -397,7 +454,9 @@ def _escludi(m: Messaggio, nuove: str) -> Risposta:
 
 def rispondi(m: Messaggio, imp: Impostazioni) -> Risposta:
     s = piano(m.testo).replace("\u2019", "'")
-    if re.search(r"\b(?:nuova ricerca|ricominci\w+|da capo)\b", s):
+    if re.search(
+        r"\b(?:nuova ricerca|ricominci\w+|da capo|new search|start over|from scratch)\b", s
+    ):
         m = m.model_copy(update={"criteri": Criteri(), "sospeso": None, "storia": [], "imprese": 0})
     comando = _generale(m, s, imp) or (_sulla_lista(m, s) if m.imprese else None)
     if comando:
@@ -408,7 +467,7 @@ def rispondi(m: Messaggio, imp: Impostazioni) -> Risposta:
     solo_filtri = bool(lettura.campi) and lettura.campi.keys() <= set(FILTRI) and not m.sospeso
     if m.imprese and ((contano and contano.keys() <= set(FILTRI)) or solo_filtri):
         filtrati = applica(m.criteri, lettura.campi)
-        return Risposta(testo="Ho aggiornato la lista.", criteri=filtrati, azione="filtra")
+        return Risposta(testo=t("Ho aggiornato la lista."), criteri=filtrati, azione="filtra")
     if _attende_codice(m) and not lettura.campi:
         lettura.campi |= _codice_nudo(m.testo)
         if re.fullmatch(r"[^\W\d_]{3,48}", m.testo) and parola_utile(m.testo):

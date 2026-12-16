@@ -10,15 +10,16 @@ from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 
 from .fonti_base import Esito, Ricerca
+from .lingua import da_tradurre, t
 from .mazzo import chiave
-from .modelli import FONTI, Criteri, Evidenza, Impresa
+from .modelli import Criteri, Evidenza, Impresa, nome_fonte
 from .prodotti import classi_produzione, piano
 from .rete import NonRaggiungibile, Richiesta, chiedi
 
 PORTALE = "https://hvdataset.infocamere.it/#/research"
 API = "https://api-hvdataset.os.infocamere.it/ricercaImpresePuntuale"
 RIGHE_MAX = 30_000
-CARICATO = "File InfoCamere caricato"
+CARICATO = da_tradurre("File InfoCamere caricato")
 CESSATE = {"cessata", "cancellata", "inattiva", "sospesa", "in liquidazione"}
 COLONNE = {
     "cf": ("codicefiscale", "cf", "cfiscale"),
@@ -91,34 +92,41 @@ def _da_xml(grezzo: bytes) -> list[Riga]:
 
 def _da_confermare(i: Impresa) -> Impresa:
     """Un file caricato può essere stato modificato: vale come indizio fino a un riscontro ufficiale."""
-    i.stato, i.registro = "parziale", CARICATO
-    i.motivo = "Riportata nel file caricato. Manca un riscontro ufficiale su numero e nome."
-    i.evidenze[0].titolo = CARICATO
+    i.stato, i.registro = "parziale", t(CARICATO)
+    i.motivo = t("Riportata nel file caricato. Manca un riscontro ufficiale su numero e nome.")
+    i.evidenze[0].titolo = t(CARICATO)
     return i
 
 
 def _impresa(r: Riga) -> Impresa:
     attiva = bool(r["stato"]) and piano(r["stato"]) not in CESSATE
-    nota = f"Codice fiscale {r['cf']}. Stato dichiarato: {r['stato'] or 'assente'}."
-    nota += f" Dati al {r['data']}." if r["data"] else ""
-    nota += " Fonte Unioncamere e InfoCamere, CC BY 4.0, campi normalizzati."
+    nota = t(
+        "Codice fiscale {cf}. Stato dichiarato: {valore}.",
+        cf=r["cf"],
+        valore=r["stato"] or t("assente"),
+    )
+    nota += t(" Dati al {data}.", data=r["data"]) if r["data"] else ""
+    nota += t(" Fonte Unioncamere e InfoCamere, CC BY 4.0, campi normalizzati.")
     return Impresa(
         nome=r["nome"][:300],
         paese="IT",
         indirizzo=r["indirizzo"][:300],
         citta=r["comune"][:300],
         cap=r["cap"][:10],
-        registro=FONTI["infocamere"],
+        registro=nome_fonte("infocamere"),
         numero=r["cf"],
         nace=r["nace"][:20],
         stato="verificata" if attiva else "parziale",
         motivo=(
-            f"Iscritta nel registro imprese con codice fiscale {r['cf']}."
+            t("Iscritta nel registro imprese con codice fiscale {cf}.", cf=r["cf"])
             if attiva
-            else f"Iscritta nel registro imprese, con stato «{r['stato'] or 'non indicato'}»."[:300]
+            else t(
+                "Iscritta nel registro imprese, con stato «{stato}».",
+                stato=r["stato"] or t("non indicato"),
+            )[:300]
         ),
-        attivita="Codice attività dichiarato" if r["nace"] else "",
-        evidenze=[Evidenza(titolo=FONTI["infocamere"], url=PORTALE, nota=nota)],
+        attivita=t("Codice attività dichiarato") if r["nace"] else "",
+        evidenze=[Evidenza(titolo=nome_fonte("infocamere"), url=PORTALE, nota=nota)],
     )
 
 
@@ -126,7 +134,7 @@ def _imprese(grezzo: bytes) -> list[Impresa]:
     xml = grezzo.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<")
     righe = _da_xml(grezzo) if xml else _da_csv(grezzo)
     if len(righe) > RIGHE_MAX:
-        raise FileNonValido("Il file supera le 30.000 righe. Dividilo per provincia o CAP.")
+        raise FileNonValido(t("Il file supera le 30.000 righe. Dividilo per provincia o CAP."))
     trovate: dict[str, Impresa] = {}
     for r in righe:
         if not re.fullmatch(r"\d{11}", r["cf"]) or not r["nome"]:
@@ -137,7 +145,9 @@ def _imprese(grezzo: bytes) -> list[Impresa]:
         trovate[r["cf"]] = _impresa(r)
     if not trovate:
         raise FileNonValido(
-            "Non trovo imprese. Servono ragione sociale e codice fiscale di 11 cifre, zeri compresi."
+            t(
+                "Non trovo imprese. Servono ragione sociale e codice fiscale di 11 cifre, zeri compresi."
+            )
         )
     return list(trovate.values())
 
@@ -162,7 +172,7 @@ def per_cf(cf: str) -> list[Impresa]:
     )
     contenuto = chiedi(richiesta).content
     if b"<imprese" not in contenuto:
-        raise NonRaggiungibile("InfoCamere: risposta non leggibile")
+        raise NonRaggiungibile(t("InfoCamere: risposta non leggibile"))
     try:
         return [i for i in _imprese(contenuto) if i.numero == cf]
     except FileNonValido:
@@ -173,4 +183,8 @@ def cerca_cf(r: Ricerca) -> Esito:
     righe = per_cf(r.criteri.cf)
     for i in righe:
         i.ruolo = r.ruolo()
-    return Esito("infocamere", righe, f"Codice fiscale {r.criteri.cf}: {len(righe)} iscrizioni.")
+    return Esito(
+        "infocamere",
+        righe,
+        t("Codice fiscale {cf}: {n_righe} iscrizioni.", cf=r.criteri.cf, n_righe=len(righe)),
+    )

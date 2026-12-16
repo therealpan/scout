@@ -10,7 +10,7 @@ Live instance: [scout.pallanca.net](https://scout.pallanca.net) (login required)
 
 <p align="center"><img src="docs/img/demo.gif" alt="Scout demo: a request in chat for coffee roasters in Finland returns a list of verified companies from the Finnish register, then opens one company card" width="100%"></p>
 
-*The interface is in Italian for now; English is on the roadmap ([#8](https://github.com/therealpan/scout/issues/8)).*
+*Scout works in English and Italian. It asks for the language at first launch; you can change it later in Settings. The demo above still shows the Italian interface.*
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
 

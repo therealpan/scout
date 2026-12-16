@@ -9,6 +9,7 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup, Tag
 
 from .json_sicuro import lista, nodo, testo
+from .lingua import t
 from .modelli import Impresa
 from .prodotti import nome_breve, piano
 from .rete import Lettore, NonRaggiungibile, Pagina
@@ -196,8 +197,8 @@ def _assorbi(lettura: Lettura, pagina: Pagina, paese: str) -> BeautifulSoup:
     documento = BeautifulSoup(pagina.html, "html.parser")
     organizzazioni = _organizzazioni(documento)
     lettura.descrizione = lettura.descrizione or _descrizione(documento)
-    for t in documento(["script", "style", "noscript", "template"]):
-        t.decompose()
+    for nodo_inutile in documento(["script", "style", "noscript", "template"]):
+        nodo_inutile.decompose()
     corpo = re.sub(r"\s+", " ", documento.get_text(" ", strip=True))
     lettura.pagine.append(pagina.url)
     lettura.testo += " " + corpo[:200_000]
@@ -280,9 +281,9 @@ def conferma(impresa: Impresa, lettura: Lettura) -> str:
     if len(impresa.numero) >= NUMERO_MIN and re.search(
         rf"(?<![0-9A-Za-z]){re.escape(impresa.numero)}(?![0-9A-Za-z])", cifre, re.I
     ):
-        return f"il sito riporta il numero {impresa.numero}"
+        return t("il sito riporta il numero {numero}", numero=impresa.numero)
     if impresa.piva and impresa.piva in lettura.partite_iva:
-        return f"il sito riporta la partita IVA {impresa.piva}"
+        return t("il sito riporta la partita IVA {piva}", piva=impresa.piva)
     pagina = " " + re.sub(r"[^a-z0-9]+", " ", piano(lettura.testo)) + " "
     nome = re.sub(r"[^a-z0-9]+", " ", nome_breve(impresa.nome)).strip()
     cap = re.sub(r"[^a-z0-9]+", " ", piano(impresa.cap)).strip()
@@ -292,5 +293,5 @@ def conferma(impresa: Impresa, lettura: Lettura) -> str:
         and len(cap) >= NOME_MIN
         and f" {cap} " in pagina
     ):
-        return f"il sito riporta nome e CAP {impresa.cap}"
+        return t("il sito riporta nome e CAP {cap}", cap=impresa.cap)
     return ""

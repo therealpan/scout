@@ -1,6 +1,7 @@
 // Mappa delle imprese della lista: Leaflet nel pacchetto, mappe di fondo di OpenStreetMap.
 // Si carica solo quando si apre: chi non la usa non scarica né la libreria né le tessere.
 import { $, esc } from "./comune.js";
+import { t } from "./lingua.js";
 
 const BASE = "/scout/vendor/leaflet/";
 let L = null;
@@ -24,11 +25,12 @@ export async function aggiornaMappa(righe, apri) {
   if (!aperta()) return;
   const l = await libreria().catch(() => null);
   if (!l) {
-    $("#mappa-nota").textContent = "Mappa non disponibile in questo momento.";
+    $("#mappa-nota").textContent = t("Mappa non disponibile in questo momento.");
     return;
   }
   const posti = righe.filter((r) => Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180 && r.lat && r.lon);
-  $("#mappa-nota").textContent = `${posti.length} ${posti.length === 1 ? "impresa" : "imprese"} su ${righe.length} sulla mappa`;
+  $("#mappa-nota").textContent = posti.length === 1 ? t("1 impresa su {tutte} sulla mappa", { tutte: righe.length })
+    : t("{n} imprese su {tutte} sulla mappa", { n: posti.length, tutte: righe.length });
   if (!carta) {
     carta = l.map($("#mappa-carta"), { scrollWheelZoom: false });
     l.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
