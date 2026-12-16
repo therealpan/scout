@@ -13,8 +13,9 @@ from . import catalogo, dogane, hvd, osm_nomi, registri, registri_uk_lei, territ
 from .archivio import Archivio, ArchivioNonDisponibile
 from .fonti_base import INDIZIO, Esito, Ricerca
 from .interprete import CON_DOGANE
+from .lingua import t
 from .mazzo import chiave, nel_filo
-from .modelli import FONTI, Criteri, Impresa
+from .modelli import FONTI, Criteri, Impresa, nome_fonte
 from .prodotti import classi_produzione, nome_breve, nome_normale, nome_paese, piano
 from .rete import NonRaggiungibile, entro, tempo_rimasto
 from .zone_it import provincia_intorno, zona
@@ -57,7 +58,9 @@ def _osm_italia(r: Ricerca) -> Esito:
             altre = territorio.cerca_osm(r)
     except NonRaggiungibile:
         esito.avviso = esito.avviso or (
-            "OpenStreetMap non ha risposto alla ricerca per categoria: la lista può essere incompleta."
+            t(
+                "OpenStreetMap non ha risposto alla ricerca per categoria: la lista può essere incompleta."
+            )
         )
         return esito
     esito.righe = (esito.righe + altre.righe)[: r.massimo]
@@ -117,7 +120,11 @@ def _prova(nome: str, cerca: Callable[[], Esito], fine: float, nomi: dict[str, s
     except (NonRaggiungibile, ArchivioNonDisponibile) as e:
         return Esito(
             nome,
-            avviso=f"{nomi.get(nome, nome)} non ha risposto ({e}). La lista può essere parziale.",
+            avviso=t(
+                "{valore} non ha risposto ({e}). La lista può essere parziale.",
+                valore=nomi.get(nome, nome),
+                e=e,
+            ),
         )
 
 
@@ -148,7 +155,7 @@ def _unisci(a: Impresa, b: Impresa) -> Impresa:
     google = base if base.solo_google else altra
     if google.solo_google and not (base.solo_google and altra.solo_google):
         base.attivita = (altra if google is base else base).attivita
-    elif base.attivita == INDIZIO and altra.attivita:
+    elif base.attivita == t(INDIZIO) and altra.attivita:
         base.attivita = altra.attivita
     base.mesi = base.mesi or altra.mesi
     base.evidenze.extend(altra.evidenze)
@@ -216,7 +223,7 @@ def _consulta(
 
 def _quante(esiti: list[Esito]) -> int:
     """Imprese distinte, senza contare negozi e locali."""
-    locali = ("Negozio", "Categoria shop", "Categoria amenity")
+    locali = (t("Negozio"), t("Categoria {osm}", osm="shop"), t("Categoria {osm}", osm="amenity"))
     righe = [i for e in esiti for i in e.righe if not i.attivita.startswith(locali)]
     return len({(nome_normale(i.nome), i.cap) for i in righe})
 
@@ -226,28 +233,37 @@ def _lei_in_coda(c: Criteri, scelte: dict[str, Callable[[], Esito]]) -> bool:
 
 
 def _in_frase(voci: list[str]) -> str:
-    return " e ".join(x for x in (", ".join(voci[:-1]), voci[-1]) if x) if voci else ""
+    return t(" e ").join(x for x in (", ".join(voci[:-1]), voci[-1]) if x) if voci else ""
 
 
 def _come_ampliare(c: Criteri) -> str:
     """Che cosa serve per avere più imprese italiane, con i filtri già pronti per il portale."""
     z = zona(c.luogo)
     classi = classi_produzione(c.nace, c.prodotto)
-    filtri = [f"codice NACE {' e '.join(classi)}"] if classi else ["il codice NACE del settore"]
+    filtri = (
+        [t("codice NACE {valore}", valore=t(" e ").join(classi))]
+        if classi
+        else [t("il codice NACE del settore")]
+    )
     if z and not z.regione:
-        filtri.append(f"CAP {' e '.join(sorted(z.prefissi))}")
+        filtri.append(t("CAP {valore}", valore=t(" e ").join(sorted(z.prefissi))))
     else:
-        filtri.append("il CAP della zona, anche solo le prime tre cifre")
-    testo = (
-        "Per partire dal registro imprese scarica gratis il file da hvdataset.infocamere.it, "
-        f"con {_in_frase(filtri)}, nei giorni feriali dalle 8 alle 18, "
-        "e caricalo con il pulsante «InfoCamere»."
+        filtri.append(t("il CAP della zona, anche solo le prime tre cifre"))
+    testo = t(
+        "Per partire dal registro imprese scarica gratis il file da hvdataset.infocamere.it, con {valore}, nei giorni feriali dalle 8 alle 18, e caricalo con il pulsante «InfoCamere».",
+        valore=_in_frase(filtri),
     )
     intorno = provincia_intorno(c.luogo)
     if intorno:
-        testo = f"Ho cercato nel solo comune: scrivi «{intorno.descrizione}» per allargare. {testo}"
+        testo = t(
+            "Ho cercato nel solo comune: scrivi «{descrizione}» per allargare. {testo}",
+            descrizione=intorno.descrizione,
+            testo=testo,
+        )
     if not chiave("google"):
-        testo += " Con una chiave Google Places in Impostazioni cerco anche tra le schede di Google Maps."
+        testo += t(
+            " Con una chiave Google Places in Impostazioni cerco anche tra le schede di Google Maps."
+        )
     return testo
 
 
@@ -257,17 +273,22 @@ def note(c: Criteri, r: Risultato) -> list[str]:
     testi: list[str] = []
     if not r.righe and consultate:
         testi.append(
-            " ".join(["Fonti consultate.", *(f"{nome}: {passo}" for nome, passo in r.passi)])
+            " ".join(
+                [
+                    t("Fonti consultate."),
+                    *(t("{nome}: {passo}", nome=nome, passo=passo) for nome, passo in r.passi),
+                ]
+            )
         )
     if c.paese != "IT" or c.cf:
         return testi
-    if any(i.registro == FONTI["gleif"] for i in r.righe):
+    if any(i.registro == nome_fonte("gleif") for i in r.righe):
         motivo = (
-            "Le altre fonti hanno dato poche imprese, quindi ho aggiunto quelle di GLEIF"
+            t("Le altre fonti hanno dato poche imprese, quindi ho aggiunto quelle di GLEIF")
             if len(consultate) > 1
-            else "Per questa ricerca ha risposto solo GLEIF"
+            else t("Per questa ricerca ha risposto solo GLEIF")
         )
-        testi.append(f"{motivo}, che comprende solo le imprese con codice LEI.")
+        testi.append(t("{motivo}, che comprende solo le imprese con codice LEI.", motivo=motivo))
     if len(r.righe) < POCHE:
         testi.append(_come_ampliare(c))
     return testi
@@ -278,13 +299,15 @@ def cerca(
 ) -> Risultato:
     if aggiunte is None:
         aggiunte = catalogo.attive(archivio, r.criteri.paese)
-    nomi = FONTI | {f.chiave: f.nome for f in aggiunte}
+    nomi = {k: nome_fonte(k) for k in FONTI} | {f.chiave: f.nome for f in aggiunte}
     scelte = fonti_adatte(r, archivio, aggiunte)
     risultato = Risultato()
     if not scelte:
         risultato.avvisi.append(
-            f"Nessuna fonte attiva copre questa ricerca per {nome_paese(r.criteri.paese)}. "
-            "Indica una città, oppure una parola contenuta nella ragione sociale."
+            t(
+                "Nessuna fonte attiva copre questa ricerca per {valore}. Indica una città, oppure una parola contenuta nella ragione sociale.",
+                valore=nome_paese(r.criteri.paese),
+            )
         )
     fine = time.monotonic() + SECONDI
     ripiego = {"gleif": scelte.pop("gleif")} if _lei_in_coda(r.criteri, scelte) else {}

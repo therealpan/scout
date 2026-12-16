@@ -293,3 +293,12 @@ def test_la_categoria_di_google_non_resta_dopo_l_unione_con_un_registro() -> Non
         assert unita.attivita == "Produzione di pasta" and not unita.solo_google
     senza = ricerca._unisci(google.model_copy(), Impresa(nome="Rossi", paese="IT"))  # pyright: ignore[reportPrivateUsage]
     assert senza.attivita == ""
+
+
+def test_hmrc_periodo_lungo_resta_nei_mesi_di_una_scheda(monkeypatch: pytest.MonkeyPatch) -> None:
+    """48 mesi chiesti: la scheda ne tiene 24, quindi la ricerca parte dagli ultimi 24."""
+    voci = [voce("1", "ALFA LTD", m) for m in range(202201, 202213)]
+    fatte = risposte(monkeypatch, dogane, {"value": [{"Hs6Description": "Pasta"}]}, {"value": voci})
+    c = Criteri(paese="GB", ruolo="buyer", hs="190219", da_mese=202201, a_mese=202512)
+    dogane.cerca_hmrc(Ricerca(c, IMP))
+    assert "202401" in fatte[1].parametri["$filter"]

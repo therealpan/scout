@@ -12,6 +12,7 @@ from . import cassaforte, modello_ai
 from .accesso import Utente
 from .archivio import Archivio, ArchivioNonDisponibile, aggiorna
 from .json_sicuro import Json, nodo, testo
+from .lingua import da_tradurre, t
 from .mazzo import SERVIZI, Mazzo, chiave, chiavi_comuni, usa
 from .modelli import Impostazioni
 from .rete import NonRaggiungibile, Richiesta, RispostaRifiutata, chiedi
@@ -180,13 +181,21 @@ def _prova_di(servizio: str, valore: str) -> Richiesta | None:
 
 
 MOTIVI = {
-    "BILLING_DISABLED": "sul progetto Google Cloud manca la fatturazione. Collegala e la chiave funzionerà.",
-    "SERVICE_DISABLED": "sul progetto Google Cloud va attivata «Places API (New)».",
-    "API_KEY_SERVICE_BLOCKED": "le restrizioni della chiave escludono «Places API (New)».",
-    "API_KEY_HTTP_REFERRER_BLOCKED": "la chiave è limitata a siti web, quindi funziona solo nel "
-    "browser. Scout la usa dal server: crea una chiave dedicata, limitata alla sola «Places API (New)».",
-    "API_KEY_IP_ADDRESS_BLOCKED": "la chiave è limitata ad alcuni indirizzi IP che non includono "
-    "Scout. Crea per Scout una chiave limitata alla sola «Places API (New)».",
+    "BILLING_DISABLED": da_tradurre(
+        "sul progetto Google Cloud manca la fatturazione. Collegala e la chiave funzionerà."
+    ),
+    "SERVICE_DISABLED": da_tradurre("sul progetto Google Cloud va attivata «Places API (New)»."),
+    "API_KEY_SERVICE_BLOCKED": da_tradurre(
+        "le restrizioni della chiave escludono «Places API (New)»."
+    ),
+    "API_KEY_HTTP_REFERRER_BLOCKED": da_tradurre(
+        "la chiave è limitata a siti web, quindi funziona solo nel "
+        "browser. Scout la usa dal server: crea una chiave dedicata, limitata alla sola «Places API (New)»."
+    ),
+    "API_KEY_IP_ADDRESS_BLOCKED": da_tradurre(
+        "la chiave è limitata ad alcuni indirizzi IP che non includono "
+        "Scout. Crea per Scout una chiave limitata alla sola «Places API (New)»."
+    ),
 }
 
 
@@ -195,17 +204,26 @@ def prova_chiave(servizio: str, valore: str) -> tuple[str, str]:
     nome = SERVIZI[servizio][0]
     richiesta = _prova_di(servizio, valore)
     if richiesta is None:
-        return "non_provata", f"Chiave {nome} salvata. Si verifica alla prima ricerca che la usa."
+        return "non_provata", t(
+            "Chiave {nome} salvata. Si verifica alla prima ricerca che la usa.", nome=nome
+        )
     try:
         with usa(Mazzo()):
             confermata = chiedi(richiesta).is_success
     except RispostaRifiutata as e:
         if e.motivo in MOTIVI:
-            return "da_sistemare", f"Chiave {nome} salvata, ma {MOTIVI[e.motivo]}"
-        frase = f"{nome} non riconosce questa chiave (codice {e.codice}), quindi non l'ho salvata."
-        return "rifiutata", f"{frase} Controlla di averla copiata per intero."
+            motivo = t(MOTIVI[e.motivo])
+            return "da_sistemare", t("Chiave {nome} salvata, ma {motivo}", nome=nome, motivo=motivo)
+        frase = t(
+            "{nome} non riconosce questa chiave (codice {codice}), quindi non l'ho salvata.",
+            nome=nome,
+            codice=e.codice,
+        )
+        return "rifiutata", t("{frase} Controlla di averla copiata per intero.", frase=frase)
     except NonRaggiungibile:
         confermata = False
     if not confermata:
-        return "non_provata", f"Chiave {nome} salvata. Il servizio non l'ha ancora confermata."
-    return "valida", f"Chiave {nome} salvata e funzionante."
+        return "non_provata", t(
+            "Chiave {nome} salvata. Il servizio non l'ha ancora confermata.", nome=nome
+        )
+    return "valida", t("Chiave {nome} salvata e funzionante.", nome=nome)

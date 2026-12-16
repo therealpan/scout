@@ -6,8 +6,9 @@ import re
 
 from .fonti_base import INDIZIO, Esito, Ricerca, nel_luogo
 from .json_sicuro import intero, lista, testo
+from .lingua import t
 from .mazzo import chiave
-from .modelli import FONTI, Evidenza, Impresa
+from .modelli import Evidenza, Impresa, nome_fonte
 from .prodotti import nome_normale, nome_paese, piano
 from .rete import Richiesta, chiedi_json
 from .zone_it import Zona, zona
@@ -39,15 +40,15 @@ def _impresa_uk(x: object, nome: str, sede: str) -> Impresa:
         indirizzo=", ".join(p for p in indirizzo if p)[:300],
         citta=testo(x, sede, "locality"),
         cap=testo(x, sede, "postal_code"),
-        registro=FONTI["companies_house"],
+        registro=nome_fonte("companies_house"),
         numero=numero,
         stato="verificata",
-        motivo=f"Iscritta e attiva in Companies House con numero {numero}.",
+        motivo=t("Iscritta e attiva in Companies House con numero {numero}.", numero=numero),
         evidenze=[
             Evidenza(
-                titolo=FONTI["companies_house"],
+                titolo=nome_fonte("companies_house"),
                 url=CH_PAGINA + numero,
-                nota=f"{nome}, numero {numero}, società attiva.",
+                nota=t("{nome}, numero {numero}, società attiva.", nome=nome, numero=numero),
             )
         ],
     )
@@ -69,10 +70,19 @@ def cerca_uk(r: Ricerca) -> Esito:
         i = _impresa_uk(x, testo(x, "company_name"), "registered_office_address")
         i.nace = ", ".join(str(s) for s in lista(x, "sic_codes"))
         i.ruolo = r.ruolo()
-        i.attivita = "Codice attività dichiarato" if c.nace else INDIZIO
+        i.attivita = t("Codice attività dichiarato") if c.nace else t(INDIZIO)
         righe.append(i)
-    criterio = f"SIC {parametri['sic_codes']}" if c.nace else f"nome contenente «{c.termine}»"
-    passo = f"{criterio}, {intero(dato, 'hits')} società attive, {len(righe)} in lista."
+    criterio = (
+        t("SIC {sic_codes}", sic_codes=parametri["sic_codes"])
+        if c.nace
+        else t("nome contenente «{termine}»", termine=c.termine)
+    )
+    passo = t(
+        "{criterio}, {valore} società attive, {n_righe} in lista.",
+        criterio=criterio,
+        valore=intero(dato, "hits"),
+        n_righe=len(righe),
+    )
     return Esito("companies_house", righe, passo)
 
 
@@ -112,16 +122,20 @@ def _impresa_lei(x: object) -> Impresa | None:
         indirizzo=", ".join(str(v) for v in lista(x, *sede, "addressLines"))[:300],
         citta=testo(x, *sede, "city"),
         cap=testo(x, *sede, "postalCode"),
-        registro=FONTI["gleif"],
+        registro=nome_fonte("gleif"),
         numero=codice,
         cf=nazionale if italiana else "",
         stato="verificata",
-        motivo=f"Codice LEI {codice} attivo, nome coincidente.",
+        motivo=t("Codice LEI {codice} attivo, nome coincidente.", codice=codice),
         evidenze=[
             Evidenza(
-                titolo=FONTI["gleif"],
+                titolo=nome_fonte("gleif"),
                 url=f"https://search.gleif.org/#/record/{codice}",
-                nota=f"LEI {codice}, iscrizione nazionale {nazionale}.",
+                nota=t(
+                    "LEI {codice}, iscrizione nazionale {nazionale}.",
+                    codice=codice,
+                    nazionale=nazionale,
+                ),
             )
         ],
     )
@@ -156,7 +170,7 @@ def _lei_con_parola(r: Ricerca, parola: str, z: Zona | None) -> tuple[list[Impre
             i = _impresa_lei(x)
             nel_nome = i and i.paese == c.paese and piano(parola) in piano(i.nome)
             if i and nel_nome and _in_zona(x, i, c.luogo, z):
-                i.ruolo, i.attivita = r.ruolo(), INDIZIO
+                i.ruolo, i.attivita = r.ruolo(), t(INDIZIO)
                 righe.append(i)
         if pagina >= intero(dato, "meta", "pagination", "lastPage") or len(righe) >= r.massimo:
             break
@@ -172,11 +186,15 @@ def cerca_lei(r: Ricerca) -> Esito:
         righe, occorrenze = _lei_con_parola(r, parola, z)
         totale += occorrenze
         trovate |= {i.numero: i for i in righe if i.numero not in trovate}
-    parole = " o ".join(f"«{p}»" for p in r.parole)
+    parole = t(" o ").join(f"«{p}»" for p in r.parole)
     dove = f" in {z.descrizione}" if z else ""
-    passo = (
-        f"Nome contenente {parole} in {nome_paese(c.paese)}, {totale} occorrenze, "
-        f"{len(trovate)} attive{dove}. Copre solo le imprese con codice LEI."
+    passo = t(
+        "Nome contenente {parole} in {valore}, {totale} occorrenze, {n_trovate} attive{dove}. Copre solo le imprese con codice LEI.",
+        parole=parole,
+        valore=nome_paese(c.paese),
+        totale=totale,
+        n_trovate=len(trovate),
+        dove=dove,
     )
     return Esito("gleif", list(trovate.values())[: r.massimo], passo)
 
@@ -194,7 +212,7 @@ def controlla_iva(piva: str, cache_ore: int) -> tuple[bool, str, str]:
     dato = chiedi_json(Richiesta(url, pausa=1), cache_ore)
     esito = testo(dato, "userError")
     if esito not in ("VALID", "INVALID"):
-        raise ValueError(f"VIES: {esito or 'nessun esito'}")
+        raise ValueError(t("VIES: {esito}", esito=esito or t("nessun esito")))
     nome, sede = testo(dato, "name"), testo(dato, "address")
     return (
         esito == "VALID",

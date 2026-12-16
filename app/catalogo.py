@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, StringConstraints, ValidationError, field
 from .archivio import Archivio, ArchivioNonDisponibile, aggiorna
 from .fonti_base import Esito, Ricerca, nel_luogo
 from .json_sicuro import Json, lista, nodo, testo
+from .lingua import t
 from .modelli import Evidenza, Impresa
 from .prodotti import nome_normale, piano
 from .rete import NonRaggiungibile, attendi_turno, scarica_dati
@@ -38,15 +39,15 @@ StatoFonte = Literal["attiva", "disattivata", "da_integrare", "approvata"]
 def solo_https(url: str) -> str:
     parti = urlsplit(url)
     if url and (parti.scheme != "https" or not parti.hostname or parti.username or parti.port):
-        raise ValueError("Serve un indirizzo https pubblico")
+        raise ValueError(t("Serve un indirizzo https pubblico"))
     if any(SEGRETO.search(nome) for nome, _ in parse_qsl(parti.query, keep_blank_values=True)):
-        raise ValueError("Serve un indirizzo https senza credenziali")
+        raise ValueError(t("Serve un indirizzo https senza credenziali"))
     return url
 
 
 def _senza_segreti(parametri: dict[str, str]) -> dict[str, str]:
     if any(SEGRETO.search(nome) for nome in parametri):
-        raise ValueError("Credenziali non ammesse fra i parametri")
+        raise ValueError(t("Credenziali non ammesse fra i parametri"))
     return parametri
 
 
@@ -97,7 +98,7 @@ def attive(archivio: Archivio, paese: str, avvisi: list[str] | None = None) -> l
         logging.warning("Catalogo delle fonti non leggibile")
         if avvisi is not None:
             avvisi.append(
-                "Le fonti aggiunte per paese non rispondono. La lista può essere parziale."
+                t("Le fonti aggiunte per paese non rispondono. La lista può essere parziale.")
             )
         return []
 
@@ -164,7 +165,7 @@ def _righe_csv(url: str) -> list[Json]:
         lettore = csv.DictReader(io.StringIO(contenuto), delimiter=separatore)
         righe = [{k: v for k, v in r.items() if k and isinstance(v, str)} for r in lettore]
     except csv.Error as e:
-        raise NonRaggiungibile("File CSV non leggibile") from e
+        raise NonRaggiungibile(t("File CSV non leggibile")) from e
     if len(_csv) >= FILE_IN_MEMORIA:
         _csv.clear()
     _csv[url] = (time.time() + 24 * 3600, cast(list[Json], righe))
@@ -191,7 +192,7 @@ def leggi_righe(f: Fonte, termine: str, limite: int = PAGINA, salto: int = 0) ->
     try:
         dato: object = json.loads(grezzo)
     except ValueError as e:
-        raise NonRaggiungibile("Risposta non leggibile") from e
+        raise NonRaggiungibile(t("Risposta non leggibile")) from e
     righe = [cast(Json, x) for x in lista(nodo(dato, *f.percorso)) if isinstance(x, dict)]
     # Il limite chiesto al portale può essere ignorato: si applica anche qui.
     return righe[: limite if f.parametro_limite else PAGINA * PAGINE]
@@ -217,7 +218,9 @@ def impresa_da(f: Fonte, riga: Json) -> Impresa | None:
     if piano(valori.get("forma", "")) in {piano(v) for v in f.valori_persone}:
         return None
     numero = valori.get("numero", "")
-    nota = f"Numero {numero}." if numero else "Scheda senza numero di iscrizione."
+    nota = (
+        t("Numero {numero}.", numero=numero) if numero else t("Scheda senza numero di iscrizione.")
+    )
     return Impresa(
         nome=valori["nome"].strip("~\"' "),
         paese=f.paese,
@@ -231,7 +234,7 @@ def impresa_da(f: Fonte, riga: Json) -> Impresa | None:
         registro=f.nome if numero else "",
         numero=numero,
         stato="parziale",
-        motivo=f"Presente in «{f.nome}», fonte aperta aggiunta in automatico.",
+        motivo=t("Presente in «{nome}», fonte aperta aggiunta in automatico.", nome=f.nome),
         evidenze=[Evidenza(titolo=f.nome, url=f.pagina, nota=nota)],
     )
 
@@ -256,8 +259,11 @@ def cerca(r: Ricerca, f: Fonte) -> Esito:
             break
     for i in righe:
         i.ruolo = r.ruolo()
-    passo = (
-        f"Nome o attività contenente «{c.termine}»: {lette} schede lette, {len(righe)} in lista."
+    passo = t(
+        "Nome o attività contenente «{termine}»: {lette} schede lette, {n_righe} in lista.",
+        termine=c.termine,
+        lette=lette,
+        n_righe=len(righe),
     )
     return Esito(f.chiave, righe, passo)
 

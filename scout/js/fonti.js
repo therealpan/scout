@@ -1,4 +1,5 @@
 // Presentazione delle fonti: nome (uguale al server), contenuto, pagina ufficiale.
+// Nome e descrizione sono in italiano e passano da t() quando si mostrano.
 export const FONTI = [
   ["HMRC UK Trade Info", "Società britanniche che importano per codice doganale HS, con i mesi di importazione. Nessun valore in denaro.", "https://www.uktradeinfo.com/api-documentation/"],
   ["Companies House", "Registro delle società del Regno Unito: numero, stato, sede e codice attività.", "https://developer.company-information.service.gov.uk/"],

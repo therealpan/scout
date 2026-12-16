@@ -303,3 +303,19 @@ def test_esportazione_troppo_grande_non_consuma_il_tetto(
     assert cliente.post("/scout/api/esporta", json=corpo).status_code == 413
     monkeypatch.setattr(web.esporta, "crea", crea)
     assert cliente.post("/scout/api/esporta", json=corpo).status_code == 200
+
+
+def test_errori_nella_lingua_della_pagina(cliente: TestClient) -> None:
+    dati = {"utente": "admin", "password": "sbagliata"}
+    r = cliente.post("/scout/api/accesso", json=dati, headers={"X-Lingua": "en"})
+    assert r.json()["errore"] == "Wrong username or password."
+    r = cliente.post("/scout/api/accesso", json=dati)
+    assert r.json()["errore"] == "Utente o password non corretti."
+
+
+def test_chat_in_inglese_fino_alla_ricerca(cliente: TestClient) -> None:
+    entra(cliente, "admin")
+    testo = {"testo": "Coffee importers in the United Kingdom"}
+    r = cliente.post("/scout/api/chat", json=testo, headers={"X-Lingua": "en"})
+    assert r.status_code == 200, r.text
+    assert r.json()["risposta"]["testo"].startswith("Searching for potential customers for coffee")

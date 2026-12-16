@@ -4,10 +4,11 @@
 import re
 from dataclasses import dataclass, field
 
+from .lingua import da_tradurre, t
 from .modelli import Criteri, Impostazioni, Impresa
 from .prodotti import piano
 
-INDIZIO = "Indizio dal nome"
+INDIZIO = da_tradurre("Indizio dal nome")
 # I registri scrivono le città nella lingua del paese.
 CITTA = {
     "parigi": "Paris", "marsiglia": "Marseille", "lione": "Lyon", "nizza": "Nice", "tolosa": "Toulouse",
@@ -18,6 +19,11 @@ CITTA = {
     "copenaghen": "København", "stoccolma": "Stockholm", "varsavia": "Warszawa", "cracovia": "Kraków",
     "barcellona": "Barcelona", "siviglia": "Sevilla", "lisbona": "Lisboa", "anversa": "Antwerpen",
     "tallin": "Tallinn", "reggio emilia": "Reggio nell'Emilia", "reggio calabria": "Reggio di Calabria",
+    # Nomi inglesi: chi scrive in inglese dice «Prague», il registro ceco scrive «Praha».
+    "prague": "Praha", "munich": "München", "cologne": "Köln", "zurich": "Zürich",
+    "geneva": "Genève", "copenhagen": "København", "warsaw": "Warszawa", "krakow": "Kraków",
+    "seville": "Sevilla", "lisbon": "Lisboa", "antwerp": "Antwerpen", "milan": "Milano", "rome": "Roma",
+    "turin": "Torino", "naples": "Napoli", "florence": "Firenze", "venice": "Venezia", "genoa": "Genova",
 }  # fmt: skip
 
 
@@ -58,6 +64,6 @@ class Ricerca:
         return list(dict.fromkeys(p for p in tutte if p))[:4]
 
     def ruolo(self) -> str:
-        return {"buyer": "Potenziale cliente", "supplier": "Potenziale fornitore"}.get(
-            self.criteri.ruolo, "Impresa del settore"
+        return {"buyer": t("Potenziale cliente"), "supplier": t("Potenziale fornitore")}.get(
+            self.criteri.ruolo, t("Impresa del settore")
         )

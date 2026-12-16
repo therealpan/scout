@@ -16,6 +16,7 @@ from . import catalogo, modello_ai, portali
 from .archivio import Archivio, aggiorna
 from .catalogo import CAMPI, Fonte
 from .json_sicuro import Json, intero, lista, nodo, testo
+from .lingua import t
 from .mazzo import chiave
 from .modelli import Criteri, Impostazioni, Impresa
 from .prodotti import nome_paese
@@ -230,7 +231,7 @@ def _fonte(dato: Json, **altro: object) -> Fonte | None:
 def _in_coda(archivio: Archivio, dato: Json, motivo: str) -> bool:
     """Da integrare a mano: entra in elenco solo se la pagina ufficiale risponde davvero."""
     senza = {k: v for k, v in dato.items() if k in ("paese", "nome", "pagina")}
-    motivo = motivo or "Richiede un lavoro dedicato."
+    motivo = motivo or t("Richiede un lavoro dedicato.")
     fonte = _fonte(senza, stato="da_integrare", esito=motivo[:400], provata=catalogo.oggi())
     return fonte is not None and raggiungibile(fonte.pagina) and catalogo.salva(archivio, fonte)
 
@@ -240,7 +241,7 @@ def _esplora(archivio: Archivio, paese: str, imp: Impostazioni) -> tuple[list[Js
     richiesta = {"paese": nome_paese(paese), "codice": paese}
     proposta = modello_ai.chiedi(PORTALI, richiesta, SCHEMA_PORTALI, imp.modello)
     if not proposta:
-        raise NonRaggiungibile("Il modello non risponde")
+        raise NonRaggiungibile(t("Il modello non risponde"))
     trovate, guasti = portali.dai_portali(paese, proposta)
     scelta: Json = {}
     if trovate:
@@ -251,10 +252,10 @@ def _esplora(archivio: Archivio, paese: str, imp: Impostazioni) -> tuple[list[Js
             SCELTA, richiesta | {"archivi": archivi}, SCHEMA_SCELTA, imp.modello
         )
         if not scelta:
-            raise NonRaggiungibile("Il modello non risponde")
+            raise NonRaggiungibile(t("Il modello non risponde"))
     proposte = [*_dalle_api(paese, proposta), *_scelte(trovate, scelta)]
     tutte = [_pulita(x) for x in proposte]
-    da_integrare = [(x, "Richiede un adattatore dedicato.") for x in tutte if not x["accesso"]]
+    da_integrare = [(x, t("Richiede un adattatore dedicato.")) for x in tutte if not x["accesso"]]
     for x in lista(proposta, "altre")[:3]:
         da_integrare.append((cast(Json, x) | {"paese": paese}, testo(x, "motivo")))
     for x, motivo in da_integrare[:CANDIDATE]:
@@ -306,7 +307,7 @@ def prova(archivio: Archivio, paese: str, candidata: str, imp: Impostazioni) -> 
 
     dato = aggiorna(archivio, _documento(paese), prendi)
     if not dato:
-        return Prova("scartata", "", "È già stata provata.")
+        return Prova("scartata", "", t("È già stata provata."))
     esito = _esito(archivio, dato, imp)
     if esito.temporaneo:
 
@@ -323,14 +324,14 @@ def _aggiungi(archivio: Archivio, dato: Json, pronta: Fonte) -> str:
     """Se l'amministratore ha azzerato il paese durante la prova, il risultato non vale più."""
     attuali = lista(archivio.leggi(_documento(pronta.paese))[0], "candidate")
     if testo(dato, "id") not in {testo(x, "id") for x in attuali}:
-        return "La prova è stata annullata."
-    return "" if catalogo.salva(archivio, pronta) else "È già in catalogo."
+        return t("La prova è stata annullata.")
+    return "" if catalogo.salva(archivio, pronta) else t("È già in catalogo.")
 
 
 def _esito(archivio: Archivio, dato: Json, imp: Impostazioni) -> Prova:
     nome, fonte = testo(dato, "nome"), _fonte(dato)
-    motivo = "Indirizzo non utilizzabile."
-    dedicata = "Richiede credenziali o un adattatore dedicato."
+    motivo = t("Indirizzo non utilizzabile.")
+    dedicata = t("Richiede credenziali o un adattatore dedicato.")
     if fonte is not None:
         dedicata = ""
         try:
@@ -338,11 +339,13 @@ def _esito(archivio: Archivio, dato: Json, imp: Impostazioni) -> Prova:
                 pronta = _collauda(fonte, imp)
             motivo = pronta if isinstance(pronta, str) else _aggiungi(archivio, dato, pronta)
         except AccessoRiservato:
-            dedicata = "Richiede una chiave o una registrazione."
+            dedicata = t("Richiede una chiave o una registrazione.")
         except TroppoGrande:
-            dedicata = "Archivio troppo grande per la lettura diretta."
+            dedicata = t("Archivio troppo grande per la lettura diretta.")
         except NonRaggiungibile as e:
-            return Prova("scartata", nome, f"Non risponde come previsto ({e}).", temporaneo=True)
+            return Prova(
+                "scartata", nome, t("Non risponde come previsto ({e}).", e=e), temporaneo=True
+            )
     if dedicata:
         with entro(time.monotonic() + 60):
             if _in_coda(archivio, dato, dedicata):
@@ -367,10 +370,10 @@ def _riconoscibile(i: Impresa, parola: str) -> bool:
 def _descritta(fonte: Fonte, mappa: Json, colonne: set[str]) -> Fonte | str:
     """La fonte con le colonne indicate dal modello ed esistenti davvero, o il motivo dello scarto."""
     if nodo(mappa, "adatta") is not True:
-        return "Non è un elenco di imprese."
+        return t("Non è un elenco di imprese.")
     campi = {c: testo(mappa, c) for c in CAMPI if testo(mappa, c) in colonne}
     if "nome" not in campi or not campi.keys() & {"numero", "citta", "indirizzo"}:
-        return "Mancano ragione sociale o dati per riconoscere l'impresa."
+        return t("Mancano ragione sociale o dati per riconoscere l'impresa.")
     valori = [str(v)[:200] for v in lista(mappa, "valori_attivi")][:10] if "stato" in campi else []
     persone = (
         [str(v)[:200] for v in lista(mappa, "valori_persone")][:10] if "forma" in campi else []
@@ -379,7 +382,7 @@ def _descritta(fonte: Fonte, mappa: Json, colonne: set[str]) -> Fonte | str:
     try:
         return Fonte.model_validate(fonte.model_dump() | scelte)
     except ValidationError:
-        return "Le colonne non sono leggibili."
+        return t("Le colonne non sono leggibili.")
 
 
 def _collauda(fonte: Fonte, imp: Impostazioni) -> Fonte | str:
@@ -389,32 +392,40 @@ def _collauda(fonte: Fonte, imp: Impostazioni) -> Fonte | str:
         # Alcune API rispondono solo a una ricerca.
         campione = catalogo.leggi_righe(fonte, "international", CAMPIONE)[:CAMPIONE]
     if not campione:
-        return "Nessuna riga nel campione."
+        return t("Nessuna riga nel campione.")
     righe = [{k: str(v)[:80] for k, v in list(x.items())[:COLONNE]} for x in campione[:4]]
     mappa = modello_ai.chiedi(
         MAPPA, {"righe": righe, "valori": _ricorrenti(campione)}, SCHEMA_MAPPA, imp.modello
     )
     if not mappa:
-        raise NonRaggiungibile("il modello non risponde")
+        raise NonRaggiungibile(t("il modello non risponde"))
     colonne = {k for x in campione for k in x}
     parola = testo(mappa, "parola_prova")[:40]
     pronta = _descritta(fonte, mappa, colonne)
     if isinstance(pronta, str):
         return pronta
     if len(parola) < PAROLA_MIN:
-        return "Manca una parola per la ricerca di controllo."
+        return t("Manca una parola per la ricerca di controllo.")
     righe_prova = catalogo.leggi_righe(pronta, parola, CAMPIONE)[:CAMPIONE]
     trovate = [catalogo.impresa_da(pronta, x) for x in righe_prova]
     utili = [i for i in trovate if i and _riconoscibile(i, parola)]
     if not utili:
-        return f"La ricerca di controllo «{parola}» non trova imprese attive."
+        return t("La ricerca di controllo «{parola}» non trova imprese attive.", parola=parola)
     pronta.provata = catalogo.oggi()
-    pronta.esito = f"Ricerca di controllo «{parola}»: {len(utili)} imprese su {len(trovate)} righe."
+    pronta.esito = t(
+        "Ricerca di controllo «{parola}»: {n_utili} imprese su {n_trovate} righe.",
+        parola=parola,
+        n_utili=len(utili),
+        n_trovate=len(trovate),
+    )
     pronta.limiti = (
-        f"File letto una volta al giorno, fino a {portali.CSV_MAX // 1_000_000} MB."
+        t("File letto una volta al giorno, fino a {valore} MB.", valore=portali.CSV_MAX // 1000000)
         if pronta.accesso == "CSV"
-        else f"Una richiesta al secondo, {catalogo.PAGINA * catalogo.PAGINE} schede per ricerca."
+        else t(
+            "Una richiesta al secondo, {valore} schede per ricerca.",
+            valore=catalogo.PAGINA * catalogo.PAGINE,
+        )
     )
     if not pronta.valori_attivi:
-        pronta.limiti += " Non distingue le imprese cessate."
+        pronta.limiti += t(" Non distingue le imprese cessate.")
     return pronta

@@ -1,5 +1,6 @@
 // Chiavi, email e modello dell’utente. Le chiavi salvate non tornano mai al browser.
 import { $, avvisa, esc, frase, json } from "./comune.js";
+import { t } from "./lingua.js";
 
 const GUIDE = {
   openrouter: ["Interpreta le tue richieste.", "https://openrouter.ai/settings/keys"],
@@ -10,35 +11,35 @@ const GUIDE = {
 };
 
 function stato(c) {
-  if (c.finale) return `La tua chiave termina con <b>${esc(c.finale)}</b>`;
-  if (c.illeggibile) return "La tua chiave non è più leggibile: inseriscila di nuovo";
-  return c.comune ? "Usi la chiave comune" : "Nessuna chiave";
+  if (c.finale) return t("La tua chiave termina con {finale}", { finale: `<b>${esc(c.finale)}</b>` });
+  if (c.illeggibile) return t("La tua chiave non è più leggibile: inseriscila di nuovo");
+  return c.comune ? t("Usi la chiave comune") : t("Nessuna chiave");
 }
 
 const riga = (c) => `<form class="chiave" data-servizio="${c.codice}">
-<label for="k-${c.codice}">${esc(c.nome)}</label><p>${frase(GUIDE[c.codice][0])} <a href="${GUIDE[c.codice][1]}" target="_blank" rel="noopener noreferrer">Ottieni la chiave</a></p>
+<label for="k-${c.codice}">${esc(c.nome)}</label><p>${frase(t(GUIDE[c.codice][0]))} <a href="${GUIDE[c.codice][1]}" target="_blank" rel="noopener noreferrer">${t("Ottieni la chiave")}</a></p>
 <p class="stato">${stato(c)}</p>
-<div><input id="k-${c.codice}" type="password" autocomplete="off" spellcheck="false" minlength="16" maxlength="4000" required placeholder="${c.finale ? "Incolla la nuova chiave" : "Incolla la tua chiave"}">
-<button class="primary">${c.finale ? "Sostituisci" : "Salva"}</button>${c.finale || c.illeggibile ? '<button type="button" class="second" data-via>Elimina</button>' : ""}</div>
+<div><input id="k-${c.codice}" type="password" autocomplete="off" spellcheck="false" minlength="16" maxlength="4000" required placeholder="${c.finale ? t("Incolla la nuova chiave") : t("Incolla la tua chiave")}">
+<button class="primary">${c.finale ? t("Sostituisci") : t("Salva")}</button>${c.finale || c.illeggibile ? `<button type="button" class="second" data-via>${t("Elimina")}</button>` : ""}</div>
 <p class="esito" role="status"></p></form>`;
 
-const conto = (d) => (d.google_usate === null ? "" : `Chiamate a Google di questo mese: <b>${d.google_usate}</b>`);
+const conto = (d) => (d.google_usate === null ? "" : `${t("Chiamate a Google di questo mese:")} <b>${d.google_usate}</b>`);
 
-const EMAIL = (d) => `<label>Email di contatto<input type="email" name="email" value="${esc(d.email)}" maxlength="120" autocomplete="email"></label>
-<p>Facoltativa. Scout la indica ai registri e ai siti che consulta per te, così chi li gestisce può contattarti.</p>`;
+const EMAIL = (d) => `<label>${t("Email di contatto")}<input type="email" name="email" value="${esc(d.email)}" maxlength="120" autocomplete="email"></label>
+<p>${t("Facoltativa. Scout la indica ai registri e ai siti che consulta per te, così chi li gestisce può contattarti.")}</p>`;
 
-const CHIAVI = (d) => `<div class="modulo"><h3>Le tue chiavi</h3><p>Valgono solo per le tue ricerche. Sono cifrate sul server e dopo il salvataggio si vedono soltanto le ultime quattro cifre.</p>
+const CHIAVI = (d) => `<div class="modulo"><h3>${t("Le tue chiavi")}</h3><p>${t("Valgono solo per le tue ricerche. Sono cifrate sul server e dopo il salvataggio si vedono soltanto le ultime quattro cifre.")}</p>
 <p id="conto-google">${conto(d)}</p></div><div id="chiavi">${d.chiavi.map(riga).join("")}</div>`;
 
-const CONDIVISO = (d) => `<div class="modulo"><h3>Chiavi</h3><p>L’account guest è condiviso: non conserva chiavi né email personali. ${d.chiavi.some((c) => c.comune) ? "Usa le chiavi comuni." : "Le chiavi comuni non sono attive per il guest."}</p></div>`;
+const CONDIVISO = (d) => `<div class="modulo"><h3>${t("Chiavi")}</h3><p>${t("L’account guest è condiviso: non conserva chiavi né email personali.")} ${d.chiavi.some((c) => c.comune) ? t("Usa le chiavi comuni.") : t("Le chiavi comuni non sono attive per il guest.")}</p></div>`;
 
 export function sezionePersonale(d) {
-  return `<section id="personali"><form id="profilo" class="modulo"><h3>Il tuo profilo</h3>
+  return `<section id="personali"><form id="profilo" class="modulo"><h3>${t("Il tuo profilo")}</h3>
 ${d.condiviso ? "" : EMAIL(d)}
-<label>Modello<input name="modello" list="modelli-miei" value="${esc(d.modello)}" placeholder="${esc(d.modello_comune)}" maxlength="100" pattern="[\\w.\\-]+/[\\w.:\\-]+" title="Formato: fornitore/modello"></label>
+<label>${t("Modello")}<input name="modello" list="modelli-miei" value="${esc(d.modello)}" placeholder="${esc(d.modello_comune)}" maxlength="100" pattern="[\\w.\\-]+/[\\w.:\\-]+" title="${t("Formato: fornitore/modello")}"></label>
 <datalist id="modelli-miei">${d.modelli.map((m) => `<option value="${esc(m)}">`).join("")}</datalist>
-<p>Lascia vuoto per usare quello predefinito. ${d.condiviso ? "La scelta vale per tutti gli ospiti." : "Con la tua chiave OpenRouter puoi indicare qualsiasi modello."}</p>
-<button class="primary">Salva profilo</button></form>
+<p>${t("Lascia vuoto per usare quello predefinito.")} ${d.condiviso ? t("La scelta vale per tutti gli ospiti.") : t("Con la tua chiave OpenRouter puoi indicare qualsiasi modello.")}</p>
+<button class="primary">${t("Salva profilo")}</button></form>
 ${d.condiviso ? CONDIVISO(d) : CHIAVI(d)}</section>`;
 }
 
@@ -54,7 +55,7 @@ export function attivaPersonale() {
     const { email, modello } = e.target.elements;
     try {
       await json("personali", { email: email?.value.trim() ?? "", modello: modello.value.trim() }, { metodo: "PUT" });
-      avvisa("Profilo salvato.");
+      avvisa(t("Profilo salvato."));
     } catch (errore) { avvisa(errore.message); }
   };
   if (!$("#chiavi")) return;
@@ -64,7 +65,7 @@ export function attivaPersonale() {
     const bottone = e.target.querySelector(".primary");
     const etichetta = bottone.textContent;
     bottone.disabled = true;
-    bottone.textContent = "Verifico…";
+    bottone.textContent = t("Verifico…");
     try {
       const d = await json(`personali/chiavi/${servizio}`, { valore: e.target.querySelector("input").value.trim() }, { metodo: "PUT" });
       ridisegna(d, servizio);
@@ -79,11 +80,11 @@ export function attivaPersonale() {
   };
   $("#chiavi").onclick = async (e) => {
     if (!e.target.matches("[data-via]")) return;
-    if (!confirm("Eliminare questa chiave? Per usarla di nuovo dovrai reinserirla.")) return;
+    if (!confirm(t("Eliminare questa chiave? Per usarla di nuovo dovrai reinserirla."))) return;
     const { servizio } = e.target.closest("form").dataset;
     try {
       ridisegna(await json(`personali/chiavi/${servizio}`, {}, { metodo: "DELETE" }), servizio);
-      avvisa("Chiave eliminata.");
+      avvisa(t("Chiave eliminata."));
     } catch (errore) { avvisa(errore.message); }
   };
 }

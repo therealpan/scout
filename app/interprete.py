@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from .dogane import MESI, sposta_mese
+from .lingua import corrente, t
 from .modelli import Criteri
 from .prodotti import (
     in_elenco,
@@ -18,24 +19,28 @@ from .prodotti import (
 )
 from .zone_it import nominata
 
-FORNITORE = re.compile(r"\b(fornitor\w*|produttor\w*|produc(?:e|ono|ers?)\b|supplier\w*|manufacturer\w*|fabbric\w*|pastifici\w*|"
+FORNITORE = re.compile(r"\b(fornitor\w*|produttor\w*|produc(?:e|ono|ers?)\b|supplier\w*|manufacturer\w*|exporters?|esportator\w*|fabbric\w*|pastifici\w*|"
                        r"torrefazion\w*|caseific\w*|cantin[ae])\b")  # fmt: skip
 CLIENTE = re.compile(r"\b(buyer\w*|comprator\w*|client[ei]|acquirent\w*|importat\w*|importa(?:no)?|"
                      r"grossist\w*|distribut\w*|chi (?:compra|acquista|importa)|rivenditor\w*|"
-                     r"wholesale\w*)\b")  # fmt: skip
+                     r"wholesale\w*|importer\w*|customer\w*|retailer\w*|resellers?|who (?:buys?|imports?))\b")  # fmt: skip
 # «Imprese farmaceutiche», «industrie alimentari»: chi produce. Un negozio nominato vale di più.
-INDUSTRIA = re.compile(r"\b(?:industri[ae]|manifattur\w+|farmaceutic\w+)\b")
+INDUSTRIA = re.compile(
+    r"\b(?:industri[ae]|manifattur\w+|farmaceutic\w+|industr(?:y|ies|ial)|pharmaceutical\w*)\b"
+)
 # Chi vuole vendere cerca clienti, anche se nomina un produttore.
 VENDERE = re.compile(r"\b(?:a chi|cui) (?:\w+ )?vend\w+|\bchi potrebbe (?:compr|acquist|import)\w+|"
                      r"\b(?:voglio|vorrei|vorremmo|vogliamo|devo|dobbiamo|posso|possiamo) vender(?:e|l[oaie])\b|"
-                     r"\b(?:per|dove) vendere\b")  # fmt: skip
+                     r"\b(?:per|dove) vendere\b|\bwho (?:could|would|might|will) (?:buy|import)\b|"
+                     r"\b(?:want|need|would like) to sell\b|\bwhere to sell\b")  # fmt: skip
 MANDANTE = re.compile(r"(?:seguo|seguendo|siamo|sono|rappresento|lavoro per|per)\s+(?:un[ao]?|il|la)?\s*"
                       r"(?:pastific|produttor|fornitor|importator|distributor|torrefazion)")  # fmt: skip
 # Paesi con elenchi doganali di imprese consultabili per codice HS.
 CON_DOGANE = ("GB", "CA")
 LOCALI = re.compile(
     r"\b(gelateri[ea]|enotec(?:a|he)|ristorant[ei]|pizzeri[ea]|trattori[ea]|negozi\w*|caffetteri[ea]|"
-    r"hotel|alberg\w+|gastronomi[ea]|salumeri[ea])\b"
+    r"hotel|alberg\w+|gastronomi[ea]|salumeri[ea]|ice cream (?:shops?|parlou?rs?)|wine (?:bars?|shops?)|"
+    r"restaurants?|pizzerias?|shops?|stores?|cafes?|hotels?|delis?|delicatessens?)\b"
 )
 CITTA = {
     "londra": "GB", "manchester": "GB", "parigi": "FR", "lione": "FR", "nizza": "FR",
@@ -51,6 +56,14 @@ CITTA = {
     "brno": "CZ", "bergen": "NO", "stoccolma": "SE", "copenaghen": "DK", "atene": "GR", "edimburgo": "GB",
     "birmingham": "GB", "cracovia": "PL", "budapest": "HU", "bratislava": "SK", "riga": "LV", "tallinn": "EE", "verona": "IT", "sanremo": "IT", "imperia": "IT",
     "dubai": "AE", "toronto": "CA", "montreal": "CA", "new york": "US",
+    # I nomi inglesi delle stesse città.
+    "london": "GB", "paris": "FR", "lyon": "FR", "marseille": "FR", "toulouse": "FR", "strasbourg": "FR",
+    "berlin": "DE", "hamburg": "DE", "frankfurt": "DE", "cologne": "DE", "munich": "DE", "stuttgart": "DE",
+    "leipzig": "DE", "dresden": "DE", "zurich": "CH", "geneva": "CH", "basel": "CH", "lausanne": "CH",
+    "bern": "CH", "salzburg": "AT", "barcelona": "ES", "seville": "ES", "lisbon": "PT", "brussels": "BE",
+    "antwerp": "BE", "prague": "CZ", "warsaw": "PL", "krakow": "PL", "copenhagen": "DK", "stockholm": "SE",
+    "athens": "GR", "edinburgh": "GB", "dublin": "IE", "rome": "IT", "milan": "IT", "turin": "IT",
+    "naples": "IT", "florence": "IT", "venice": "IT", "genoa": "IT",
 }  # fmt: skip
 NOMI_MESI = [
     "gennaio",
@@ -66,7 +79,22 @@ NOMI_MESI = [
     "novembre",
     "dicembre",
 ]
+MONTHS = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+]
 TRIMESTRI = ["primo", "secondo", "terzo", "quarto"]
+QUARTERS = ["first", "second", "third", "fourth"]
 FILTRI = (
     "ricorrenti",
     "con_sito",
@@ -122,17 +150,32 @@ def _leggi_ruolo(s: str, lettura: Lettura) -> None:
         lettura.ruolo_incerto = False
 
 
+def _paesi(s: str, originale: str) -> list[str]:
+    paesi = trova_paesi(s)
+    # «US» si riconosce solo nel testo originale, in maiuscolo.
+    if (
+        "US" not in paesi
+        and "VI" not in paesi
+        and not originale.isupper()
+        and re.search(r"\bU\.?S\.?(?:A\.?)?\b", originale)
+    ):
+        paesi.append("US")
+    return paesi
+
+
 def _leggi_paese(s: str, originale: str, lettura: Lettura) -> None:
     citta = next((c for c in sorted(CITTA, key=len, reverse=True) if re.search(rf"\b{c}\b", s)), "")
-    paesi = trova_paesi(s)
-    if len(paesi) > 1 and "IT" in paesi and not re.search(r"\be (?:in )?italia\b|italia e ", s):
+    paesi = _paesi(s, originale)
+    italia_mercato = r"\be (?:in )?italia\b|italia e |\band (?:in )?italy\b|italy and "
+    if len(paesi) > 1 and "IT" in paesi and not re.search(italia_mercato, s):
         # «Pasta italiana nel Regno Unito»: l'Italia è l'origine del prodotto, non il mercato.
         paesi.remove("IT")
     if len(paesi) > 1:
-        lettura.domanda = "Lavoro su un paese alla volta. Da quale cominciamo?"
+        lettura.domanda = t("Lavoro su un paese alla volta. Da quale cominciamo?")
         lettura.scelte = [nome_paese(p) for p in paesi]
         return
-    regione = "" if citta else nominata(re.split(r"\b(?:siamo|sono|azienda) (?:di|in|a)\b", s)[0])
+    mittente = r"\b(?:siamo|sono|azienda) (?:di|in|a)\b|\bwe are (?:in|from)\b|\bbased in\b"
+    regione = "" if citta else nominata(re.split(mittente, s)[0])
     if regione and paesi in ([], ["IT"]):
         lettura.campi |= {"luogo": regione, "paese": "IT"}
         return
@@ -145,8 +188,14 @@ def _leggi_paese(s: str, originale: str, lettura: Lettura) -> None:
     if paesi:
         lettura.campi["paese"] = paesi[0]
     if not citta:
+        # In inglese anche «in» introduce il luogo: «in Bavaria». Il paese si scarta subito dopo.
+        prima = (
+            r"in|around|near|city of|provincia di"
+            if corrente() == "en"
+            else r"a|ad|zona|città di|provincia di"
+        )
         zona = re.search(
-            r"\b(?:a|ad|zona|città di|provincia di) ([A-ZÀ-Ü][\w'\u2019-]+(?: [A-ZÀ-Ü][\w'\u2019-]+)?)",
+            rf"\b(?:{prima}) ([A-ZÀ-Ü][\w'\u2019-]+(?: [A-ZÀ-Ü][\w'\u2019-]+)?)",
             originale,
         )
         if zona and not trova_paesi(zona[1]):
@@ -157,7 +206,7 @@ def _leggi_codici(s: str, lettura: Lettura) -> None:
     modelli = {
         "hs": r"\bhs(?:6)?[ :\-]*(\d{6})\b",
         "nace": r"\b(?:nace|ateco|naf|sic)[ :]*(\d{2}(?:\.?\d{1,2})?)\b",
-        "cap": r"\bcap[ :]*(\d{2,5})\b",
+        "cap": r"\b(?:cap|postcode|post code|postal code|zip(?: code)?)[ :]*(\d{2,5})\b",
         "cf": r"\b(?:cf|codice fiscale|partita iva|p\.? ?iva)[ :]*(\d{11})\b",
     }
     for campo, modello in modelli.items():
@@ -175,10 +224,10 @@ def _leggi_codici(s: str, lettura: Lettura) -> None:
 
 
 def _leggi_periodo(s: str, lettura: Lettura, oggi: date) -> None:
-    ultimi = re.search(r"ultim[io] (\d{1,2}) mesi", s)
+    ultimi = re.search(r"ultim[io] (\d{1,2}) mesi|last (\d{1,2}) months", s)
     if ultimi:
         fine = sposta_mese(oggi.year * 100 + oggi.month, -2)
-        quanti = max(1, min(12, int(ultimi[1])))
+        quanti = max(1, min(12, int(ultimi[1] or ultimi[2])))
         lettura.campi |= {"da_mese": sposta_mese(fine, 1 - quanti), "a_mese": fine}
         return
     anno = re.search(r"\b(20[12]\d)\b", s)
@@ -186,39 +235,67 @@ def _leggi_periodo(s: str, lettura: Lettura, oggi: date) -> None:
         return
     trovati = [
         n
-        for n, (lungo, corto) in enumerate(zip(NOMI_MESI, MESI, strict=True), 1)
-        if re.search(rf"\b(?:{lungo}|{corto})\b", s)
+        for n, (lungo, corto, inglese) in enumerate(zip(NOMI_MESI, MESI, MONTHS, strict=True), 1)
+        if re.search(rf"\b(?:{lungo}|{corto}|{inglese}|{inglese[:3]})\b", s)
     ]
-    trimestre = re.search(r"\b(primo|secondo|terzo|quarto) trimestre|\bq([1-4])\b", s)
+    trimestre = re.search(
+        r"\b(primo|secondo|terzo|quarto) trimestre|\bq([1-4])\b|\b(first|second|third|fourth) quarter",
+        s,
+    )
     if trimestre:
-        n = int(trimestre[2] or TRIMESTRI.index(str(trimestre[1])) + 1)
+        n = int(
+            trimestre[2]
+            or (TRIMESTRI.index(trimestre[1]) if trimestre[1] else QUARTERS.index(trimestre[3])) + 1
+        )
         trovati = [n * 3 - 2, n * 3]
     primo, ultimo = (trovati[0], trovati[-1]) if trovati else (1, 12)
-    lettura.campi |= {"da_mese": int(anno[1]) * 100 + primo, "a_mese": int(anno[1]) * 100 + ultimo}
+    anni = re.findall(r"\b(20[12]\d)\b", s)
+    inizio, fine = int(anni[0]), int(anni[-1])
+    # «Da dicembre 2024 a gennaio 2025»: il primo mese nominato va col primo anno, l'ultimo con l'ultimo.
+    if fine > inizio and trovati[1:]:
+        primo, ultimo = _mese_di(s, anni[0]), _mese_di(s, anni[-1])
+    lettura.campi |= {"da_mese": inizio * 100 + primo, "a_mese": fine * 100 + ultimo}
+
+
+def _mese_di(s: str, anno: str) -> int:
+    """Il mese scritto subito prima dell'anno: «dicembre 2024» dà 12."""
+    voci = [
+        (n, rf"\b(?:{lungo}|{corto}|{inglese}|{inglese[:3]})\b")
+        for n, (lungo, corto, inglese) in enumerate(zip(NOMI_MESI, MESI, MONTHS, strict=True), 1)
+    ]
+    davanti = s[: s.index(anno)]
+    posti = [(m.start(), n) for n, v in voci for m in re.finditer(v, davanti)]
+    return max(posti)[1] if posti else 1
 
 
 _FILTRI_SI = {
-    "ricorrenti": r"ogni mese|tutti i mesi|continuativ|regolar|ricorrent|costant|mensil",
-    "con_sito": r"con (?:un |il )?sito|solo .*\bsito|hanno (?:il |un )?sito",
-    "con_contatti": r"con (?:una? |la |i )?(?:e-?mail|contatt|telefono)|hanno (?:una? )?(?:e-?mail|telefono)",
-    "solo_verificate": r"(?:solo|soltanto|mostra\w*|quelle|imprese|aziende)\b.*\bverificat",
-    "scartate": r"\bscartat[ei]\b",
+    "ricorrenti": r"ogni mese|tutti i mesi|continuativ|regolar|ricorrent|costant|mensil|every month|recurring",
+    "con_sito": r"con (?:un |il )?sito|solo .*\bsito|hanno (?:il |un )?sito|with (?:a |the )?(?:web)?site|"
+    r"(?:have|has) (?:a )?(?:web)?site",
+    "con_contatti": r"con (?:una? |la |i )?(?:e-?mail|contatt|telefono)|hanno (?:una? )?(?:e-?mail|telefono)|"
+    r"with (?:an? |the )?(?:e-?mails?|contacts?|phones?)",
+    "solo_verificate": r"(?:solo|soltanto|mostra\w*|quelle|imprese|aziende)\b.*\bverificat|"
+    r"(?:only|show)\b.*\bverified|verified only",
+    "scartate": r"\bscartat[ei]\b|\bdiscarded\b",
 }
 
 
 # «Escludi le farmacie dalla lista», «togli supermercati e coop»: voci da nascondere dalla lista.
 ESCLUDI = re.compile(
-    r"(?<!non )\b(?:escludi|escludere|togli|rimuovi|tranne)\s+(?:anche\s+)?(?:tutt[ie]\s+)?"
-    r"([a-z][a-z' ,]{1,80}?)\s*(?:dalla lista|dall'elenco|dai risultati|[.;!?]|$)"
+    r"(?<!non )(?<!not )(?<!n't )(?<!never )\b(?:escludi|escludere|togli|rimuovi|tranne|exclude|remove|except)\s+"
+    r"(?:anche\s+)?(?:tutt[ie]\s+|all\s+)?"
+    r"([a-z][a-z' ,]{1,80}?)\s*(?:dalla lista|dall'elenco|dai risultati|from the (?:list|results)|[.;!?]|$)"
 )
-ARTICOLI = re.compile(r"^(?:(?:le|la|il|i|gli|lo|dei|delle|degli)\s+|l')+")
+ARTICOLI = re.compile(r"^(?:(?:le|la|il|i|gli|lo|dei|delle|degli|the)\s+|l')+")
 VOCE_MIN = 3
 NON_VOCI = re.compile(
-    r"\bfiltr|\blimit|\bcap\b|\bsito\b|contatt|verificat|ricorrent|duplicat|doppion|scartat|senza\b"
+    r"\bfiltr|\bfilter|\blimit|\bcap\b|\bsito\b|contatt|verificat|ricorrent|duplicat|doppion|scartat|"
+    r"senza\b|\bwebsite|\bcontact|\bverified|\brecurring|\bdiscarded|\bwithout\b"
 )
 # «Escludi le farmacie, lascia solo le farmaceutiche»: dopo la virgola non è più una voce.
 FINE_VOCI = re.compile(
-    r"^(?:lascia\w*|tien\w*|tenendo|mantien\w*|sol[oa]|soltanto|ma|mostra\w*|voglio|cerca\w*|rest\w*)\b"
+    r"^(?:lascia\w*|tien\w*|tenendo|mantien\w*|sol[oa]|soltanto|ma|mostra\w*|voglio|cerca\w*|rest\w*|"
+    r"keep\w*|only|but|show\w*|want|search\w*)\b"
 )
 # «Non farmacie», «non le farmacie»: ciò che si nega non è il settore cercato.
 NEGATO = re.compile(r"\bnon\s+(?:(?:le|la|il|i|gli|lo)\s+|l')?[a-z]+")
@@ -238,7 +315,7 @@ def _leggi_esclusi(s: str, lettura: Lettura) -> None:
     if not m or NON_VOCI.search(m[1]):
         return
     voci: list[str] = []
-    for parte in re.split(r",|\be\b|\bed\b", m[1]):
+    for parte in re.split(r",|\be\b|\bed\b|\band\b", m[1]):
         voce = ARTICOLI.sub("", parte.strip())
         if FINE_VOCI.match(voce):
             break
@@ -253,7 +330,10 @@ def _leggi_filtri(s: str, lettura: Lettura) -> None:
     if senza and re.match(r"sito|contatt|e-?mail|telefon", senza[1]):
         lettura.campi["con_sito" if senza[1] == "sito" else "con_contatti"] = True
         return
-    toglie = re.search(r"\b(togli|rimuovi|senza il filtro|anche (?:quelle )?(?:non|senza))\b", s)
+    toglie = re.search(
+        r"\b(togli|rimuovi|senza il filtro|anche (?:quelle )?(?:non|senza)|remove|also (?:those )?without)\b",
+        s,
+    )
     for campo, modello in _FILTRI_SI.items():
         if re.search(modello, s) or (toglie and re.search(campo.split("_")[-1][:6], s)):
             lettura.campi[campo] = not toglie
@@ -263,9 +343,11 @@ def _leggi_filtri(s: str, lettura: Lettura) -> None:
         lettura.campi["limite"] = 0
         return
     n = re.search(
-        r"\b(?:prim[ie]|massimo|fino a|limita a|dammi|sol[oi]|top|cerca\w*|trova\w*|mostra\w*|voglio)"
-        r"\s+(\d{1,4})\b(?! mes)|\b(\d{1,4})\s+(?:imprese|aziende|produttori|buyer|importatori|"
-        r"distributori|risultati|fornitori)\b",
+        r"\b(?:prim[ie]|massimo|fino a|limita a|dammi|sol[oi]|top|cerca\w*|trova\w*|mostra\w*|voglio|"
+        r"first|max(?:imum)?|up to|limit to|give me|only|find|show(?: me)?|want)"
+        r"\s+(\d{1,4})\b(?! mes| month)|\b(\d{1,4})\s+(?:imprese|aziende|produttori|buyer|importatori|"
+        r"distributori|risultati|fornitori|compan(?:y|ies)|firms|producers|buyers|importers|distributors|"
+        r"results|suppliers)\b",
         s,
     )
     if n:
@@ -273,6 +355,8 @@ def _leggi_filtri(s: str, lettura: Lettura) -> None:
 
 
 def leggi(testo: str, oggi: date | None = None) -> Lettura:
+    # «Province of Milano», proposto dalla chat in inglese, è la provincia e non il comune.
+    testo = re.sub(r"\b[Pp]rovince of\b", "provincia di", testo)
     tutto = piano(testo)
     s = senza_esclusi(tutto)
     lettura = Lettura()
@@ -282,7 +366,8 @@ def leggi(testo: str, oggi: date | None = None) -> Lettura:
     if prodotto:
         lettura.campi["prodotto"] = prodotto.nome
     nome = re.search(
-        r"(?:nel nome|nome contiene|ragione sociale contiene|con la parola)[ :]*[«“\"']?([\w-]{3,42})",
+        r"(?:nel nome|nome contiene|ragione sociale contiene|con la parola|in the name|name contains|"
+        r"with the word)[ :]*[«“\"']?([\w-]{3,42})",
         s,
     )
     if nome:
@@ -351,3 +436,36 @@ def applica(c: Criteri, campi: dict[str, object]) -> Criteri:
     if nuovi["paese"] and not paese_valido(str(nuovi["paese"])):
         nuovi["paese"] = ""
     return Criteri.model_validate(nuovi)
+
+
+_NOMI_FILTRI = {
+    "con_sito": r"sito|website|site",
+    "con_contatti": r"contatti|contacts?",
+    "solo_verificate": r"verificat[ei]|verified",
+    "ricorrenti": r"ogni mese|every month|ricorrent[ei]|recurring",
+    "cap": r"cap|postcode|zip",
+    "limite": r"prime|limite|first|limit",
+    "escludi": r"esclusion[ei]|exclusions?",
+    "scartate": r"scartat[ei]|discarded",
+}
+
+
+def filtri_da_togliere(s: str) -> set[str]:
+    """«Togli il filtro sito» toglie quello; «togli i filtri» o «show all» li tolgono tutti."""
+    if re.search(
+        r"\b(?:non escludere|non escluderle|do not exclude|don't exclude|stop excluding)\b", s
+    ):
+        return {"escludi"}
+    if not re.search(
+        r"(?:togli|azzera|rimuovi|remove|clear|reset).*\b(?:filtr[oi]|filters?)\b|"
+        r"^mostra(?:mi)? tutt[ie]$|^show (?:me )?(?:them )?all$",
+        s,
+    ):
+        return set()
+    nominati = {k for k, v in _NOMI_FILTRI.items() if re.search(rf"\b(?:{v})\b", s)}
+    plurale = re.search(r"\b(?:filtri|filters)\b", s)
+    if nominati and not plurale:
+        return nominati
+    # «Togli il filtro e-mail»: un filtro singolo che non conosco non li toglie tutti.
+    singolo = re.search(r"\b(?:filtro|filter)\b", s) and not plurale
+    return set() if singolo else set(FILTRI)

@@ -2,6 +2,7 @@
 """Chiavi in uso per la richiesta corrente. Senza un mazzo dichiarato non ce n'è nessuna."""
 
 import contextlib
+import contextvars
 import os
 from collections.abc import Callable, Generator, Mapping
 from contextvars import ContextVar
@@ -62,11 +63,11 @@ def usa(m: Mazzo) -> Generator[None]:
 
 
 def nel_filo[**P, T](funzione: Callable[P, T]) -> Callable[P, T]:
-    """I fili di un gruppo non ereditano il contesto: il mazzo va consegnato."""
-    m = corrente()
+    """I fili di un gruppo non ereditano il contesto: mazzo e lingua vanno consegnati."""
+    contesto = contextvars.copy_context()
 
     def eseguita(*a: P.args, **k: P.kwargs) -> T:
-        with usa(m):
-            return funzione(*a, **k)
+        # Una copia per chiamata: lo stesso contesto non può girare in due fili insieme.
+        return contesto.copy().run(funzione, *a, **k)
 
     return eseguita

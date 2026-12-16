@@ -2,46 +2,50 @@
 import { $, $$, apriPannello, esc, frase, icona, json, link } from "./comune.js";
 import { visibili } from "./filtri.js";
 import { aggiornaMappa, alternaMappa } from "./mappa.js";
+import { lingua, locale, t } from "./lingua.js";
 
 export { visibili };
 
 const PER_PAGINA = 25;
 const STATI = { verificata: ["check", "Verificata"], parziale: ["half", "Parziale"], non_verificata: ["clock", "Non verificata"] };
-const MESI = "gen feb mar apr mag giu lug ago set ott nov dic".split(" ");
-const regioni = new Intl.DisplayNames(["it"], { type: "region" });
+// Letti all’uso: al primo avvio la lingua si sceglie dopo il caricamento dei moduli.
+const mesi = () => (lingua() === "en" ? "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec" : "gen feb mar apr mag giu lug ago set ott nov dic").split(" ");
+const regioni = () => new Intl.DisplayNames([locale()], { type: "region" });
 let pagina = 0;
 let stato = "";
 let corrente = { righe: [], criteri: {}, messaggi: [] };
 
-export const paese = (codice) => (codice ? regioni.of(codice) : "");
-const mese = (m) => `${MESI[(m % 100) - 1]} ${Math.floor(m / 100)}`;
+export const paese = (codice) => (codice ? regioni().of(codice) : "");
+const mese = (m) => `${mesi()[(m % 100) - 1]} ${Math.floor(m / 100)}`;
 
 /** Righe che rispettano i criteri scelti in conversazione. */
 /** Ciò che l’utente vede ora, compresi scheda di stato e ricerca nella tabella. */
 export function inTabella() {
-  const q = $("#search").value.toLocaleLowerCase("it").trim();
+  const q = $("#search").value.toLocaleLowerCase(locale()).trim();
   return visibili(corrente).filter((r) => (!stato || r.stato === stato)
-    && [r.nome, r.citta, r.cap, r.numero, r.piva, r.email, r.sito].join(" ").toLocaleLowerCase("it").includes(q));
+    && [r.nome, r.citta, r.cap, r.numero, r.piva, r.email, r.sito].join(" ").toLocaleLowerCase(locale()).includes(q));
 }
 
 export function titolo(c) {
-  const chi = { buyer: "Potenziali clienti", supplier: "Potenziali fornitori" }[c.ruolo] ?? "Imprese";
-  return [c.prodotto || c.termine ? `${chi} · ${c.prodotto || c.termine}` : chi,
+  const chi = { buyer: t("Potenziali clienti"), supplier: t("Potenziali fornitori") }[c.ruolo] ?? t("Imprese");
+  // Il prodotto in elenco ha il suo nome inglese nel catalogo; quello libero resta come è scritto.
+  const cosa = c.prodotto ? t(c.prodotto) : c.termine;
+  return [cosa ? `${chi} · ${cosa}` : chi,
     [c.luogo, paese(c.paese)].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
 }
 
-const etichetta = (s) => `<span class="status ${s}">${icona(STATI[s][0])}${STATI[s][1]}</span>`;
+const etichetta = (s) => `<span class="status ${s}">${icona(STATI[s][0])}${t(STATI[s][1])}</span>`;
 
 function criteri(c) {
-  const fissi = [c.hs && `HS ${c.hs}`, c.nace && `NACE ${c.nace}`, c.termine && `Nome · ${c.termine}`, c.cf && `CF ${c.cf}`,
+  const fissi = [c.hs && `HS ${c.hs}`, c.nace && `NACE ${c.nace}`, c.termine && `${t("Nome")} · ${c.termine}`, c.cf && `CF ${c.cf}`,
     c.da_mese && `${mese(c.da_mese)} – ${mese(c.a_mese)}`].filter(Boolean);
-  const filtri = { ricorrenti: "Ogni mese", con_sito: "Con sito", con_contatti: "Con contatti", solo_verificate: "Solo verificate", scartate: "Con le scartate" };
+  const filtri = { ricorrenti: t("Ogni mese"), con_sito: t("Con sito"), con_contatti: t("Con contatti"), solo_verificate: t("Solo verificate"), scartate: t("Con le scartate") };
   const attivi = Object.entries(filtri).filter(([k]) => c[k]);
-  if (c.cap) attivi.push(["cap", `CAP ${c.cap}`]);
-  if (c.limite) attivi.push(["limite", `Prime ${c.limite}`]);
-  if (c.escludi) attivi.push(["escludi", `Senza ${c.escludi}`]);
-  return fissi.map((t) => `<span class="chip">${esc(t)}</span>`).join("")
-    + attivi.map(([k, t]) => `<button class="chip active" data-togli="${k}" aria-label="Togli il filtro ${esc(t)}">${esc(t)}${icona("close")}</button>`).join("");
+  if (c.cap) attivi.push(["cap", t("CAP {cap}", { cap: c.cap })]);
+  if (c.limite) attivi.push(["limite", t("Prime {n}", { n: c.limite })]);
+  if (c.escludi) attivi.push(["escludi", t("Senza {voci}", { voci: c.escludi })]);
+  return fissi.map((testo) => `<span class="chip">${esc(testo)}</span>`).join("")
+    + attivi.map(([k, testo]) => `<button class="chip active" data-togli="${k}" aria-label="${esc(t("Togli il filtro {filtro}", { filtro: testo }))}">${esc(testo)}${icona("close")}</button>`).join("");
 }
 
 function riga(r, k) {
@@ -49,39 +53,39 @@ function riga(r, k) {
   const luogo = [r.cap, r.citta, paese(r.paese)].filter(Boolean).join(" ");
   const contatti = [r.email, r.telefono].filter(Boolean)[0] ?? "";
   const sito = URL.canParse(r.sito) ? new URL(r.sito).hostname.replace(/^www\./, "") : "";
-  const mesi = r.mesi.length ? `Importa in ${r.mesi.length} ${r.mesi.length === 1 ? "mese" : "mesi"}` : "";
+  const mesi = !r.mesi.length ? "" : r.mesi.length === 1 ? t("Importa in 1 mese") : t("Importa in {n} mesi", { n: r.mesi.length });
   const google = r.solo_google ? "Google Maps" : "";
-  const giudizio = { incerta: "Da confermare", non_pertinente: "Scartata" }[r.pertinenza];
-  return `<tr data-k="${k}" tabindex="0" aria-label="Apri la scheda di ${esc(r.nome)}"><td><div class="name"><i class="initial c${k % 6}">${esc(iniziali)}</i><div><b>${esc(r.nome)}</b><span>${esc(luogo)}</span></div></div></td>
-<td class="signal">${frase(r.ruolo || r.attivita || "Da definire")}<small>${frase(giudizio ? `${giudizio}: ${r.perche}` : mesi || (r.ruolo ? r.attivita : "") || google)}</small></td>
-<td class="signal">${esc(sito || (r.controllata ? "Sito non trovato" : "Da cercare"))}<small>${esc(contatti)}</small></td>
+  const giudizio = { incerta: t("Da confermare"), non_pertinente: t("Scartata") }[r.pertinenza];
+  return `<tr data-k="${k}" tabindex="0" aria-label="${esc(t("Apri la scheda di {nome}", { nome: r.nome }))}"><td><div class="name"><i class="initial c${k % 6}">${esc(iniziali)}</i><div><b>${esc(r.nome)}</b><span>${esc(luogo)}</span></div></div></td>
+<td class="signal">${frase(r.ruolo || r.attivita || t("Da definire"))}<small>${frase(giudizio ? `${giudizio}: ${r.perche}` : mesi || (r.ruolo ? r.attivita : "") || google)}</small></td>
+<td class="signal">${esc(sito || (r.controllata ? t("Sito non trovato") : t("Da cercare")))}<small>${esc(contatti)}</small></td>
 <td>${etichetta(r.stato)}</td><td class="arrow">${icona("right")}</td></tr>`;
 }
 
 function vuota() {
-  const [testo, nota] = corrente.righe.length ? ["Nessuna corrispondenza", "Modifica i filtri per rivedere le imprese."]
-    : corrente.messaggi.length ? ["Nessuna impresa in lista", "Continua la conversazione per completare o cambiare la ricerca."]
-      : ["Qui appariranno le imprese", "Per ogni impresa trovi fonti, date, contatti e stato di verifica."];
+  const [testo, nota] = corrente.righe.length ? [t("Nessuna corrispondenza"), t("Modifica i filtri per rivedere le imprese.")]
+    : corrente.messaggi.length ? [t("Nessuna impresa in lista"), t("Continua la conversazione per completare o cambiare la ricerca.")]
+      : [t("Qui appariranno le imprese"), t("Per ogni impresa trovi fonti, date, contatti e stato di verifica.")];
   return `<div class="empty">${icona("list")}<h3>${testo}</h3><p>${nota}</p></div>`;
 }
 
 export function disegna() {
   const tutte = visibili(corrente);
   const conta = (s) => tutte.filter((r) => r.stato === s).length;
-  $("#tabs").innerHTML = [["", "Tutte", tutte.length], ["verificata", "Verificate", conta("verificata")],
-    ["parziale", "Parziali", conta("parziale")], ["non_verificata", "Non verificate", conta("non_verificata")]]
-    .map(([k, t, n]) => `<button data-stato="${k}" aria-pressed="${k === stato}" class="${k === stato ? "on" : ""}">${t} <small>${n}</small></button>`).join("");
+  $("#tabs").innerHTML = [["", t("Tutte"), tutte.length], ["verificata", t("Verificate"), conta("verificata")],
+    ["parziale", t("Parziali"), conta("parziale")], ["non_verificata", t("Non verificate"), conta("non_verificata")]]
+    .map(([k, nome, n]) => `<button data-stato="${k}" aria-pressed="${k === stato}" class="${k === stato ? "on" : ""}">${nome} <small>${n}</small></button>`).join("");
   const righe = inTabella();
   const pagine = Math.max(1, Math.ceil(righe.length / PER_PAGINA));
   pagina = Math.max(0, Math.min(pagine - 1, pagina));
   const inizio = pagina * PER_PAGINA;
   const mostrate = righe.slice(inizio, inizio + PER_PAGINA);
-  $("#table").innerHTML = righe.length ? `<table><thead><tr><th>Impresa</th><th>Ruolo e attività</th><th>Contatti</th><th>Verifica</th><th></th></tr></thead><tbody>${
+  $("#table").innerHTML = righe.length ? `<table><thead><tr><th>${t("Impresa")}</th><th>${t("Ruolo e attività")}</th><th>${t("Contatti")}</th><th>${t("Verifica")}</th><th></th></tr></thead><tbody>${
     mostrate.map((r) => riga(r, corrente.righe.indexOf(r))).join("")}</tbody></table>` : vuota();
-  $("#counts").textContent = righe.length ? `${inizio + 1}–${inizio + mostrate.length} di ${righe.length} imprese` : "0 imprese";
-  $("#pager").innerHTML = righe.length ? `<button aria-label="Pagina precedente" data-pagina="-1" ${pagina ? "" : "disabled"}>${icona("left")}</button>${pagina + 1} / ${pagine}<button aria-label="Pagina successiva" data-pagina="1" ${pagina + 1 === pagine ? "disabled" : ""}>${icona("right")}</button>` : "";
-  $("#mobile button:last-child").textContent = `Lista (${tutte.length})`;
-  $("#title").textContent = corrente.criteri.paese || corrente.righe.length ? titolo(corrente.criteri) : "Elenco di imprese";
+  $("#counts").textContent = righe.length ? t("{da}–{a} di {n} imprese", { da: inizio + 1, a: inizio + mostrate.length, n: righe.length }) : t("0 imprese");
+  $("#pager").innerHTML = righe.length ? `<button aria-label="${t("Pagina precedente")}" data-pagina="-1" ${pagina ? "" : "disabled"}>${icona("left")}</button>${pagina + 1} / ${pagine}<button aria-label="${t("Pagina successiva")}" data-pagina="1" ${pagina + 1 === pagine ? "disabled" : ""}>${icona("right")}</button>` : "";
+  $("#mobile button:last-child").textContent = t("Lista ({n})", { n: tutte.length });
+  $("#title").textContent = corrente.criteri.paese || corrente.righe.length ? titolo(corrente.criteri) : t("Elenco di imprese");
   $("#criteria").innerHTML = criteri(corrente.criteri);
   aggiornaMappa(righe, scheda);
 }
@@ -116,9 +120,9 @@ function mappa(r) {
   const q = r.google_id ? `place_id:${r.google_id}` : luogo;
   const apri = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(luogo)}${
     r.google_id ? `&query_place_id=${encodeURIComponent(r.google_id)}` : ""}`;
-  const quadro = chiaveMappa ? `<iframe class="mappa" title="Mappa: ${esc(r.nome)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.google.com/maps/embed/v1/place?key=${
-    encodeURIComponent(chiaveMappa)}&q=${encodeURIComponent(q)}&language=it"></iframe>` : "";
-  return `<div class="ref">${quadro}${link(apri, "Apri in Google Maps")}</div>`;
+  const quadro = chiaveMappa ? `<iframe class="mappa" title="${esc(t("Mappa: {nome}", { nome: r.nome }))}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.google.com/maps/embed/v1/place?key=${
+    encodeURIComponent(chiaveMappa)}&q=${encodeURIComponent(q)}&language=${lingua()}"></iframe>` : "";
+  return `<div class="ref">${quadro}${link(apri, t("Apri in Google Maps"))}</div>`;
 }
 
 const SOCIAL = { linkedin: "LinkedIn", instagram: "Instagram", facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok", x: "X", twitter: "X" };
@@ -133,9 +137,9 @@ function caricaLibreria() {
   libreriaGoogle ??= new Promise((fatto, errore) => {
     window.__scoutGoogle = () => google.maps.importLibrary("places").then(fatto, (e) => { libreriaGoogle = null; errore(e); });
     const s = document.createElement("script");
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(chiaveMappa)}&v=weekly&loading=async&language=it&region=IT&callback=__scoutGoogle`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(chiaveMappa)}&v=weekly&loading=async&language=${lingua()}${lingua() === "it" ? "&region=IT" : ""}&callback=__scoutGoogle`;
     s.async = true;
-    s.onerror = () => { libreriaGoogle = null; errore(new Error("Google non raggiungibile")); };
+    s.onerror = () => { libreriaGoogle = null; errore(new Error(t("Google non raggiungibile"))); };
     document.head.append(s);
   });
   return libreriaGoogle;
@@ -166,15 +170,16 @@ async function caricaGoogle(r) {
 }
 
 export function scheda(r) {
-  const voci = [["Registro", [r.registro, r.numero].filter(Boolean).join(", ")], ["Partita IVA", r.piva], ["Codice fiscale", r.cf !== r.numero && r.cf],
-    ["Indirizzo", [r.indirizzo, r.cap, r.citta, paese(r.paese)].filter(Boolean).join(", ")], ["Attività", r.attivita],
+  const giudizi = { pertinente: t("Adatta"), incerta: t("Da confermare"), non_pertinente: t("Scartata") };
+  const voci = [[t("Registro"), [r.registro, r.numero].filter(Boolean).join(", ")], [t("Partita IVA"), r.piva], [t("Codice fiscale"), r.cf !== r.numero && r.cf],
+    [t("Indirizzo"), [r.indirizzo, r.cap, r.citta, paese(r.paese)].filter(Boolean).join(", ")], [t("Attività"), r.attivita],
     ["NACE", r.nace],
-    ["Pertinenza", r.pertinenza && `${{ pertinente: "Adatta", incerta: "Da confermare", non_pertinente: "Scartata" }[r.pertinenza]}: ${r.perche}`], ["Mesi di importazione", r.mesi.map(mese).join(", ")], ["Email", r.email], ["Telefono", r.telefono]]
+    [t("Pertinenza"), r.pertinenza && `${giudizi[r.pertinenza]}: ${r.perche}`], [t("Mesi di importazione"), r.mesi.map(mese).join(", ")], [t("Email"), r.email], [t("Telefono"), r.telefono]]
     .filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${frase(v)}</dd>`).join("");
-  const social = profili(r) ? `<dt>Profili</dt><dd>${profili(r)}</dd>` : "";
-  const sito = r.sito ? `<dt>Sito</dt><dd>${link(r.sito, esc(r.sito))}${r.sito_confermato ? "" : "<small>Da confermare: il sito non riporta un numero o un indirizzo dell’impresa.</small>"}</dd>` : "";
-  apriPannello("Scheda impresa", `${etichetta(r.stato)}<h2>${esc(r.nome)}</h2><p>${frase(r.motivo)}</p>
-${r.descrizione ? `<p class="citata">${frase(r.descrizione)}</p>` : ""}<dl>${voci}${sito}${social}</dl><h3>Fonti</h3>${anteprima(r)}${mappa(r)}${
+  const social = profili(r) ? `<dt>${t("Profili")}</dt><dd>${profili(r)}</dd>` : "";
+  const sito = r.sito ? `<dt>${t("Sito")}</dt><dd>${link(r.sito, esc(r.sito))}${r.sito_confermato ? "" : `<small>${t("Da confermare: il sito non riporta un numero o un indirizzo dell’impresa.")}</small>`}</dd>` : "";
+  apriPannello(t("Scheda impresa"), `${etichetta(r.stato)}<h2>${esc(r.nome)}</h2><p>${frase(r.motivo)}</p>
+${r.descrizione ? `<p class="citata">${frase(r.descrizione)}</p>` : ""}<dl>${voci}${sito}${social}</dl><h3>${t("Fonti")}</h3>${anteprima(r)}${mappa(r)}${
     chiaveMappa && r.google_id ? `<div class="ref" id="google-dati" data-id="${esc(r.google_id)}" hidden></div>` : ""}${
     r.evidenze.map((e) => `<div class="ref">${link(e.url, frase(e.titolo))}<p>${frase(e.nota)}</p><small>${esc(e.data.split("-").reverse().join("/"))}</small></div>`).join("")}`);
   // Un'immagine che non arriva si nasconde: resta il testo dell'anteprima.

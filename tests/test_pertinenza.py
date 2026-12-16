@@ -219,3 +219,23 @@ def test_il_sito_di_google_vale_se_porta_il_nome() -> None:
         "https://www.dallmayr.com/de/x/",
         "https://www.dallmayr.com/",
     ]
+
+
+@pytest.mark.skipif(NODE is None, reason="node non installato")
+def test_escludere_un_nome_breve_non_toglie_il_simile() -> None:
+    """In italiano «escludi Avis» o «Metis» non tocca «AVI» o «Meti»; in inglese «pharmacies» è un plurale."""
+    from tests.test_settore import node
+
+    righe = "[{nome: 'AVI Srl', mesi: []}, {nome: 'Avis Italia', mesi: []}, {nome: 'Pharmacy Ltd', mesi: []}]"
+    codice = (
+        "const voci = {}; globalThis.localStorage = {getItem: (k) => voci[k] ?? null, setItem() {}};"
+        "const { visibili } = await import('./scout/js/filtri.js');"
+        f"const righe = {righe}; const nomi = (e) => visibili({{righe, criteri: {{escludi: e}}}}).map((r) => r.nome);"
+        "const it = [nomi('avis'), nomi('pharmacies')]; voci['scout-lingua'] = 'en';"
+        "console.log(JSON.stringify([...it, nomi('pharmacies')]));"
+    )
+    assert node(codice) == [
+        ["AVI Srl", "Pharmacy Ltd"],
+        ["AVI Srl", "Avis Italia", "Pharmacy Ltd"],
+        ["AVI Srl", "Avis Italia"],
+    ]

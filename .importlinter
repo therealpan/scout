@@ -20,4 +20,4 @@ layers =
     app.fonti_base | app.archivio | app.zone_it
     app.prodotti
     app.rete | app.modelli
-    app.json_sicuro | app.mazzo
+    app.json_sicuro | app.mazzo | app.lingua

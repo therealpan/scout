@@ -10,6 +10,7 @@ from typing import cast
 import httpx
 
 from .json_sicuro import Json, lista, nodo, testo
+from .lingua import corrente
 from .mazzo import chiave
 from .modelli import Criteri
 from .prodotti import NACE, PRODOTTI, codice_valido, paese_valido
@@ -30,8 +31,9 @@ CAMPI = {
     "Scandinavia, i codici ISO degli altri separati da virgola; vuoto se ne sceglie uno",
     "ruolo": "buyer per clienti, importatori, distributori, rivenditori; supplier per produttori o "
     "fornitori; tutti se chiede un elenco di attività o esercizi senza comprare né vendere",
-    "prodotto": "nome breve in italiano di ciò che si vende o si compra, senza il paese; se "
-    "una voce dell'elenco prodotti indica la stessa cosa usa quella; se la richiesta è più specifica "
+    "prodotto": "nome breve nella lingua indicata in lingua_utente di ciò che si vende o si compra, "
+    "senza il paese; se una voce dell'elenco prodotti indica la stessa cosa usa quella, scritta come "
+    "nell'elenco; se la richiesta è più specifica "
     "o diversa tieni il suo nome: sedie da ufficio non è arredamento, lampade in ceramica non è ceramica",
     "termine": "una sola parola nella lingua del paese cercato, la più generica e diffusa nelle ragioni "
     "sociali del settore, anche come parte di parola: per sedie da ufficio in Germania möbel, non "
@@ -206,6 +208,7 @@ def interpreta(
     noti = {"paese", "ruolo", "prodotto", "luogo", "termine", "hs", "nace", "osm"}
     attuali = {k: v for k, v in criteri.model_dump(include=noti).items() if v}
     richiesta = {
+        "lingua_utente": "inglese" if corrente() == "en" else "italiano",
         "criteri_attuali": attuali,
         "conversazione": [{"da": da, "testo": t[:400]} for da, t in storia],
         "messaggio": messaggio[:900],

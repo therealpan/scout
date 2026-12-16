@@ -244,3 +244,16 @@ def test_json_completo() -> None:
     dato = json.loads(esporta.crea("json", righe(), Criteri(paese="AT")))
     assert dato["criteri"] == {"paese": "AT"} and len(dato["imprese"]) == 3
     assert "firma" not in dato["imprese"][0]
+
+
+def test_sito_google_non_confermato_resta_fuori_in_ogni_lingua(
+    monkeypatch: pytest.MonkeyPatch, deposito: ArchivioFile
+) -> None:
+    """Verifica in inglese, file in italiano: il sito non confermato non entra nelle fonti."""
+    from app import lingua
+
+    i = scheda_google().model_copy(update={"solo_google": False})
+    i.evidenze.append(Evidenza(titolo="Official website", url="https://alfa.example/", nota=""))
+    assert "alfa.example" not in esporta.crea("json", [i], Criteri()).decode()
+    with lingua.usa("en"):
+        assert "alfa.example" not in esporta.crea("csv", [i], Criteri()).decode()

@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from .lingua import scegli, t
+
 Stato = Literal["verificata", "parziale", "non_verificata"]
 Ruolo = Literal["buyer", "supplier", "tutti"]
 Formato = Literal["csv", "xlsx", "pdf", "json"]
@@ -35,6 +37,27 @@ FONTI: dict[str, str] = {
     "siti": "Siti ufficiali delle imprese",
     "exa": "Exa, ricerca web",
 }
+# Solo i nomi che cambiano in inglese.
+_FONTI_EN = {
+    "francia": "Annuaire des Entreprises (France)",
+    "norvegia": "Brønnøysund (Norway)",
+    "cechia": "ARES (Czech Republic)",
+    "finlandia": "PRH / YTJ (Finland)",
+    "irlanda": "CRO (Ireland)",
+    "estonia": "e-Business Register (Estonia)",
+    "slovacchia": "RPO (Slovakia)",
+    "lettonia": "Company register (Latvia)",
+    "infocamere": "InfoCamere HVD (Italy)",
+    "gleif": "GLEIF, LEI index",
+    "vies": "VIES, EU VAT numbers",
+    "siti": "Official company websites",
+    "exa": "Exa, web search",
+}
+
+
+def nome_fonte(codice: str) -> str:
+    """Il nome della fonte nella lingua della richiesta."""
+    return scegli(FONTI[codice], _FONTI_EN.get(codice, ""))
 
 
 class Base(BaseModel):
@@ -55,7 +78,7 @@ class Impresa(Base):
     citta: Breve = ""
     cap: Breve = ""
     stato: Stato = "non_verificata"
-    motivo: Breve = "Nessun registro consultato."
+    motivo: Breve = Field(default_factory=lambda: t("Nessun registro consultato."))
     registro: Breve = ""
     numero: Breve = ""
     piva: Breve = ""

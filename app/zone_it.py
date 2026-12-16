@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
+from .lingua import t
 from .prodotti import piano
 
 # Sigla, nome e prefissi CAP, riscontrati il 14/12/2026 sugli indirizzi pubblicati da GLEIF.
@@ -48,7 +49,11 @@ _ALIAS = {
     "trentino": "trento",
     "salento": "lecce",
     "emilia": "emilia romagna",
-}
+    # Nomi inglesi delle regioni.
+    "lombardy": "lombardia", "piedmont": "piemonte", "tuscany": "toscana", "sardinia": "sardegna",
+    "sicily": "sicilia", "apulia": "puglia", "aosta valley": "valle d aosta", "latium": "lazio",
+    "south tyrol": "bolzano", "the marches": "marche", "friuli venezia giulia": "friuli venezia giulia",
+}  # fmt: skip
 # Solo dopo «provincia di»: da soli sono comuni.
 _CAPOLUOGHI = {
     "monza": "monza e brianza",
@@ -75,7 +80,7 @@ class Zona:
 
     @property
     def descrizione(self) -> str:
-        return self.nome if self.regione else f"provincia di {self.nome}"
+        return self.nome if self.regione else t("provincia di {nome}", nome=self.nome)
 
     def contiene(self, suddivisione: str, cap: str, testo: str = "") -> bool:
         """«IT-MI», «IT-25» o vuota, secondo la fonte; poi il CAP; per ultimo il nome scritto."""

@@ -1,5 +1,6 @@
 // Elementi condivisi: icone, testo sicuro, chiamate al server, avvisi, pannello laterale, orb.
 import { MODE_FRAMES, paintFrame, resolvePreset } from "/scout/vendor/thinking-orbs/engine.es.js";
+import { lingua, t } from "./lingua.js";
 
 export const $ = (s) => document.querySelector(s);
 export const $$ = (s) => [...document.querySelectorAll(s)];
@@ -35,16 +36,16 @@ export async function chiama(percorso, corpo, { metodo, segnale } = {}) {
   const modulo = corpo instanceof FormData;
   const r = await fetch(`/scout/api/${percorso}`, {
     method: metodo ?? (corpo === undefined ? "GET" : "POST"), signal: segnale,
-    headers: { ...(aperta && { "X-Scout-Utente": aperta }), ...(corpo !== undefined && !modulo && { "Content-Type": "application/json" }) },
+    headers: { "X-Lingua": lingua(), ...(aperta && { "X-Scout-Utente": aperta }), ...(corpo !== undefined && !modulo && { "Content-Type": "application/json" }) },
     body: corpo === undefined || modulo ? corpo : JSON.stringify(corpo),
   }).catch((e) => {
     if (["AbortError", "TimeoutError"].includes(e.name)) throw e;
-    throw new ErroreServer("Connessione assente. Controlla la rete e riprova.", 0);
+    throw new ErroreServer(t("Connessione assente. Controlla la rete e riprova."), 0);
   });
   if (r.ok) return r;
   const dato = await r.json().catch(() => ({}));
-  const generico = r.status === 504 ? "La ricerca ha superato il tempo massimo. Restringi i criteri e riprova."
-    : "Il servizio non ha risposto. Riprova tra poco.";
+  const generico = r.status === 504 ? t("La ricerca ha superato il tempo massimo. Restringi i criteri e riprova.")
+    : t("Il servizio non ha risposto. Riprova tra poco.");
   if (r.status === 401) document.dispatchEvent(new Event("sessione-scaduta"));
   throw new ErroreServer(dato.errore ?? generico, r.status);
 }
