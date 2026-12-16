@@ -1,6 +1,8 @@
 """Batteria di collaudo: ricerche reali con l'esito atteso scritto prima, da giocare prima di ogni rilascio.
 
-Uso: .venv/bin/python strumenti/collaudo.py [parte-del-nome-del-caso]
+Uso: .venv/bin/python strumenti/collaudo.py [--en] [parte-del-nome-del-caso]
+Con --en gioca in inglese collaudo/cases-en.json e scrive collaudo/resoconto-en.md.
+I casi con "noto": true sono limiti noti: si giocano e si riportano a parte, senza bloccare.
 Le chiavi (Google Places, OpenRouter) si leggono da ~/.config/scout-collaudo.env e non si stampano.
 Scrive collaudo/resoconto.md con caso, atteso, ottenuto ed esito, e l'impronta del codice provato.
 """
@@ -19,16 +21,18 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
-from app import dialogo, web  # noqa: E402
+from app import dialogo, lingua, web  # noqa: E402
 from app.archivio import ArchivioFile  # noqa: E402
 from app.mazzo import Mazzo, chiavi_comuni, usa  # noqa: E402
 from app.modelli import Criteri, Impostazioni  # noqa: E402
 from app.prodotti import piano  # noqa: E402
 
 CHIAVI = Path.home() / ".config" / "scout-collaudo.env"
-CASI = RADICE / "collaudo" / "casi.json"
-RESOCONTO = RADICE / "collaudo" / "resoconto.md"
-DETTAGLIO = RADICE / "collaudo" / "dettaglio.json"
+INGLESE = "--en" in sys.argv
+LINGUA: lingua.Lingua = "en" if INGLESE else "it"
+CASI = RADICE / "collaudo" / ("cases-en.json" if INGLESE else "casi.json")
+RESOCONTO = RADICE / "collaudo" / ("resoconto-en.md" if INGLESE else "resoconto.md")
+DETTAGLIO = RADICE / "collaudo" / ("dettaglio-en.json" if INGLESE else "dettaglio.json")
 NODE = shutil.which("node") or "node"
 INCERTE_MIN, INCERTE_MAX = 5, 0.3
 TEMPI: list[float] = []  # secondi di ogni ricerca, dalla domanda alla lista giudicata
@@ -57,7 +61,7 @@ def impronta() -> str:
 
 
 def lista(righe: list[dict[str, object]], criteri: Criteri, **altro: object) -> dict[str, object]:
-    dati = {"righe": righe, "criteri": criteri.model_dump(), **altro}
+    dati = {"righe": righe, "criteri": criteri.model_dump(), "lingua": LINGUA, **altro}
     uscita = subprocess.run(
         [NODE, str(RADICE / "collaudo" / "lista.mjs")],
         input=json.dumps(dati),
@@ -85,6 +89,10 @@ class Partita:
             storia=self.storia[-8:],
             imprese=len(self.righe),
         )
+        with lingua.usa(LINGUA):
+            return self._gioca(frase, m)
+
+    def _gioca(self, frase: str, m: dialogo.Messaggio) -> dict[str, object]:
         a = dialogo.rispondi(m, self.imp)
         self.sospeso = a.criteri if a.in_sospeso else None
         testo, prima = (
@@ -194,12 +202,14 @@ def main() -> int:
     for rumoroso in ("httpx", "httpcore"):
         logging.getLogger(rumoroso).setLevel(logging.WARNING)
     carica_chiavi()
-    filtro = sys.argv[1].lower() if len(sys.argv) > 1 else ""
+    argomenti = [x for x in sys.argv[1:] if x != "--en"]
+    filtro = argomenti[0].lower() if argomenti else ""
     casi = [c for c in json.loads(CASI.read_text()) if filtro in c["caso"].lower()]
     archivio, imp = ArchivioFile(Path(tempfile.mkdtemp())), Impostazioni(cache_ore=0)
     mazzo = Mazzo("admin", comuni=chiavi_comuni())
     google, modello = "google" in mazzo.comuni, "openrouter" in mazzo.comuni
-    righe_md, puliti, dettaglio = [], 0, []
+    righe_md, puliti, dettaglio, noti_md = [], 0, [], []
+    bloccanti = [c for c in casi if not c.get("noto")]
     for caso in casi:
         partita, difetti, ottenuti, inizio = Partita(archivio, imp), [], [], time.monotonic()
         with usa(mazzo):
@@ -225,32 +235,37 @@ def main() -> int:
                         },
                     }
                 )  # type: ignore[union-attr]
-        puliti += not difetti
+        puliti += not difetti and not caso.get("noto")
         esito = "pulito" if not difetti else "difetti: " + " / ".join(difetti)
         print(
-            f"[{'OK' if not difetti else 'KO'}] {caso['caso']} ({time.monotonic() - inizio:.0f} s)",
+            f"[{'noto ' if caso.get('noto') else ''}{'OK' if not difetti else 'KO'}] {caso['caso']} ({time.monotonic() - inizio:.0f} s)",
             flush=True,
         )
         for d in difetti:
             print("     ", d, flush=True)
         giri = f"{len(caso['turni'])} ({'ricerca' if len(caso['turni']) == 1 else 'ricerca e seguiti'}), prima risposta pulita: {prima}"
         celle = [caso["caso"], caso["atteso"], "<br>".join(ottenuti), giri, esito]
-        righe_md.append(
+        (noti_md if caso.get("noto") else righe_md).append(
             "| " + " | ".join(x.replace("|", "/").replace("\n", " ") for x in celle) + " |"
         )
-    totale = "pulita" if puliti == len(casi) and google and modello and not filtro else "non pulita"
+    totale = (
+        "pulita" if puliti == len(bloccanti) and google and modello and not filtro else "non pulita"
+    )
+    tabella = "| Caso | Atteso | Ottenuto | Giri | Esito |\n|---|---|---|---|---|\n"
+    noti = f"\n## Noti, non bloccanti\n\n{tabella}" + "\n".join(noti_md) + "\n" if noti_md else ""
     DETTAGLIO.write_text(json.dumps(dettaglio, ensure_ascii=False, indent=1))
     RESOCONTO.write_text(
         f"# Collaudo di Scout\n\nCodice: {impronta()} · {time.strftime('%d/%m/%Y %H:%M')} · "
         f"Google Places: {'sì' if google else 'no'} · modello online: {'sì' if modello else 'no'}\n\n"
-        f"Batteria: {totale} ({puliti} casi puliti su {len(casi)}) · "
+        f"Batteria: {totale} ({puliti} casi puliti su {len(bloccanti)}) · "
         f"modello: {costi.chiamate} chiamate, {costi.dollari:.4f} $ · "
         f"tempo medio per ricerca: {sum(TEMPI) / max(len(TEMPI), 1):.0f} s (massimo {max(TEMPI, default=0):.0f} s)\n\n"
-        "| Caso | Atteso | Ottenuto | Giri | Esito |\n|---|---|---|---|---|\n"
+        + tabella
         + "\n".join(righe_md)
         + "\n"
+        + noti
     )
-    print(f"\nBatteria {totale}: {puliti}/{len(casi)} · resoconto in {RESOCONTO}")
+    print(f"\nBatteria {totale}: {puliti}/{len(bloccanti)} · resoconto in {RESOCONTO}")
     return 0 if totale == "pulita" else 1
 
 
