@@ -1,0 +1,440 @@
+[
+ {
+  "caso": "Pharmaceutical companies in Sanremo",
+  "atteso": "Drug manufacturers (NACE 21.20): no pharmacies, parapharmacies, supermarkets or hospitals.",
+  "turni": [
+   {
+    "frase": "Pharmaceutical companies in Sanremo",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "nace": "^21\\.20$",
+     "osm": "^$",
+     "vietati": "\\bpharmacy\\b|\\bfarmacia\\b|parafarm|\\bcoop\\b|hospital|ospedal|supermarket|supermerc"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Sanremo: exclude pharmacies and repeat",
+  "atteso": "The follow-up filters the list without searching again and excludes only pharmacies; «repeat the search» runs it again with the same criteria.",
+  "turni": [
+   {
+    "frase": "Pharmaceutical companies in Sanremo",
+    "attesi": {
+     "azione": "cerca"
+    }
+   },
+   {
+    "frase": "exclude pharmacies, keep only the pharmaceutical companies",
+    "attesi": {
+     "azione": "filtra",
+     "escludi": "^pharmacies$",
+     "testo": "removing from the list: «pharmacies»\\.",
+     "testo_no": "keep|did not recognise"
+    }
+   },
+   {
+    "frase": "repeat the search",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "nace": "^21\\.20$",
+     "escludi": "^pharmacies$"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Pharmaceutical companies in Lombardy",
+  "atteso": "At least 5 pharmaceutical companies; no pharmacy, hospital, pension fund, union or association.",
+  "turni": [
+   {
+    "frase": "Pharmaceutical companies in Lombardy",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "min": 5,
+     "richiesti": "farmac|pharm|chimic|chemic|laborator",
+     "vietati": "\\bpharmacy\\b|\\bfarmacia\\b|parafarm|hospital|ospedal|pension fund|fondo pensione|union|sindacat|associa"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Pharmacies in Sanremo",
+  "atteso": "Asking for pharmacies gives pharmacies: shops in the amenity=pharmacy category.",
+  "turni": [
+   {
+    "frase": "Pharmacies in Sanremo",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^tutti$",
+     "osm": "^amenity=pharmacy$",
+     "min": 3,
+     "richiesti": "farmaci|pharm"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Supermarkets in Sanremo and «why is Coop there?»",
+  "atteso": "A question about a company in the list gets an answer on why it is there, without a new search.",
+  "turni": [
+   {
+    "frase": "Supermarkets in Sanremo",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^tutti$",
+     "min": 3
+    }
+   },
+   {
+    "frase": "why is Coop there?",
+    "attesi": {
+     "azione": "perche",
+     "testo": "on the list because|in the list because|cannot find|can't find|not find",
+     "testo_no": "did not recognise"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Food industry in the province of Parma",
+  "atteso": "Food producers (dairies, cured meats…), no grocery shops; discarded companies can be shown.",
+  "turni": [
+   {
+    "frase": "Food industry in the province of Parma",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "min": 10,
+     "vietati": "\\bshop\\b|\\bnegozio\\b|supermarket|supermerc|\\| (alimentari|grocery)$"
+    }
+   },
+   {
+    "frase": "show discarded",
+    "attesi": {
+     "azione": "filtra",
+     "scartate": "^true$",
+     "testo_no": "did not recognise"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Furniture makers in Brianza",
+  "atteso": "Furniture factories; no outlets, department stores or retail chains.",
+  "turni": [
+   {
+    "frase": "Furniture makers in Brianza",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "min": 5,
+     "vietati": "emporio|outlet|ikea|mondo convenienza|\\bnegozio\\b|furniture shop|furniture store"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Furniture shops in Milan",
+  "atteso": "Furniture shops, OpenStreetMap category shop=furniture.",
+  "turni": [
+   {
+    "frase": "Furniture shops in Milan",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^tutti$",
+     "osm": "^shop=furniture$",
+     "min": 3
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Pasta makers near Naples, then only with a website",
+  "atteso": "Pasta producers, no shops; the website filter acts on the list and says how many remain.",
+  "turni": [
+   {
+    "frase": "Pasta makers in the province of Naples",
+    "attesi": {
+     "azione": "cerca",
+     "min": 5,
+     "richiesti": "pasta|pastific",
+     "vietati": "\\bnegozio\\b|\\bshop\\b"
+    }
+   },
+   {
+    "frase": "only those with a website",
+    "attesi": {
+     "azione": "filtra",
+     "con_sito": "^true$",
+     "testo": "remain|left|no compan"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Coffee importers in Germany, then Spain",
+  "atteso": "Wholesale coffee buyers in Germany; the follow-up changes only the country.",
+  "turni": [
+   {
+    "frase": "Coffee importers in Germany",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^buyer$",
+     "paese": "^DE$",
+     "min": 3
+    }
+   },
+   {
+    "frase": "and in Spain?",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^buyer$",
+     "paese": "^ES$",
+     "prodotto": "coffee|caff"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Wine producers in France",
+  "atteso": "Wine producers from the French register.",
+  "turni": [
+   {
+    "frase": "Wine producers in France",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "paese": "^FR$",
+     "min": 5
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Coffee machine distributors in the United Kingdom",
+  "atteso": "British distributors of coffee machines.",
+  "turni": [
+   {
+    "frase": "Coffee machine distributors in the United Kingdom",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^buyer$",
+     "paese": "^GB$",
+     "min": 3
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Ice cream parlours in Bologna",
+  "atteso": "Ice cream shops, category amenity=ice_cream.",
+  "turni": [
+   {
+    "frase": "Ice cream parlours in Bologna",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^tutti$",
+     "osm": "^amenity=ice_cream$",
+     "min": 5,
+     "richiesti": "gelat|ice cream"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "Olive oil in Apulia, corrected to Tuscany",
+  "atteso": "The correction changes only the place: same product and role.",
+  "turni": [
+   {
+    "frase": "Olive oil producers in Apulia",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "luogo": "puglia|apulia"
+    }
+   },
+   {
+    "frase": "no, I meant Tuscany",
+    "attesi": {
+     "azione": "cerca",
+     "ruolo": "^supplier$",
+     "luogo": "toscana|tuscany",
+     "prodotto": "oil|olio"
+    }
+   }
+  ]
+ },
+ {
+  "caso": "#18 exporters: search, not a file format",
+  "atteso": "«Coffee exporters in Germany» starts a search instead of asking for a file format.",
+  "turni": [
+   {
+    "frase": "Coffee exporters in Germany",
+    "attesi": {
+     "azione": "cerca",
+     "paese": "^DE$",
+     "testo_no": "which format|csv"
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 «new search» with an open list",
+  "atteso": "«new search» with a list open does not answer that no criterion was recognised.",
+  "turni": [
+   {
+    "frase": "Hotels in Sanremo",
+    "attesi": {
+     "azione": "cerca"
+    }
+   },
+   {
+    "frase": "new search",
+    "attesi": {
+     "testo_no": "did not recognise"
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 new search that negates an exclusion",
+  "atteso": "«Find coffee importers in Germany, do not exclude pharmacies» starts a new search in Germany.",
+  "turni": [
+   {
+    "frase": "Pharmacies in Sanremo",
+    "attesi": {
+     "azione": "cerca"
+    }
+   },
+   {
+    "frase": "Find coffee importers in Germany, do not exclude pharmacies",
+    "attesi": {
+     "azione": "cerca",
+     "paese": "^DE$",
+     "escludi": "^$"
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 unusual periods and a year inside an HS code",
+  "atteso": "Periods such as «from September to October 2024, not 2025» and «HS 120241» are understood as a search.",
+  "turni": [
+   {
+    "frase": "Coffee importers in the United Kingdom from September to October 2024, not 2025",
+    "attesi": {
+     "azione": "cerca",
+     "paese": "^GB$",
+     "testo_no": "did not recognise"
+    }
+   },
+   {
+    "frase": "Importers of HS 120241 in the United Kingdom",
+    "attesi": {
+     "azione": "cerca",
+     "paese": "^GB$",
+     "testo_no": "did not recognise"
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 removing filters and a postcode with letters",
+  "atteso": "«remove website and contact filters» clears only those filters; «Postcode SW1A 1AA» is understood.",
+  "turni": [
+   {
+    "frase": "Coffee machine distributors in the United Kingdom",
+    "attesi": {
+     "azione": "cerca"
+    }
+   },
+   {
+    "frase": "only those with a website",
+    "attesi": {
+     "azione": "filtra",
+     "con_sito": "^true$"
+    }
+   },
+   {
+    "frase": "remove website and contact filters",
+    "attesi": {
+     "azione": "filtra",
+     "con_sito": "^false$"
+    }
+   },
+   {
+    "frase": "Postcode SW1A 1AA",
+    "attesi": {
+     "testo_no": "did not recognise"
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 French Southern Territories",
+  "atteso": "Does not offer France as a choice.",
+  "turni": [
+   {
+    "frase": "Wine importers in the French Southern Territories",
+    "attesi": {
+     "paese": "^(tf)?$",
+     "testo_no": "\\bfrance\\b"
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 Brussels and Bruxelles",
+  "atteso": "A search in Brussels finds seats written «Bruxelles».",
+  "turni": [
+   {
+    "frase": "Chocolate makers in Brussels",
+    "attesi": {
+     "azione": "cerca",
+     "paese": "^BE$",
+     "min": 3
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 Cologne, France",
+  "atteso": "«Cologne, France» stays in France, not Köln.",
+  "turni": [
+   {
+    "frase": "Bakeries in Cologne, France",
+    "attesi": {
+     "azione": "cerca",
+     "paese": "^FR$"
+    }
+   }
+  ],
+  "noto": true
+ },
+ {
+  "caso": "#18 Czech customs text in English",
+  "atteso": "Answers from the Czech customs and VIES are in English.",
+  "turni": [
+   {
+    "frase": "Coffee importers in the Czech Republic",
+    "attesi": {
+     "azione": "cerca",
+     "paese": "^CZ$",
+     "testo_no": "importatori|anno \\d|non coincide"
+    }
+   }
+  ],
+  "noto": true
+ }
+]

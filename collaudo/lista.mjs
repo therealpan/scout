@@ -3,7 +3,9 @@ import { differenza, senzaControllo, spiega, visibili } from "../scout/js/filtri
 
 let dati = "";
 for await (const pezzo of process.stdin) dati += pezzo;
-const { righe, criteri, prima, nome } = JSON.parse(dati);
+const { righe, criteri, prima, nome, lingua = "it" } = JSON.parse(dati);
+// La lingua della batteria, come la conserverebbe il browser.
+globalThis.localStorage = { getItem: () => lingua, setItem: () => {} };
 const stato = { righe, criteri };
 const indici = (lista) => lista.map((x) => righe.indexOf(x));
 const fuori = { visibili: indici(visibili(stato)), vecchia: senzaControllo(righe) };
