@@ -177,7 +177,7 @@ def giudica(
     return giudicate
 
 
-def _etichetta(c: Criteri, i: Impresa, esito: Esito) -> str:
+def _etichetta(c: Criteri, i: Impresa, esito: str) -> str:
     """L'attività mostrata: «Produttore» per la fabbrica che Google classifica come negozio."""
     fabbrica = NEGOZIO.search(i.attivita) and PRODUZIONE.search(i.nome)
     return (
