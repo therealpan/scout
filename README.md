@@ -8,7 +8,7 @@ Scout builds lists of companies from a conversation. You write what you need ("c
 
 Live instance: [scout.pallanca.net](https://scout.pallanca.net) (login required).
 
-[Italiano](#italiano) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
+[Italiano](README.it.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
 
 ## What it does
 
@@ -53,7 +53,7 @@ Scout keeps the request volume low (cache, backoff, official APIs) so that sourc
 | Spain | Search by name only | Partial: [help wanted](https://github.com/therealpan/scout/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) |
 | Any country | GLEIF (LEI index), VIES (EU VAT check), Google Places (optional), OpenStreetMap | Fallback and enrichment |
 
-Want your country covered? See the [new source](.github/ISSUE_TEMPLATE/fonte.md) template and [CONTRIBUTING.md](CONTRIBUTING.md).
+Want your country covered? Use the [new source](.github/ISSUE_TEMPLATE/fonte.md) template and the guide [Adding a register](docs/adding-a-register.md).
 
 ## Example requests
 
@@ -122,20 +122,9 @@ Code, comments and decision records are in Italian. Issues and pull requests in 
 
 ## Contributing
 
-Good places to start: a register for a new country, better relevance rules for a sector, or a new export format. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Good places to start: a register for a new country, better relevance rules for a sector, or a new export format. Look for issues labelled [good first issue](https://github.com/therealpan/scout/labels/good%20first%20issue), read [CONTRIBUTING.md](CONTRIBUTING.md), and ask in [Discussions](https://github.com/therealpan/scout/discussions).
 
 ## License
 
 [Apache License 2.0](LICENSE).
 
----
-
-<a id="italiano"></a>
-
-<p align="center"><img src="docs/img/scout-ita.webp" alt="Scout: l'agente conversazionale che trova, filtra e ordina i lead B2B" width="100%"></p>
-
-## Italiano
-
-Scout costruisce elenchi di imprese da una conversazione. Scrivi cosa cerchi ("importatori di caffè in Norvegia", "produttori farmaceutici in Lombardia"); Scout trova i candidati nei registri ufficiali delle imprese e nei dati aperti, controlla che ogni impresa corrisponda alla richiesta, arricchisce la scheda ed esporta l'elenco in CSV, XLSX, PDF o JSON.
-
-Per avviarlo in locale, configurarlo e contribuire valgono le sezioni in inglese qui sopra. Codice, commenti e decisioni sono in italiano; issue e pull request sono benvenute in italiano o in inglese.
