@@ -1,5 +1,7 @@
 # Contributing to Scout
 
+[Italiano](CONTRIBUTING.it.md)
+
 Thank you for helping. This file tells you how to propose a change that can be merged quickly.
 
 ## Before you start
@@ -30,6 +32,7 @@ qualita/controlli.sh completo
 - Tests must not use the network. Record source answers in `tests/dati/` and use synthetic data (`example.com`, invented names) for personal fields such as email addresses.
 - Each change to behaviour needs a test.
 - A significant design choice needs a short decision record in `docs/decisioni/`.
+- To add a country register, follow [docs/adding-a-register.md](docs/adding-a-register.md).
 - Keep the existing style: Italian names and comments in the code, as in the rest of the project.
 
 ## Secrets
