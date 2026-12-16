@@ -47,7 +47,7 @@ def _da_csv(grezzo: bytes) -> list[Riga]:
         contenuto = grezzo.decode("cp1252", "replace")
     contenuto = contenuto.lstrip()
     if not contenuto:
-        raise FileNonValido("Il file è vuoto.")
+        raise FileNonValido(t("Il file è vuoto."))
     separatore = max(";,\t|", key=contenuto.splitlines()[0].count)
     righe: list[Riga] = []
     for r in csv.DictReader(io.StringIO(contenuto), delimiter=separatore):
@@ -67,9 +67,9 @@ def _da_xml(grezzo: bytes) -> list[Riga]:
     try:
         radice: Element = fromstring(grezzo)
     except (ParseError, DefusedXmlException) as e:
-        raise FileNonValido("Il file XML non è leggibile.") from e
+        raise FileNonValido(t("Il file XML non è leggibile.")) from e
     if radice.tag != "imprese":
-        raise FileNonValido("Il file XML non è un'estrazione InfoCamere HVD.")
+        raise FileNonValido(t("Il file XML non è un'estrazione InfoCamere HVD."))
     righe: list[Riga] = []
     for e in radice.findall("dati-impresa"):
         sede = e.find("indirizzo")

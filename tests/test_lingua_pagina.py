@@ -72,3 +72,18 @@ def test_nomi_dei_prodotti() -> None:
     )
     en = catalogo()
     assert {k: en.get(k) for k in prodotti} == prodotti
+
+
+def test_traduzione_nella_pagina() -> None:
+    """Voci proprie del catalogo soltanto, valore salvato non valido ignorato."""
+    from tests.test_settore import node
+
+    codice = (
+        "const voci = {}; globalThis.localStorage = {getItem: (k) => voci[k] ?? null, setItem: (k, v) => { voci[k] = v; }};"
+        "voci['scout-lingua'] = 'en';"
+        "const l = await import('./scout/js/lingua.js');"
+        "const prima = [l.t('constructor'), l.t('Esporta'), l.t('Lista ({n})', {n: 3}), l.scelta()];"
+        "voci['scout-lingua'] = 'klingon';"
+        "console.log(JSON.stringify([...prima, l.scelta(), l.lingua()]));"
+    )
+    assert node(codice) == ["constructor", "Export", "List (3)", "en", "", "it"]

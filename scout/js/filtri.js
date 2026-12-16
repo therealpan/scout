@@ -4,8 +4,9 @@ import { t } from "./lingua.js";
 const piano = (s) => (s ?? "").toLocaleLowerCase("it").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 // Si confronta la parola senza l’ultima vocale: «farmacie» toglie «Farmacia Rossi» e lascia «Farmaci Srl».
 // In inglese prima il plurale: «pharmacies» toglie «Pharmacy Ltd», «supermarkets» toglie «Supermarket».
+// Le parole brevi restano intere: «Avis» non è il plurale di «AVI».
 const radice = (parola) => {
-  const p = parola.replace(/ies$/, "y").replace(/(?<=[^s])s$/, "");
+  const p = parola.length > 4 ? parola.replace(/ies$/, "y").replace(/(?<=[^s])s$/, "") : parola;
   return p.length > 4 ? p.replace(/[aeiou]$/, "") : p;
 };
 const radici = (c) => (c.escludi ?? "").split(",").map((v) => piano(v).trim()).filter(Boolean);

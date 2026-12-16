@@ -8,7 +8,7 @@ import time
 from . import catalogo, hvd, sito
 from .archivio import Archivio, ArchivioNonDisponibile
 from .fonti_base import nel_luogo
-from .lingua import t
+from .lingua import in_ogni_lingua, t
 from .mazzo import chiave
 from .modelli import Evidenza, Impostazioni, Impresa, nome_fonte
 from .prodotti import nome_normale
@@ -154,7 +154,7 @@ def _verifica_iva(i: Impresa, letto: sito.Lettura | None, imp: Impostazioni) -> 
         coincide = bool(nome) and nome_normale(nome) == nome_normale(i.nome)
         if not coincide and piva not in ufficiali and i.stato == "verificata":
             continue
-        dettaglio = f"Partita IVA {piva} valida"
+        dettaglio = t("Partita IVA {piva} valida", piva=piva)
         dettaglio += (
             t(", intestata a {nome}", nome=nome)
             if nome
@@ -210,7 +210,8 @@ def _riscontri(i: Impresa, imp: Impostazioni, archivio: Archivio, sede: Impresa)
     _arricchisci(i, archivio, sede)
     del_registro, i.cap = i.cap, i.cap or sede.cap
     letto = _leggi_sito(i, imp, archivio) if imp.attiva("siti") else None
-    if not any("nome e CAP" in e.nota for e in i.evidenze):
+    segni = [s.partition("{")[0] for s in in_ogni_lingua("il sito riporta nome e CAP {cap}")]
+    if not any(segno in e.nota for e in i.evidenze for segno in segni):
         i.cap = del_registro
     _verifica_iva(i, letto, imp)
     return _verifica_infocamere(i, letto, imp)

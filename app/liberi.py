@@ -11,6 +11,13 @@ from .prodotti import DATI, parole_paesi, piano
 _COMUNI = frozenset(
     TypeAdapter(list[str]).validate_json((DATI / "parole_comuni.json").read_bytes())
 )
+# Parole inglesi di servizio: «importers and distributors» non nomina un prodotto «and».
+_INGLESI = frozenset({
+    "a", "an", "and", "or", "the", "of", "for", "in", "on", "at", "to", "from", "with", "by",
+    "me", "us", "we", "i", "you", "some", "any", "all", "new", "find", "search", "look",
+    "looking", "want", "need", "list", "show", "get", "give", "please", "who", "which", "that",
+    "are", "is", "companies", "company", "firms", "businesses",
+})  # fmt: skip
 _MASSIMO = 4  # oltre, è un discorso e non il nome di un prodotto
 _RUMORE = re.compile(
     r"\d|iamo$|^(?:e?mail|telefon\w*|contatt\w*|sit[oi]|verificat\w*|export\w*|esport\w*)$"
@@ -34,6 +41,7 @@ def prodotto_libero(testo: str, *, frase_intera: bool = False) -> str:
         for p in parole
         if p[1:]
         and (s := piano(p)) not in _COMUNI
+        and s not in _INGLESI
         and s not in luoghi
         and not _RUMORE.search(s)
         and not any(m.search(s) for m in (CLIENTE, FORNITORE, LOCALI))

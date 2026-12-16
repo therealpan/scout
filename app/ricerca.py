@@ -246,7 +246,7 @@ def _come_ampliare(c: Criteri) -> str:
         else [t("il codice NACE del settore")]
     )
     if z and not z.regione:
-        filtri.append(f"CAP {' e '.join(sorted(z.prefissi))}")
+        filtri.append(t("CAP {valore}", valore=t(" e ").join(sorted(z.prefissi))))
     else:
         filtri.append(t("il CAP della zona, anche solo le prime tre cifre"))
     testo = t(
@@ -299,7 +299,7 @@ def cerca(
 ) -> Risultato:
     if aggiunte is None:
         aggiunte = catalogo.attive(archivio, r.criteri.paese)
-    nomi = FONTI | {f.chiave: f.nome for f in aggiunte}
+    nomi = {k: nome_fonte(k) for k in FONTI} | {f.chiave: f.nome for f in aggiunte}
     scelte = fonti_adatte(r, archivio, aggiunte)
     risultato = Risultato()
     if not scelte:

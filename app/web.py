@@ -225,6 +225,7 @@ def _cerca(criteri: Criteri, imp: Impostazioni, deposito: Archivio) -> ricerca.R
         criteri.model_dump(include={*dialogo.RICERCA, "varianti"}),
         imp.risultati_max,
         imp.fonti,
+        lingua.corrente(),  # passi, motivi e attività sono scritti nella lingua della richiesta
     ]
     # Le ricerche fatte con chiavi personali restano a chi le possiede.
     impronta.append([proprietario(s) for s in SERVIZI])

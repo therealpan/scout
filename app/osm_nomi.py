@@ -139,9 +139,15 @@ def cerca(r: Ricerca) -> Esito:
                 righe.setdefault((piano(i.nome), i.citta), i)
     if guaste == len(richieste):
         raise NonRaggiungibile(t("photon.komoot.io: nessuna risposta utile"))
-    ordine = list(dict.fromkeys(CATEGORIE.values()))
-    trovate = sorted(righe.values(), key=lambda i: ordine.index(i.attivita.partition(",")[0]))
-    parole = " o ".join(f"«{p}»" for p in r.parole)
+    # L'attività è già tradotta: l'ordine si confronta con le etichette nella stessa lingua.
+    ordine = [t(v) for v in dict.fromkeys(CATEGORIE.values())]
+
+    def posto(i: Impresa) -> int:
+        etichetta = i.attivita.partition(",")[0]
+        return ordine.index(etichetta) if etichetta in ordine else len(ordine)
+
+    trovate = sorted(righe.values(), key=posto)
+    parole = t(" o ").join(f"«{p}»" for p in r.parole)
     passo = t(
         "Nome contenente {parole}, {dove}: {n_trovate} attività.",
         parole=parole,

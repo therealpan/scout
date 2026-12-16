@@ -71,7 +71,7 @@ _ALIAS = {
     "GB": r"uk|gb|regno unito|gran bretagna|inghilterra|ingles[ei]|british|britannic\w*|londra|"
     r"united kingdom|great britain|britain|england|english",
     "IT": r"italia|italy|italian[aeio]?",
-    "FR": r"francia|france|frances[ei]|french",
+    "FR": r"francia|france|frances[ei]|french(?! guiana| polynesia)",
     "DE": r"germania|germany|tedesc\w+|german",
     "ES": r"spagna|spain|spagnol\w+|spanish",
     "US": r"usa|stati uniti|united states|america|american[aeio]",
@@ -117,7 +117,11 @@ _MODELLI = _modelli_paesi()
 
 def trova_paesi(testo: str) -> list[str]:
     normale = re.sub(r"\bmonaco di baviera\b", "munchen", piano(testo))
-    return [codice for codice, modello in _MODELLI if modello.search(normale)]
+    trovati = [codice for codice, modello in _MODELLI if modello.search(normale)]
+    # «US» solo in maiuscolo: in minuscolo è il pronome inglese.
+    if "US" not in trovati and re.search(r"\bU\.?S\.?\b", testo):
+        trovati.append("US")
+    return trovati
 
 
 def parole_paesi(testo: str) -> set[str]:
@@ -377,9 +381,15 @@ _SPECIFICI = {"macchinari alimentari", "macchine per imballaggio", "software", "
 def trova_prodotto(testo: str) -> Prodotto | None:
     normale = piano(testo)
     # I macchinari e i ristoranti sono più specifici dell'alimento che nominano.
-    ordinati = sorted(PRODOTTI, key=lambda p: p.nome not in _SPECIFICI)
-    return next((p for p in ordinati if re.search(p.modello, normale)), None) or next(
-        (p for p in ordinati if _in_inglese(p, normale)), None
+    specifico = next(
+        (p for p in PRODOTTI if p.nome in _SPECIFICI and re.search(p.modello, normale)), None
+    )
+    # Poi il nome inglese intero: «ice cream shops» sono gelaterie, non ingredienti per gelato.
+    # A parità vince il nome più lungo: «Italian restaurants» prima di «Italian».
+    per_lunghezza = sorted(PRODOTTI, key=lambda p: -len(_IN_INGLESE.get(p.nome, "")))
+    inglese = next((p for p in per_lunghezza if _in_inglese(p, normale)), None)
+    return (
+        specifico or inglese or next((p for p in PRODOTTI if re.search(p.modello, normale)), None)
     )
 
 

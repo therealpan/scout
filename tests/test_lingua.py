@@ -1,13 +1,14 @@
 """Catalogo inglese completo e risposte nella lingua scelta."""
 
 import ast
+import json
 import re
 from pathlib import Path
 
 from app import lingua
 from app.dialogo import Messaggio, rispondi
 from app.lingua import INGLESE
-from app.modelli import Impostazioni
+from app.modelli import Criteri, Impostazioni
 
 APP = Path(__file__).parent.parent / "app"
 SEGNAPOSTI = re.compile(r"(?<!\{)\{(\w+)[^{}]*\}(?!\})")
@@ -102,3 +103,49 @@ def test_paese_scritto_in_inglese() -> None:
     with lingua.usa("en"):
         assert nome_paese("DE") == "Germany"
     assert nome_paese("DE") == "Germania"
+
+
+def test_rilievi_della_revisione_in_inglese() -> None:
+    lista = Criteri(paese="GB", prodotto="caffè", ruolo="buyer", con_sito=True, con_contatti=True)
+    sito = _chiedi("Remove the website filter", criteri=lista, imprese=3).criteri  # type: ignore[attr-defined]
+    assert (sito.con_sito, sito.con_contatti) == (False, True)
+    assert _chiedi("Why is Acme here?", criteri=lista, imprese=3).nome == "acme"  # type: ignore[attr-defined]
+    assert _chiedi("Do not exclude pharmacies", criteri=lista, imprese=3).criteri.escludi == ""  # type: ignore[attr-defined]
+    assert _chiedi("Postcode 20100", criteri=lista, imprese=3).criteri.cap == "20100"  # type: ignore[attr-defined]
+    esportatori = _chiedi("Find coffee exporters in Brazil")
+    assert (esportatori.azione, esportatori.criteri.ruolo) == ("cerca", "supplier")  # type: ignore[attr-defined]
+    assert _chiedi("coffee importers in the US").criteri.paese == "US"  # type: ignore[attr-defined]
+    lombardia = _chiedi("Pharmaceutical manufacturers in Lombardy").criteri  # type: ignore[attr-defined]
+    assert (lombardia.paese, lombardia.luogo) == ("IT", "Lombardy")
+    periodo = _chiedi("coffee importers in the UK from December 2024 to January 2025").criteri  # type: ignore[attr-defined]
+    assert (periodo.da_mese, periodo.a_mese) == (202412, 202501)
+    risposta = _chiedi(
+        "Importers and distributors",
+        criteri=Criteri(paese="GB", termine="olive oil"),
+        sospeso=Criteri(paese="GB", termine="olive oil"),
+    )
+    assert risposta.criteri.termine == "olive oil"  # type: ignore[attr-defined]
+
+
+def test_nomi_inglesi_dei_prodotti_portano_al_prodotto() -> None:
+    from app.prodotti import trova_prodotto
+
+    nomi = json.loads((APP / "dati" / "prodotti_en.json").read_text(encoding="utf-8"))
+    sbagliati = {
+        k: getattr(trova_prodotto(f"{v} in Norway"), "nome", None)
+        for k, v in nomi.items()
+        if getattr(trova_prodotto(f"{v} in Norway"), "nome", None) != k
+    }
+    assert not sbagliati
+
+
+def test_luogo_inglese_nel_registro() -> None:
+    from app.fonti_base import nome_locale
+
+    assert (nome_locale("Prague"), nome_locale("Milan")) == ("Praha", "Milano")
+
+
+def test_intestazione_lingua_esatta() -> None:
+    assert [lingua.da_intestazione(v) for v in ("en", "en-GB", "enigma", "it", "")] == [
+        "en", "en", "it", "it", "it",
+    ]  # fmt: skip

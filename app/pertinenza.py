@@ -253,7 +253,7 @@ def approfondisci(
         nuove[k] = righe[k].model_copy(update={"pertinenza": g.pertinenza, "perche": motivo})
     for k, (letto, _) in zip(dubbie, letti, strict=True):
         if not letto:
-            motivo = f"sito non disponibile; {righe[k].perche}"[:120]
+            motivo = t("sito non disponibile; {perche}", perche=righe[k].perche)[:120]
             nuove[k] = righe[k].model_copy(update={"perche": motivo})
     return nuove
 

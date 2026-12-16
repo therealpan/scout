@@ -88,8 +88,8 @@ def _impresa_hmrc(x: object, hs: str, descrizione: str) -> Impresa:
         indirizzo=", ".join(p for p in via if p),
         citta=testo(x, "Trader", "Address3"),
         cap=testo(x, "Trader", "PostCode"),
-        ruolo="Importatore",
-        attivita=f"Importazioni HS {hs} documentate",
+        ruolo=t("Importatore"),
+        attivita=t("Importazioni HS {hs} documentate", hs=hs),
         motivo=t("Importatore documentato dalla dogana. Identità da confermare nel registro."),
         evidenze=[
             Evidenza(
@@ -173,8 +173,8 @@ def cerca_cid(r: Ricerca) -> Esito:
                     indirizzo=celle[2],
                     citta=celle[1],
                     cap=celle[3],
-                    ruolo="Importatore",
-                    attivita=f"Importazioni HS {hs} documentate",
+                    ruolo=t("Importatore"),
+                    attivita=t("Importazioni HS {hs} documentate", hs=hs),
                     motivo=t(
                         "Importatore documentato dal governo canadese. Identità da confermare."
                     ),

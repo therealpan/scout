@@ -219,3 +219,16 @@ def test_il_sito_di_google_vale_se_porta_il_nome() -> None:
         "https://www.dallmayr.com/de/x/",
         "https://www.dallmayr.com/",
     ]
+
+
+def test_escludere_un_nome_breve_non_toglie_il_simile() -> None:
+    from tests.test_settore import node
+
+    """«escludi Avis» non è il plurale inglese di «AVI»."""
+    codice = (
+        "import { visibili } from './scout/js/filtri.js';"
+        "const righe = [{nome: 'AVI Srl', mesi: []}, {nome: 'Avis Italia', mesi: []}, {nome: 'Pharmacy Ltd', mesi: []}];"
+        "console.log(JSON.stringify([visibili({righe, criteri: {escludi: 'avis'}}).map((r) => r.nome),"
+        " visibili({righe, criteri: {escludi: 'pharmacies'}}).map((r) => r.nome)]));"
+    )
+    assert node(codice) == [["AVI Srl", "Pharmacy Ltd"], ["AVI Srl", "Avis Italia"]]

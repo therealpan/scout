@@ -19,6 +19,11 @@ CITTA = {
     "copenaghen": "København", "stoccolma": "Stockholm", "varsavia": "Warszawa", "cracovia": "Kraków",
     "barcellona": "Barcelona", "siviglia": "Sevilla", "lisbona": "Lisboa", "anversa": "Antwerpen",
     "tallin": "Tallinn", "reggio emilia": "Reggio nell'Emilia", "reggio calabria": "Reggio di Calabria",
+    # Nomi inglesi: chi scrive in inglese dice «Prague», il registro ceco scrive «Praha».
+    "prague": "Praha", "munich": "München", "cologne": "Köln", "zurich": "Zürich",
+    "geneva": "Genève", "copenhagen": "København", "warsaw": "Warszawa", "krakow": "Kraków",
+    "seville": "Sevilla", "lisbon": "Lisboa", "antwerp": "Antwerpen", "milan": "Milano", "rome": "Roma",
+    "turin": "Torino", "naples": "Napoli", "florence": "Firenze", "venice": "Venezia", "genoa": "Genova",
 }  # fmt: skip
 
 

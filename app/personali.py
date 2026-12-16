@@ -226,4 +226,4 @@ def prova_chiave(servizio: str, valore: str) -> tuple[str, str]:
         return "non_provata", t(
             "Chiave {nome} salvata. Il servizio non l'ha ancora confermata.", nome=nome
         )
-    return "valida", f"Chiave {nome} salvata e funzionante."
+    return "valida", t("Chiave {nome} salvata e funzionante.", nome=nome)

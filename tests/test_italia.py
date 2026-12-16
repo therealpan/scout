@@ -276,3 +276,17 @@ def test_photon_guasto_in_parte_conserva_le_righe(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(osm_nomi, "chiedi_json", finto)
     esito = osm_nomi.cerca(pastifici())
     assert len(esito.righe) == 1 and "in parte" in esito.avviso
+
+
+def test_osm_in_inglese_ordina_senza_errori(monkeypatch: pytest.MonkeyPatch) -> None:
+    """L'attività è tradotta: l'ordine delle categorie non deve cercarla in italiano."""
+    from app import lingua
+
+    photon(
+        monkeypatch,
+        luogo_osm("Pastificio Alfa", "building", "industrial"),
+        luogo_osm("Pastificio Beta", "craft", "pasta"),
+    )
+    with lingua.usa("en"):
+        righe = osm_nomi.cerca(pastifici()).righe
+    assert len(righe) == 2

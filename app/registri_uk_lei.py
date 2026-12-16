@@ -186,7 +186,7 @@ def cerca_lei(r: Ricerca) -> Esito:
         righe, occorrenze = _lei_con_parola(r, parola, z)
         totale += occorrenze
         trovate |= {i.numero: i for i in righe if i.numero not in trovate}
-    parole = " o ".join(f"«{p}»" for p in r.parole)
+    parole = t(" o ").join(f"«{p}»" for p in r.parole)
     dove = f" in {z.descrizione}" if z else ""
     passo = t(
         "Nome contenente {parole} in {valore}, {totale} occorrenze, {n_trovate} attive{dove}. Copre solo le imprese con codice LEI.",

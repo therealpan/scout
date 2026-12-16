@@ -15,7 +15,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from .dogane import scrivi_mese
-from .lingua import da_tradurre, t
+from .lingua import da_tradurre, in_ogni_lingua, t
 from .modelli import Criteri, Formato, Impresa
 from .prodotti import DATI, nome_paese, nome_prodotto
 
@@ -47,7 +47,8 @@ def _pubblicabile(i: Impresa) -> Impresa:
     """
     if not i.solo_google:
         if i.sito_da_google and not i.sito_confermato:
-            prove = [e for e in i.evidenze if e.titolo != t("Sito ufficiale")]
+            # Il titolo può essere nella lingua di quando la verifica è stata fatta.
+            prove = [e for e in i.evidenze if e.titolo not in in_ogni_lingua("Sito ufficiale")]
             return i.model_copy(update={"sito": "", "evidenze": prove})
         return i
     return Impresa(

@@ -22,7 +22,8 @@ def corrente() -> Lingua:
 
 def da_intestazione(valore: str) -> Lingua:
     """«en», «en-GB»: inglese. Tutto il resto, e l'intestazione assente, italiano."""
-    return "en" if valore.strip().lower().startswith("en") else "it"
+    valore = valore.strip().lower()
+    return "en" if valore == "en" or valore.startswith("en-") else "it"
 
 
 @contextlib.contextmanager
@@ -38,6 +39,11 @@ def t(testo: str, /, **valori: object) -> str:
     """Il testo nella lingua della richiesta, con i valori al loro posto."""
     modello = INGLESE.get(testo, testo) if corrente() == "en" else testo
     return modello.format(**valori) if valori else modello
+
+
+def in_ogni_lingua(testo: str) -> tuple[str, str]:
+    """Il testo in italiano e in inglese: per riconoscere un testo salvato in un'altra lingua."""
+    return testo, INGLESE.get(testo, testo)
 
 
 def da_tradurre(testo: str) -> str:

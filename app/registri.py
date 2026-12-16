@@ -370,7 +370,7 @@ def _elenco(r: Ricerca, reg: Registro, domanda: Domanda) -> Esito:
         i.ruolo = r.ruolo()
         if not i.attivita:
             i.attivita = t("Codice attività dichiarato") if per_nace else t(INDIZIO)
-        i.evidenze[0].nota += f" Criterio: {criterio}."
+        i.evidenze[0].nota += t(" Criterio: {criterio}.", criterio=criterio)
     # L'API francese non conta oltre diecimila.
     almeno = t("almeno ") if reg.fonte == "francia" and totale == TETTO_FRANCIA else ""
     passo = t(

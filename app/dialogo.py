@@ -14,11 +14,12 @@ from .interprete import (
     RICERCA,
     applica,
     completa_da_prodotto,
+    filtri_da_togliere,
     leggi,
     senza_mercato,
 )
 from .liberi import parola_utile, prodotto_libero
-from .lingua import da_tradurre, t
+from .lingua import corrente, da_tradurre, t
 from .modelli import Criteri, Formato, Impostazioni
 from .prodotti import (
     codice_valido,
@@ -125,16 +126,15 @@ def _generale(m: Messaggio, s: str, imp: Impostazioni) -> Risposta | None:
         return Risposta(
             testo=t("Torno alla lista precedente."), criteri=m.criteri, azione="annulla"
         )
-    if re.search(
-        r"(?:togli|azzera|rimuovi|remove|clear|reset).*\b(?:filtri|filters?)\b|"
-        r"^mostra(?:mi)? tutt[ie]$|^show (?:me )?(?:them )?all$",
-        s,
-    ):
-        senza = m.criteri.model_copy(update=Criteri().model_dump(include=set(FILTRI)))
-        return Risposta(testo=t("Ho tolto i filtri."), criteri=senza, azione="filtra")
+    campi = filtri_da_togliere(s)
+    if campi:
+        senza = m.criteri.model_copy(update=Criteri().model_dump(include=campi))
+        testo = t("Ho tolto il filtro.") if len(campi) == 1 else t("Ho tolto i filtri.")
+        return Risposta(testo=testo, criteri=senza, azione="filtra")
     formato = _formato(s)
     solo_formato = formato is not None and not leggi(m.testo).campi
-    if solo_formato or re.search(r"\b(esporta\w*|scarica\w*|export\w*|download\w*)\b", s):
+    # «Coffee exporters» chiede imprese, non un file.
+    if solo_formato or re.search(r"\b(esporta\w*|scarica\w*|export(?!ers?\b)\w*|download\w*)\b", s):
         return _esporta(m, formato, imp)
     return None
 
@@ -161,7 +161,9 @@ def _sulla_lista(m: Messaggio, s: str) -> Risposta | None:
         s,
     ):
         return Risposta(testo=t("Ripeto la ricerca."), criteri=m.criteri, azione="cerca")
-    domanda = DOMANDA.search(s) or DOMANDA_EN.search(s)
+    # La forma della lingua in uso prima: «why is Acme here?» non è il nome «why is acme here».
+    forme = (DOMANDA_EN, DOMANDA) if corrente() == "en" else (DOMANDA, DOMANDA_EN)
+    domanda = forme[0].search(s) or forme[1].search(s)
     # «e in Spagna?» chiede un'altra ricerca; «ma la coop?» e «perché c'è…» chiedono della lista.
     forte = domanda is not None and (domanda[1] or "").strip() not in ("", "e", "and")
     if (

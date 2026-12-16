@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from .archivio import Archivio, aggiorna
 from .fonti_base import Esito, Ricerca
 from .json_sicuro import Json, intero, lista, nodo, numero, testo
-from .lingua import t
+from .lingua import corrente, t
 from .mazzo import chiave, chiavi_comuni
 from .modelli import Evidenza, Impresa
 from .prodotti import in_elenco, nome_paese, nome_prodotto
@@ -117,7 +117,7 @@ def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
     richiesta = " ".join(p for p in (ruolo, soggetto, c.luogo, nome_paese(c.paese)) if p)
     corpo: dict[str, object] = {
         "textQuery": richiesta,
-        "languageCode": "it",
+        "languageCode": corrente(),
         "regionCode": c.paese,
         "pageSize": 20,
     }
@@ -165,7 +165,7 @@ def luogo_google(archivio: Archivio, tetto: int, impresa: Impresa) -> tuple[str,
     """Sito, identificativo e tipo di attività secondo Google, con una sola chiamata."""
     corpo: dict[str, object] = {
         "textQuery": f"{impresa.nome} {impresa.citta} {nome_paese(impresa.paese)}",
-        "languageCode": "it",
+        "languageCode": corrente(),
         "pageSize": 1,
     }
     luoghi = lista(_pagina_google(archivio, tetto, corpo), "places")
@@ -276,7 +276,7 @@ def cerca_exa(r: Ricerca) -> Esito:
             paese=c.paese,
             sito=f"https://{parti.hostname}/",
             ruolo=r.ruolo(),
-            attivita="Da confermare",
+            attivita=t("Da confermare"),
             motivo=t("Dominio proposto da una ricerca web. Identità da confermare."),
             evidenze=[
                 Evidenza(titolo="Exa", url=testo(x, "url"), nota=t("Risultato di ricerca web."))
