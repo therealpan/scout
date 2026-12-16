@@ -185,7 +185,7 @@ def _leggi_paese(s: str, originale: str, lettura: Lettura) -> None:
     if not citta:
         # In inglese anche «in» introduce il luogo: «in Bavaria». Il paese si scarta subito dopo.
         prima = (
-            r"in|around|near|city of|province of"
+            r"in|around|near|city of|provincia di"
             if corrente() == "en"
             else r"a|ad|zona|città di|provincia di"
         )
@@ -350,6 +350,8 @@ def _leggi_filtri(s: str, lettura: Lettura) -> None:
 
 
 def leggi(testo: str, oggi: date | None = None) -> Lettura:
+    # «Province of Milano», proposto dalla chat in inglese, è la provincia e non il comune.
+    testo = re.sub(r"\b[Pp]rovince of\b", "provincia di", testo)
     tutto = piano(testo)
     s = senza_esclusi(tutto)
     lettura = Lettura()

@@ -127,6 +127,14 @@ def _generale(m: Messaggio, s: str, imp: Impostazioni) -> Risposta | None:
             testo=t("Torno alla lista precedente."), criteri=m.criteri, azione="annulla"
         )
     campi = filtri_da_togliere(s)
+    negata = re.search(
+        r"\b(?:do not|don't|non) (?:exclude|escludere) (?:the |le |i |gli |la |il )?(.+)", s
+    )
+    if campi == {"escludi"} and negata and m.criteri.escludi:
+        # «Do not exclude pharmacies» toglie quella voce, le altre esclusioni restano.
+        resta = [v for v in m.criteri.escludi.split(", ") if piano(v) not in negata[1]]
+        criteri = m.criteri.model_copy(update={"escludi": ", ".join(resta)})
+        return Risposta(testo=t("Ho tolto il filtro."), criteri=criteri, azione="filtra")
     if campi:
         senza = m.criteri.model_copy(update=Criteri().model_dump(include=campi))
         testo = t("Ho tolto il filtro.") if len(campi) == 1 else t("Ho tolto i filtri.")

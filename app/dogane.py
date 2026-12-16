@@ -19,6 +19,9 @@ MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "n
 COLONNE_CID = 4
 
 
+MESI_MAX = 24  # come Impresa.mesi
+
+
 def sposta_mese(mese: int, quanti: int) -> int:
     indice = mese // 100 * 12 + mese % 100 - 1 + quanti
     return indice // 12 * 100 + indice % 12 + 1
@@ -104,6 +107,8 @@ def _impresa_hmrc(x: object, hs: str, descrizione: str) -> Impresa:
 def cerca_hmrc(r: Ricerca) -> Esito:
     c = r.criteri
     inizio, fine = (c.da_mese, c.a_mese) if c.da_mese and c.a_mese else periodo_predefinito()
+    # Una scheda tiene al massimo 24 mesi di importazioni: un periodo più lungo parte da lì.
+    inizio = max(inizio, sposta_mese(fine, 1 - MESI_MAX))
     descrizione = _descrizione_hs(c.hs)
     if not descrizione:
         return Esito(

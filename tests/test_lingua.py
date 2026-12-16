@@ -149,3 +149,18 @@ def test_intestazione_lingua_esatta() -> None:
     assert [lingua.da_intestazione(v) for v in ("en", "en-GB", "enigma", "it", "")] == [
         "en", "en", "it", "it", "it",
     ]  # fmt: skip
+
+
+def test_rilievi_del_secondo_giro() -> None:
+    from app.dogane import MESI_MAX
+    from app.interprete import leggi
+    from app.modelli import Impresa
+
+    lista = Criteri(paese="GB", prodotto="caffè", ruolo="buyer", escludi="pharmacies, coop")
+    resta = _chiedi("Do not exclude pharmacies", criteri=lista, imprese=3).criteri.escludi  # type: ignore[attr-defined]
+    assert resta == "coop"
+    with lingua.usa("en"):
+        assert (
+            leggi("Coffee shops in the province of Milano").campi["luogo"] == "provincia di Milano"
+        )
+    assert Impresa.model_fields["mesi"].metadata[0].max_length == MESI_MAX
