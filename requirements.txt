@@ -1,4 +1,4 @@
-fastapi==0.135.2
+fastapi==0.168.3
 httpx==0.28.1
 beautifulsoup4==4.14.3
 defusedxml==0.7.1
