@@ -1,10 +1,12 @@
-# Gli stessi controlli dei ganci locali più la suite intera, su ogni ramo.
+# Gli stessi controlli dei ganci locali più la suite intera, su ogni PR e sui rami stabili.
+# Non su ogni ramo: con push su "**" e pull_request insieme, ogni commit di una PR gira due volte.
+# Un ramo elencato che nel repo non esiste non ha effetti; un ramo stabile con altro nome va aggiunto.
 # Il cancello vero è questo: è l'unico che una sessione di lavoro non può scavalcare.
 # Va reso obbligatorio sul ramo protetto (strumenti/proteggi-ramo.sh nel kit).
 name: qualita
 on:
   push:
-    branches: ["**"]
+    branches: [main, beta, master]
   pull_request:
 permissions:
   contents: read
