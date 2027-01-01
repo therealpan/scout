@@ -3,7 +3,7 @@
 
 from . import foto
 from .dialogo import Messaggio, Risposta, componi, rispondi
-from .foto import Lettura
+from .foto import GENERICO, Lettura
 from .interprete import DA_CAPO
 from .lingua import t
 from .modelli import Criteri, Impostazioni
@@ -15,8 +15,10 @@ def rispondi_a_foto(letta: Lettura, testo: str, imp: Impostazioni) -> Risposta:
     if not letta.prodotto:
         return _muta()
     noto = in_elenco(letta.prodotto)
-    # I prodotti in elenco hanno codici verificati: quello letto dal modello serve solo agli altri.
-    base = Criteri(prodotto=noto.nome if noto else letta.prodotto, hs="" if noto else letta.hs)
+    # I prodotti in elenco hanno codici verificati: quello letto dal modello serve agli altri e
+    # alla voce generica, che da sola non dice quale alimento si vede.
+    preciso = noto and noto.nome != GENERICO
+    base = Criteri(prodotto=noto.nome if noto else letta.prodotto, hs="" if preciso else letta.hs)
     vista = t("Nella foto vedo: {prodotto}", prodotto=nome_prodotto(base.prodotto))
     vista += t(" (marca {marca})", marca=letta.marca) if letta.marca else ""
     # La foto apre già una ricerca nuova: dirlo anche a parole cancellerebbe il prodotto visto.

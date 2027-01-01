@@ -16,7 +16,6 @@ from app.chat_foto import rispondi_a_foto
 from app.foto import Lettura
 from app.mazzo import Mazzo, usa
 from app.modelli import Impostazioni
-from app.prodotti import PRODOTTI
 
 __all__ = ["cliente"]
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 40
@@ -146,8 +145,12 @@ def test_foto_e_ricerca_si_dividono_lo_stesso_tempo(
     assert resta == [web.SECONDI_RICHIESTA - 60]
 
 
-def test_alla_foto_si_propongono_solo_merci_precise() -> None:
+def test_alla_foto_si_propongono_solo_merci() -> None:
     proposti = foto.ISTRUZIONI.partition("Elenco prodotti: ")[2].rstrip(".").split(", ")
-    assert "caffè" in proposti
-    assert not {"hotel", "ristoranti", foto.GENERICO} & set(proposti)
-    assert foto.GENERICO in {p.nome for p in PRODOTTI}
+    assert {"caffè", foto.GENERICO} <= set(proposti)
+    assert not {"hotel", "ristoranti"} & set(proposti)
+
+
+def test_la_voce_generica_tiene_il_codice_letto() -> None:
+    r = rispondi_a_foto(Lettura(foto.GENERICO, "210500"), "", Impostazioni())
+    assert (r.criteri.prodotto, r.criteri.hs) == (foto.GENERICO, "210500")
