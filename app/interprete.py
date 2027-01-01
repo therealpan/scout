@@ -388,6 +388,8 @@ def completa_da_prodotto(c: Criteri) -> Criteri:
     nace = p.nace_produzione if produce else p.nace_ingrosso
     if c.ruolo == "tutti" and p.osm and not ufficio:
         nace = ""
+    elif c.ruolo == "tutti" and p.nome == "prodotti alimentari":
+        nace = "47.11"  # «Negozi di alimentari»: con il codice dell'ingrosso sarebbero scartati.
     return c.model_copy(
         update={
             "hs": c.hs or (p.hs if c.ruolo == "buyer" and c.paese in CON_DOGANE else ""),
