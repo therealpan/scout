@@ -10,6 +10,7 @@ import { chiediLingua, locale, t, traduciPagina } from "./lingua.js";
 
 const LOTTO = 4;
 const LATO_FOTO = 1600;
+const PIXEL_FOTO = 60_000_000;
 const FORMATI = { csv: "CSV", xlsx: "Excel", pdf: "PDF", json: "JSON" };
 const vuoti = { ricorrenti: false, con_sito: false, con_contatti: false, solo_verificate: false, cap: "", limite: 0, escludi: "", scartate: false };
 const vecchia = (righe) => (senzaControllo(righe) ? t(" Questa lista è stata fatta prima del controllo di pertinenza: scrivi «ripeti la ricerca» per rifarla con il controllo.") : "");
@@ -171,11 +172,12 @@ async function scopriECerca(paese, criteri) {
   return durante(t("Consulto le fonti"), "searching", (segnale) => json("ricerca", { criteri }, { segnale }));
 }
 
-async function ricevi(d) {
+async function ricevi(d, daFoto = false) {
   const { azione, testo, suggerimenti, criteri, formato, in_sospeso } = d.risposta;
   // Una domanda in attesa resta valida finché la ricerca parte o la lista cambia.
-  if (in_sospeso) r.sospeso = criteri; else if (["cerca", "filtra", "annulla"].includes(azione)) r.sospeso = null;
-  dico(testo, { suggerimenti });
+  if (in_sospeso) r.sospeso = criteri; else if (daFoto || ["cerca", "filtra", "annulla"].includes(azione)) r.sospeso = null;
+  // Prodotto e marca letti da una foto vengono da fuori, come i nomi delle fonti.
+  dico(testo, { suggerimenti, esterno: daFoto });
   if (d.scoperta) Object.assign(d, await scopriECerca(d.scoperta, criteri));
   if (azione === "cerca") { io.rimaste = Math.max(0, io.rimaste - 1); nuovaLista(d, criteri); }
   else if (AZIONI[azione]) AZIONI[azione](d);
@@ -189,11 +191,19 @@ async function ricevi(d) {
 
 /** Foto ridotta prima dell’invio: pesa meno e perde i dati nascosti, come il luogo dello scatto. */
 async function riduci(file) {
-  const foto = await createImageBitmap(file).catch(() => { throw new Error(t("Il browser non apre questa foto. Usa un file JPEG, PNG o WebP.")); });
-  const scala = Math.min(1, LATO_FOTO / Math.max(foto.width, foto.height));
+  const foto = new Image();
+  foto.src = URL.createObjectURL(file);
+  try { return await rimpicciolisci(foto); } finally { URL.revokeObjectURL(foto.src); foto.src = ""; }
+}
+
+async function rimpicciolisci(foto) {
+  // Qui si legge solo la misura: una foto enorme si rifiuta prima di aprirla in memoria.
+  await new Promise((fatto, no) => { foto.onload = fatto; foto.onerror = () => no(new Error(t("Il browser non apre questa foto. Usa un file JPEG, PNG o WebP."))); });
+  if (foto.naturalWidth * foto.naturalHeight > PIXEL_FOTO) throw new Error(t("La foto è troppo grande. Riducila e riprova."));
+  const scala = Math.min(1, LATO_FOTO / Math.max(foto.naturalWidth, foto.naturalHeight));
   const tela = document.createElement("canvas");
-  tela.width = Math.max(1, Math.round(foto.width * scala));
-  tela.height = Math.max(1, Math.round(foto.height * scala));
+  tela.width = Math.max(1, Math.round(foto.naturalWidth * scala));
+  tela.height = Math.max(1, Math.round(foto.naturalHeight * scala));
   const ctx = tela.getContext("2d");
   // Il JPEG non ha trasparenza: senza fondo bianco, le foto ritagliate diventano nere.
   ctx.fillStyle = "#fff";
@@ -213,8 +223,8 @@ async function invia(testo, file, foto) {
   if (lavoro || (!file && !foto && !testo.trim())) return;
   schermo(false);
   let arrivata = false;
-  const storia = r.messaggi.filter((m) => !m.esterno).slice(-8).map((m) => ({ da: m.da, testo: m.testo.slice(0, 1500) }));
-  r.messaggi.push({ da: "utente", testo: file ? t("Importa {file}", { file: file.name }) : foto ? `${t("Foto: {file}", { file: foto.name })}\n${testo.trim()}`.trim() : testo.trim() });
+  const storia = r.messaggi.filter((m) => !m.esterno).map((m) => ({ da: m.da, testo: (m.detto ?? m.testo).slice(0, 1500) })).filter((m) => m.testo).slice(-8);
+  r.messaggi.push({ da: "utente", testo: file ? t("Importa {file}", { file: file.name }) : foto ? `${t("Foto: {file}", { file: foto.name })}\n${testo.trim()}`.trim() : testo.trim(), ...(foto && { detto: testo.trim() }) });
   $("#msg").value = "";
   conversazione();
   try {
@@ -228,7 +238,7 @@ async function invia(testo, file, foto) {
     });
     if (file) d.risposta = { azione: "cerca", testo: t("Ho letto il file."), criteri: { ...r.criteri, paese: "IT" } };
     arrivata = true;
-    await ricevi(d);
+    await ricevi(d, Boolean(foto));
   } catch (e) {
     if (!arrivata) { r.messaggi.pop(); $("#msg").value = file ? "" : testo; }
     aggiorna(false);

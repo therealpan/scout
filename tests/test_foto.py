@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from test_accesso import cliente, entra
 
-from app import foto, modello_ai
+from app import foto, modello_ai, rete, ricerca, web
 from app.archivio import ArchivioFile
 from app.chat_foto import rispondi_a_foto
 from app.foto import Lettura
@@ -84,6 +84,17 @@ def test_la_foto_apre_la_ricerca_e_il_testo_la_completa() -> None:
     assert rispondi_a_foto(Lettura(), "", Impostazioni()).azione == "nessuna"
 
 
+def test_la_didascalia_non_cancella_il_prodotto_della_foto() -> None:
+    r = rispondi_a_foto(Lettura("caffè"), "nuova ricerca, importatori in Francia", Impostazioni())
+    assert (r.azione, r.criteri.prodotto, r.criteri.paese) == ("cerca", "caffè", "FR")
+
+
+def test_il_codice_letto_resta_quando_si_sceglie_tra_due_paesi() -> None:
+    acero = Lettura("sciroppo d'acero", "170220")
+    r = rispondi_a_foto(acero, "importatori in Canada e Regno Unito", Impostazioni())
+    assert (r.in_sospeso, r.criteri.paese, r.criteri.hs) == (True, "", "170220")
+
+
 def manda(c: TestClient, contenuto: bytes = JPEG, testo: str = "") -> httpx.Response:
     return c.post("/scout/api/foto", files={"file": ("f.jpg", contenuto)}, data={"testo": testo})
 
@@ -105,3 +116,28 @@ def test_rotta_della_foto(
     assert not any(JPEG in f.read_bytes() for f in deposito.cartella.rglob("*") if f.is_file())
     modello_finto(monkeypatch, None)
     assert manda(cliente).status_code == 503
+
+
+def test_foto_e_ricerca_si_dividono_lo_stesso_tempo(
+    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La lettura lenta di una foto accorcia la ricerca: insieme restano sotto i 300 secondi."""
+    entra(cliente, "admin")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "chiave")
+    ora = [1000.0]
+    monkeypatch.setattr(rete.time, "monotonic", lambda: ora[0])
+    resta: list[float] = []
+
+    def lenta(*_: object) -> Lettura:
+        ora[0] += 60
+        return Lettura("caffè")
+
+    def finta(*_: object) -> ricerca.Risultato:
+        resta.append(rete.tempo_rimasto())
+        return ricerca.Risultato()
+
+    monkeypatch.setattr(foto, "leggi", lenta)
+    monkeypatch.setattr(web, "_cerca", finta)
+    modello_finto(monkeypatch, None)
+    assert manda(cliente, testo="importatori nel Regno Unito").status_code == 200
+    assert resta == [web.SECONDI_RICHIESTA - 60]

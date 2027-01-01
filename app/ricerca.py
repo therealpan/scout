@@ -309,13 +309,14 @@ def cerca(
                 valore=nome_paese(r.criteri.paese),
             )
         )
-    fine = time.monotonic() + SECONDI
+    limite = time.monotonic() + tempo_rimasto()
+    fine = min(time.monotonic() + SECONDI, limite)
     ripiego = {"gleif": scelte.pop("gleif")} if _lei_in_coda(r.criteri, scelte) else {}
     esiti = _consulta(scelte, fine, nomi)
     if ripiego and _quante(esiti) < POCHE:
         esiti += _consulta(ripiego, fine, nomi)
     if not any(e.righe for e in esiti) and r.imp.attiva("exa") and chiave("exa"):
-        esiti.append(_prova("exa", lambda: territorio.cerca_exa(r), fine + 30, nomi))
+        esiti.append(_prova("exa", lambda: territorio.cerca_exa(r), min(fine + 30, limite), nomi))
     for e in esiti:
         if e.passo:
             risultato.passi.append((nomi.get(e.fonte, e.fonte), e.passo))

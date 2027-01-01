@@ -345,6 +345,7 @@ export default {
   "«{fonte}» è utile ma non subito. {messaggio} L’ho messa tra le fonti da integrare.": "“{fonte}” is useful but not right away. {messaggio} I put it among the sources to integrate.",
   "«{nome}» è in lista perché {fonte} la indica come «{attivita}».": "“{nome}” is in the list because {fonte} describes it as “{attivita}”.",
   "«{nome}» è in lista perché {fonte} la indica.": "“{nome}” is in the list because {fonte} lists it.",
+  "La foto è troppo grande. Riducila e riprova.": "The photo is too large. Make it smaller and try again.",
   "Il browser non apre questa foto. Usa un file JPEG, PNG o WebP.": "The browser cannot open this photo. Use a JPEG, PNG or WebP file.",
   "Foto": "Photo",
   "Foto: {file}": "Photo: {file}",

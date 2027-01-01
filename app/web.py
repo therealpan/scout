@@ -8,6 +8,7 @@ import os
 import time
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import AbstractContextManager
 from functools import partial
 from typing import Annotated
 
@@ -44,6 +45,7 @@ from .lingua import da_tradurre, t
 from .mazzo import SERVIZI, Mazzo, chiavi_comuni, nel_filo, proprietario, usa
 from .modelli import FONTI, Criteri, Formato, Impostazioni, Impresa, nome_fonte
 from .prodotti import nome_paese
+from .rete import entro, tempo_rimasto
 
 PESO_RICHIESTA = 4_400_000
 TROPPO_GRANDE = da_tradurre(
@@ -51,7 +53,7 @@ TROPPO_GRANDE = da_tradurre(
 )
 IN_PRODUZIONE = os.getenv("VERCEL_ENV") == "production"
 OSPITI = {"lab.pallanca.net", "scout.pallanca.net"}
-SECONDI_RICERCA = 270  # sotto i 300 s della funzione, con margine per firmare e rispondere
+SECONDI_RICHIESTA = 270  # sotto i 300 s della funzione, con margine per firmare e rispondere
 OSPITI_PROVA = {"localhost", "127.0.0.1", "testserver", os.getenv("VERCEL_URL", "localhost")}
 
 app = FastAPI(title="Scout", docs_url=None, redoc_url=None, openapi_url=None)
@@ -265,9 +267,14 @@ class Salvato(BaseModel):
     avvisi: list[str]
 
 
+def _entro_la_funzione() -> AbstractContextManager[None]:
+    """Una sola scadenza per tutta la richiesta: foto, interpretazione e ricerca se la dividono."""
+    return entro(time.monotonic() + SECONDI_RICHIESTA)
+
+
 @rotte.post("/chat")
 def chat(m: Chat, chi: Chi, deposito: Deposito, imp: Imp, suo: Suo) -> dict[str, object]:
-    with usa(suo):
+    with usa(suo), _entro_la_funzione():
         return _conversa(m, chi, deposito, col_suo_modello(imp, suo))
 
 
@@ -302,7 +309,7 @@ def leggi_foto(
     inviata: Annotated[FotoInviata, Form()], chi: Chi, deposito: Deposito, imp: Imp, suo: Suo
 ) -> dict[str, object]:
     """Foto di un prodotto: il modello che vede propone il prodotto, la ricerca è quella di sempre."""
-    with usa(suo):
+    with usa(suo), _entro_la_funzione():
         if not foto.attiva(imp):
             raise Rifiutato(409, "Per leggere una foto serve il modello attivo.")
         contenuto = inviata.file.file.read()
@@ -326,7 +333,7 @@ class RichiestaRicerca(BaseModel):
 def cerca_imprese(
     dati: RichiestaRicerca, chi: Chi, deposito: Deposito, imp: Imp, suo: Suo
 ) -> dict[str, object]:
-    with usa(suo):
+    with usa(suo), _entro_la_funzione():
         return _esegui(dati.criteri, chi, deposito, col_suo_modello(imp, suo))
 
 
@@ -335,8 +342,8 @@ def _esegui(
 ) -> dict[str, object]:
     if chi == "guest":
         accesso.consuma_guest(deposito, imp, "ricerche")
-    # Fonti, giudizio e lettura dei siti stanno insieme sotto il limite della funzione (300 s).
-    fine = time.monotonic() + SECONDI_RICERCA
+    # Fonti, giudizio e lettura dei siti usano il tempo che resta alla richiesta.
+    fine = time.monotonic() + tempo_rimasto()
     trovato = _cerca(criteri, _per_utente(imp, chi), deposito)
     righe = pertinenza.valuta(criteri, trovato.righe, imp, deposito, fine)
     tolte = pertinenza.scartate(righe)

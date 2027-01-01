@@ -398,9 +398,16 @@ def completa_da_prodotto(c: Criteri) -> Criteri:
     )
 
 
+DA_CAPO = re.compile(
+    r"\b(?:nuova ricerca|ricominci\w+|da capo|new search|start over|from scratch)\b", re.IGNORECASE
+)
+
+
 def senza_mercato(c: Criteri) -> Criteri:
     """Prodotto e ruolo restano, il resto valeva solo per il paese precedente."""
-    return Criteri(prodotto=c.prodotto, ruolo=c.ruolo)
+    # Il codice doganale di un prodotto fuori elenco non si ricava altrove e vale in ogni paese.
+    hs = c.hs if c.prodotto and not in_elenco(c.prodotto) else ""
+    return Criteri(prodotto=c.prodotto, ruolo=c.ruolo, hs=hs)
 
 
 def _decadono(c: Criteri, campi: dict[str, object]) -> set[str]:
