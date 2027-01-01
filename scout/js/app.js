@@ -192,8 +192,14 @@ async function ricevi(d, daFoto = false) {
 /** Foto ridotta prima dell’invio: pesa meno e perde i dati nascosti, come il luogo dello scatto. */
 async function riduci(file) {
   const foto = new Image();
-  foto.src = URL.createObjectURL(file);
-  try { return await rimpicciolisci(foto); } finally { URL.revokeObjectURL(foto.src); foto.src = ""; }
+  // Indirizzo «data:» e non «blob:»: le regole di sicurezza della pagina ammettono solo il primo.
+  foto.src = await new Promise((fatto, no) => {
+    const lettore = new FileReader();
+    lettore.onload = () => fatto(lettore.result);
+    lettore.onerror = () => no(new Error(t("Il browser non apre questa foto. Usa un file JPEG, PNG o WebP.")));
+    lettore.readAsDataURL(file);
+  });
+  try { return await rimpicciolisci(foto); } finally { foto.src = ""; }
 }
 
 async function rimpicciolisci(foto) {
