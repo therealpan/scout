@@ -19,7 +19,7 @@ from .lingua import corrente, da_tradurre, t
 from .mazzo import chiave, nel_filo
 from .modelli import Criteri, Impostazioni, Impresa, nome_fonte
 from .modello_ai import chiedi, configurato
-from .prodotti import NACE, nome_breve, nome_paese, piano
+from .prodotti import NACE, in_elenco, nome_breve, nome_paese, piano
 from .rete import Lettore, NonRaggiungibile, entro
 from .sito import conferma, domini_probabili, leggi
 from .territorio import TettoGoogle, luogo_google
@@ -114,11 +114,13 @@ def richiesta(c: Criteri) -> str:
     ]
     if c.ruolo == "supplier":
         parti.append("(imprese che fabbricano o trasformano, non negozi)")
-    if c.ruolo == "buyer" and c.prodotto:
+    noto = in_elenco(c.prodotto)
+    if c.ruolo == "buyer" and c.prodotto and not (noto and noto.di_servizio):
         # Una torrefazione non rivende caffè crudo, ma lo compra: per chi lo esporta è un cliente.
         parti.append(
-            "(vanno bene anche le imprese che comprano questo prodotto per trasformarlo o usarlo nel "
-            "proprio lavoro, come le torrefazioni per il caffè)"
+            "(vanno bene anche le imprese che comprano questo prodotto come materia prima e vendono "
+            "quello che ne ricavano, come le torrefazioni per il caffè; non bar, ristoranti, alberghi "
+            "e chi lo serve o lo consuma soltanto)"
         )
     if c.nace in NACE:
         parti.append(f"(settore di riferimento NACE {c.nace}: {NACE[c.nace]})")

@@ -288,3 +288,6 @@ def test_chi_e_noto_solo_per_il_nome_esce_dalla_lista(
 def test_chi_trasforma_il_prodotto_e_un_cliente() -> None:
     assert "torrefazioni" in pertinenza.richiesta(Criteri(ruolo="buyer", prodotto="caffè"))
     assert "torrefazioni" not in pertinenza.richiesta(Criteri(ruolo="supplier", prodotto="caffè"))
+    # Chi cerca proprio i ristoranti come clienti non deve vederseli esclusi.
+    ristoranti = pertinenza.richiesta(Criteri(ruolo="buyer", prodotto="ristoranti italiani"))
+    assert "alberghi" not in ristoranti
