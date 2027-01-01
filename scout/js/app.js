@@ -9,6 +9,7 @@ import { disegna, inTabella, mostra, scheda, titolo, usaMappa, visibili } from "
 import { chiediLingua, locale, t, traduciPagina } from "./lingua.js";
 
 const LOTTO = 4;
+const LATO_FOTO = 1600;
 const FORMATI = { csv: "CSV", xlsx: "Excel", pdf: "PDF", json: "JSON" };
 const vuoti = { ricorrenti: false, con_sito: false, con_contatti: false, solo_verificate: false, cap: "", limite: 0, escludi: "", scartate: false };
 const vecchia = (righe) => (senzaControllo(righe) ? t(" Questa lista è stata fatta prima del controllo di pertinenza: scrivi «ripeti la ricerca» per rifarla con il controllo.") : "");
@@ -45,7 +46,7 @@ function conversazione() {
 function aggiorna(daCapo = true) { conversazione(); mostra(r, daCapo); comandi(); }
 
 function comandi() {
-  for (const id of ["submit", "upload", "nuova", "ricerche"]) $(`#${id}`).disabled = Boolean(lavoro);
+  for (const id of ["submit", "upload", "foto", "nuova", "ricerche"]) $(`#${id}`).disabled = Boolean(lavoro);
   $("#export").disabled = Boolean(lavoro) || !inTabella().length;
   $("#verifica").disabled = Boolean(lavoro) || !daVerificare().length;
 }
@@ -186,16 +187,39 @@ async function ricevi(d) {
   if (azione === "esporta") await esporta(formato);
 }
 
-async function invia(testo, file) {
-  if (lavoro || (!file && !testo.trim())) return;
+/** Foto ridotta prima dell’invio: pesa meno e perde i dati nascosti, come il luogo dello scatto. */
+async function riduci(file) {
+  const foto = await createImageBitmap(file).catch(() => { throw new Error(t("Il browser non apre questa foto. Usa un file JPEG, PNG o WebP.")); });
+  const scala = Math.min(1, LATO_FOTO / Math.max(foto.width, foto.height));
+  const tela = document.createElement("canvas");
+  tela.width = Math.max(1, Math.round(foto.width * scala));
+  tela.height = Math.max(1, Math.round(foto.height * scala));
+  const ctx = tela.getContext("2d");
+  // Il JPEG non ha trasparenza: senza fondo bianco, le foto ritagliate diventano nere.
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, tela.width, tela.height);
+  ctx.drawImage(foto, 0, 0, tela.width, tela.height);
+  return new Promise((fatto) => { tela.toBlob(fatto, "image/jpeg", 0.85); });
+}
+
+async function mandaFoto(foto, testo, segnale) {
+  const modulo = new FormData();
+  modulo.append("file", await riduci(foto), "foto.jpg");
+  modulo.append("testo", testo.trim());
+  return json("foto", modulo, { segnale });
+}
+
+async function invia(testo, file, foto) {
+  if (lavoro || (!file && !foto && !testo.trim())) return;
   schermo(false);
   let arrivata = false;
   const storia = r.messaggi.filter((m) => !m.esterno).slice(-8).map((m) => ({ da: m.da, testo: m.testo.slice(0, 1500) }));
-  r.messaggi.push({ da: "utente", testo: file ? t("Importa {file}", { file: file.name }) : testo.trim() });
+  r.messaggi.push({ da: "utente", testo: file ? t("Importa {file}", { file: file.name }) : foto ? `${t("Foto: {file}", { file: foto.name })}\n${testo.trim()}`.trim() : testo.trim() });
   $("#msg").value = "";
   conversazione();
   try {
-    const d = await durante(file ? t("Leggo il file") : t("Consulto le fonti"), "searching", (segnale) => {
+    const d = await durante(file ? t("Leggo il file") : foto ? t("Guardo la foto") : t("Consulto le fonti"), "searching", (segnale) => {
+      if (foto) return mandaFoto(foto, testo, segnale);
       if (!file) return json("chat", { testo, criteri: { ...vuoti, ...r.criteri }, imprese: r.righe.length, sospeso: r.sospeso ?? null, storia }, { segnale });
       const modulo = new FormData();
       modulo.append("file", file);
@@ -243,12 +267,14 @@ $("#send").onsubmit = (e) => { e.preventDefault(); invia($("#msg").value); };
 $("#msg").onkeydown = (e) => { if (!e.isComposing && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#send").requestSubmit(); } };
 $("#upload").onclick = () => $("#file").click();
 $("#file").onchange = (e) => { const f = e.target.files[0]; if (f) invia("", f); e.target.value = ""; };
+$("#foto").onclick = () => $("#immagine").click();
+$("#immagine").onchange = (e) => { const f = e.target.files[0]; if (f) invia($("#msg").value, null, f); e.target.value = ""; };
 $("#nuova").onclick = () => { r = nuova(); schermo(false); aggiorna(); $("#msg").focus(); };
 $("#export").onclick = () => { schermo(false); dico(t("In quale formato vuoi la lista?"), { formati: true }); conversazione(); };
 $("#verifica").onclick = () => { schermo(false); verificaEChiedi(Infinity); };
 $("#ricerche").onclick = apriRicerche;
 $("#fonti").onclick = apriFonti;
-$("#impostazioni").onclick = () => apriImpostazioni(io.utente === "admin", async () => { io = await json("stato"); usaMappa(io.mappa); conversazione(); }).catch((e) => avvisa(e.message));
+$("#impostazioni").onclick = () => apriImpostazioni(io.utente === "admin", async () => { io = await json("stato"); usaMappa(io.mappa); $("#foto").hidden = !io.foto; conversazione(); }).catch((e) => avvisa(e.message));
 $("#close").onclick = chiudiPannello;
 $("#drawer").onclick = (e) => { if (e.target === $("#drawer")) chiudiPannello(); };
 $$("#mobile button").forEach((b, i) => { b.onclick = () => schermo(i === 1); });
@@ -288,6 +314,7 @@ async function entra() {
   $("#accesso").hidden = true;
   $("#strumento").hidden = false;
   $("#impostazioni").hidden = false;
+  $("#foto").hidden = !io.foto;
   document.body.classList.remove("attesa");
   aggiorna();
 }

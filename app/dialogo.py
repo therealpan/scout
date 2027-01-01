@@ -405,7 +405,7 @@ def _quale_paese(m: Messaggio, campi: dict[str, object], paesi: list[str], motor
     )
 
 
-def _componi(m: Messaggio, campi: dict[str, object], motore: str) -> Risposta:
+def componi(m: Messaggio, campi: dict[str, object], motore: str) -> Risposta:
     """Criteri completi e ricerca, oppure la domanda su ciò che manca."""
     nuovi = applica(m.base, campi)
     noto = in_elenco(nuovi.prodotto)
@@ -434,9 +434,10 @@ def _cambiati(c: Criteri, campi: dict[str, object]) -> dict[str, object]:
 
 
 def _col_modello(m: Messaggio, imp: Impostazioni, letti: dict[str, object]) -> Risposta | None:
+    motore = modello_ai.percorso(imp.modello)[1]
     proposti = _interroga_modello(m, imp, letti)
     if proposti.get("intento") == "altro" and not letti:
-        return _non_capito(m, imp.modello)
+        return _non_capito(m, motore)
     if not any(v for k, v in proposti.items() if k != "intento"):
         return None
     campi = _unisci(m, letti, proposti)
@@ -447,8 +448,8 @@ def _col_modello(m: Messaggio, imp: Impostazioni, letti: dict[str, object]) -> R
     if isinstance(altri, list) and "paese" not in letti:
         paesi = [str(campi["paese"]), *(str(p) for p in cast("list[object]", altri))]
         scritti = {k: v for k, v in campi.items() if k in letti or k in ("ruolo", "prodotto")}
-        return _quale_paese(m, scritti, paesi, imp.modello)
-    return _componi(m, campi, imp.modello)
+        return _quale_paese(m, scritti, paesi, motore)
+    return componi(m, campi, motore)
 
 
 def _escludi(m: Messaggio, nuove: str) -> Risposta:
@@ -495,4 +496,4 @@ def rispondi(m: Messaggio, imp: Impostazioni) -> Risposta:
         )
     if not lettura.campi:
         return _non_capito(m)
-    return _componi(m, lettura.campi, "regole")
+    return componi(m, lettura.campi, "regole")

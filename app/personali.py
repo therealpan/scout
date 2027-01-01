@@ -163,6 +163,11 @@ def _prova_di(servizio: str, valore: str) -> Richiesta | None:
         return Richiesta(
             "https://openrouter.ai/api/v1/key", intestazioni={"Authorization": f"Bearer {valore}"}
         )
+    if servizio == "nebius":
+        return Richiesta(
+            f"{modello_ai.BASI['nebius']}/models",
+            intestazioni={"Authorization": f"Bearer {valore}"},
+        )
     if servizio == "companies_house":
         credenziale = base64.b64encode(f"{valore}:".encode()).decode()
         return Richiesta(

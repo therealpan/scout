@@ -17,7 +17,6 @@ from .archivio import Archivio, aggiorna
 from .catalogo import CAMPI, Fonte
 from .json_sicuro import Json, intero, lista, nodo, testo
 from .lingua import t
-from .mazzo import chiave
 from .modelli import Criteri, Impostazioni, Impresa
 from .prodotti import nome_paese
 from .registri import REGISTRI
@@ -127,7 +126,7 @@ def serve(archivio: Archivio, criteri: Criteri, imp: Impostazioni) -> bool:
     paese = criteri.paese
     if not paese or paese in COPERTI or not criteri.termine:
         return False
-    if not (imp.modello_attivo and chiave("openrouter")):
+    if not (imp.modello_attivo and modello_ai.configurato()):
         return False
     if catalogo.attive(archivio, paese):
         return False

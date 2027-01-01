@@ -16,7 +16,8 @@ Live instance: [scout.pallanca.net](https://scout.pallanca.net) (login required)
 
 ## What it does
 
-1. **Understands the request.** A small language model (through OpenRouter) turns the sentence into structured criteria: country, area, role (buyer or supplier), product and official activity codes (NACE, NAF). Without a model key, rules do the same job with less flexibility.
+1. **Understands the request.** A language model (NVIDIA Nemotron on Nebius Token Factory, or a model on OpenRouter) turns the sentence into structured criteria: country, area, role (buyer or supplier), product and official activity codes (NACE, NAF). Without a model key, rules do the same job with less flexibility.
+   You can also start from a **photo of a product or its label**: see [Search from a photo](#search-from-a-photo).
 2. **Finds companies in official sources.** National business registers, customs data and open data (see [Coverage](#coverage)). For countries without an integrated register, Scout looks for official open data, tests it and proposes it as a new source.
 3. **Checks relevance per company.** Each candidate is judged against the intent of the request. For doubtful cases Scout reads the company website before it answers.
 4. **Enriches and exports.** Website, social profiles and map; export to CSV, XLSX, PDF or JSON.
@@ -42,6 +43,19 @@ flowchart LR
 ```
 
 Scout keeps the request volume low (cache, backoff, official APIs) so that sources are not overloaded.
+
+## Search from a photo
+
+Take a photo of a product, and Scout looks for the companies that could buy it or make it.
+
+1. The browser reduces the photo to 1600 pixels and removes its hidden data, such as the location.
+2. **NVIDIA Nemotron 3.5 Super VL**, called directly on **Nebius Token Factory**, proposes the product, its customs code (HS) and the brand.
+3. Scout validates the proposal against its own lists. A product or code that fails the check is discarded.
+4. You give the country and say if you need buyers or suppliers, in the same message or in the next one. The search then uses the official registers, as always.
+
+Scout does not store the photo. This function needs `NEBIUS_API_KEY`; without the key, the button does not appear.
+
+With `NEBIUS_API_KEY` and no `OPENROUTER_API_KEY`, every model call goes to Nebius Token Factory: request, relevance check and discovery of new sources ([decision record](docs/decisioni/0006-nebius-e-foto.md)).
 
 ## Coverage
 
@@ -96,7 +110,8 @@ Scout answers on `http://localhost:8710/scout`. Create the password hashes with 
 |---|---|---|
 | `SCOUT_ADMIN_HASH`, `SCOUT_GUEST_HASH` | Passwords of the two accounts, scrypt hash only | Yes |
 | `SCOUT_SEGRETO` | Signs sessions and rows, encrypts personal keys. At least 32 characters | Yes |
-| `OPENROUTER_API_KEY` | Language model | No |
+| `OPENROUTER_API_KEY` | Language model, through OpenRouter | No |
+| `NEBIUS_API_KEY` | Language model and product photos, on Nebius Token Factory | No |
 | `COMPANIES_HOUSE_API_KEY` | UK register | No |
 | `GOOGLE_MAPS_API_KEY` | Google Places | No |
 | `SCOUT_MAPPA_CHIAVE` | Map in the company card (Maps Embed API, restricted to your domain) | No |

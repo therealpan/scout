@@ -345,4 +345,10 @@ export default {
   "«{fonte}» è utile ma non subito. {messaggio} L’ho messa tra le fonti da integrare.": "“{fonte}” is useful but not right away. {messaggio} I put it among the sources to integrate.",
   "«{nome}» è in lista perché {fonte} la indica come «{attivita}».": "“{nome}” is in the list because {fonte} describes it as “{attivita}”.",
   "«{nome}» è in lista perché {fonte} la indica.": "“{nome}” is in the list because {fonte} lists it.",
+  "Il browser non apre questa foto. Usa un file JPEG, PNG o WebP.": "The browser cannot open this photo. Use a JPEG, PNG or WebP file.",
+  "Foto": "Photo",
+  "Foto: {file}": "Photo: {file}",
+  "Guardo la foto": "Looking at the photo",
+  "Cerca a partire dalla foto di un prodotto": "Search from the photo of a product",
+  "Legge le foto dei prodotti e interpreta le richieste con i modelli Nemotron.": "Reads product photos and interprets your requests with Nemotron models.",
 };

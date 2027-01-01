@@ -9,7 +9,7 @@ from app.fonti_base import Esito, Ricerca
 from app.interprete import leggi
 from app.mazzo import Mazzo, usa
 from app.modelli import FONTI, Criteri, Impostazioni, Impresa
-from app.modello_ai import _valida  # pyright: ignore[reportPrivateUsage]
+from app.modello_ai import valida
 from app.rete import NonRaggiungibile, Richiesta
 from app.zone_it import zona
 
@@ -246,8 +246,8 @@ def test_token_infocamere_scaduto_non_ferma_la_verifica(
 
 def test_varianti_solo_per_l_italia() -> None:
     proposta = {"paese": "IT", "varianti": "Mobili, mobilificio; arredo <b> x"}
-    assert _valida(proposta)["varianti"] == "mobili mobilificio arredo"
-    assert "varianti" not in _valida(proposta | {"paese": "FR"})
+    assert valida(proposta)["varianti"] == "mobili mobilificio arredo"
+    assert "varianti" not in valida(proposta | {"paese": "FR"})
 
 
 def test_sedi_diverse_non_si_fondono() -> None:

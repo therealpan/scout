@@ -19,19 +19,21 @@ from pydantic import BaseModel, Field, StringConstraints, ValidationError
 from . import (
     accesso,
     catalogo,
+    chat_foto,
     dialogo,
     esporta,
+    foto,
     google_scheda,
     hvd,
     lingua,
     modello_ai,
-    personali,
     pertinenza,
     ricerca,
     scoperta,
     territorio,
     verifica,
     web_fonti,
+    web_personali,
 )
 from .accesso import Rifiutato, Utente
 from .archivio import Archivio, ArchivioNonDisponibile, Conflitto, aggiorna
@@ -173,7 +175,7 @@ def salute(deposito: Deposito, imp: Imp) -> dict[str, bool]:
     """Controllo pubblico: archivio, account e modello funzionanti. Nessun dato."""
     attivo = ""
     comune = Mazzo(comuni=chiavi_comuni())
-    if imp.modello_attivo and comune.comuni.get("openrouter"):
+    if imp.modello_attivo and comune.comuni.keys() & modello_ai.BASI.keys():
         # La versione pubblicata fa parte della chiave: ogni pubblicazione si prova da capo.
         attivo = f"{imp.modello}@{os.getenv('VERCEL_DEPLOYMENT_ID', '')}"
     with usa(comune):
@@ -193,9 +195,12 @@ def salute(deposito: Deposito, imp: Imp) -> dict[str, bool]:
 
 
 @rotte.get("/stato")
-def stato(chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
+def stato(chi: Chi, deposito: Deposito, imp: Imp, suo: Suo) -> dict[str, object]:
+    with usa(suo):
+        legge_foto = foto.attiva(imp)
     base: dict[str, object] = {
         "utente": chi,
+        "foto": legge_foto,
         "formati": imp.formati,
         "verifica_auto": imp.verifica_auto,
         "fonti": [nome_fonte(codice) for codice in FONTI if imp.attiva(codice)],
@@ -269,7 +274,13 @@ def chat(m: Chat, chi: Chi, deposito: Deposito, imp: Imp, suo: Suo) -> dict[str,
 def _conversa(m: Chat, chi: Utente, deposito: Archivio, imp: Impostazioni) -> dict[str, object]:
     if chi == "guest":
         accesso.consuma_guest(deposito, imp, "messaggi")
-    risposta = dialogo.rispondi(m, imp)
+    return _prosegui(dialogo.rispondi(m, imp), chi, deposito, imp)
+
+
+def _prosegui(
+    risposta: dialogo.Risposta, chi: Utente, deposito: Archivio, imp: Impostazioni
+) -> dict[str, object]:
+    """La risposta e, quando i criteri bastano, le imprese trovate."""
     esito: dict[str, object] = {"risposta": risposta.model_dump()}
     if risposta.azione != "cerca":
         return esito
@@ -279,6 +290,32 @@ def _conversa(m: Chat, chi: Utente, deposito: Archivio, imp: Impostazioni) -> di
         paese = risposta.criteri.paese
         return esito | {"scoperta": {"paese": paese, "nome": nome_paese(paese)}}
     return esito | _esegui(risposta.criteri, chi, deposito, imp)
+
+
+class FotoInviata(BaseModel):
+    file: UploadFile
+    testo: Annotated[str, StringConstraints(max_length=1500, strip_whitespace=True)] = ""
+
+
+@rotte.post("/foto")
+def leggi_foto(
+    inviata: Annotated[FotoInviata, Form()], chi: Chi, deposito: Deposito, imp: Imp, suo: Suo
+) -> dict[str, object]:
+    """Foto di un prodotto: il modello che vede propone il prodotto, la ricerca è quella di sempre."""
+    with usa(suo):
+        if not foto.attiva(imp):
+            raise Rifiutato(409, "Per leggere una foto serve la chiave Nebius.")
+        contenuto = inviata.file.file.read()
+        if not foto.formato(contenuto):
+            raise Rifiutato(422, "Carica una foto JPEG, PNG o WebP.")
+        if chi == "guest":
+            accesso.consuma_guest(deposito, imp, "messaggi")
+        letta = foto.leggi(contenuto)
+        if letta is None:
+            raise Rifiutato(503, "Il modello non ha letto la foto. Riprova tra poco.")
+        imp = col_suo_modello(imp, suo)
+        risposta = chat_foto.rispondi_a_foto(letta, inviata.testo, imp)
+        return _prosegui(risposta, chi, deposito, imp)
 
 
 class RichiestaRicerca(BaseModel):
@@ -403,54 +440,6 @@ def scarica(dati: Esportazione, chi: Chi, deposito: Deposito, imp: Imp) -> Respo
     )
 
 
-@rotte.get("/personali")
-def leggi_personali(chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
-    return personali.scheda(deposito, chi, imp)
-
-
-@rotte.put("/personali")
-def salva_personali(
-    nuovo: personali.Profilo, chi: Chi, deposito: Deposito, imp: Imp
-) -> dict[str, object]:
-    suo = personali.mazzo_di(deposito, chi, imp)
-    if nuovo.modello and not personali.modello_ammesso(suo, nuovo.modello):
-        raise Rifiutato(422, "Con la chiave comune scegli uno dei modelli in elenco.")
-    personali.salva_profilo(deposito, chi, nuovo)
-    return personali.scheda(deposito, chi, imp)
-
-
-def servizio_noto(servizio: str) -> str:
-    if servizio not in SERVIZI:
-        raise Rifiutato(404, "Servizio sconosciuto.")
-    return servizio
-
-
-Servizio = Annotated[str, Depends(servizio_noto)]
-
-
-@rotte.put("/personali/chiavi/{servizio}")
-def salva_chiave(
-    servizio: Servizio, nuova: personali.NuovaChiave, chi: Chi, deposito: Deposito, imp: Imp
-) -> dict[str, object]:
-    if personali.condiviso(chi):
-        raise Rifiutato(
-            403, "L'account guest è condiviso: usa le chiavi comuni e non ne salva di proprie."
-        )
-    # Prima la prova: un refuso non cancella la chiave che funziona.
-    esito, frase = personali.prova_chiave(servizio, nuova.valore)
-    if esito != "rifiutata":
-        personali.salva_chiave(deposito, chi, servizio, nuova.valore)
-    return personali.scheda(deposito, chi, imp) | {"esito": esito, "messaggio": frase}
-
-
-@rotte.delete("/personali/chiavi/{servizio}")
-def elimina_chiave(servizio: Servizio, chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
-    if personali.condiviso(chi):
-        raise Rifiutato(403, "L'account guest è condiviso e non ha chiavi proprie.")
-    personali.elimina_chiave(deposito, chi, servizio)
-    return personali.scheda(deposito, chi, imp)
-
-
 class SchedaGoogle(BaseModel):
     impresa: Impresa
 
@@ -498,3 +487,4 @@ def azzera(deposito: Deposito) -> dict[str, object]:
 
 app.include_router(rotte)
 app.include_router(web_fonti.rotte)
+app.include_router(web_personali.rotte)

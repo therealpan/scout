@@ -14,7 +14,7 @@ from app.archivio import ArchivioFile
 PASSWORD = {"admin": "prova-admin-1234", "guest": "prova-guest-1234"}
 HASH = {utente: accesso.cifra(p) for utente, p in PASSWORD.items()}
 CHIAVI = (
-    "OPENROUTER_API_KEY COMPANIES_HOUSE_API_KEY GOOGLE_MAPS_API_KEY HVD_TOKEN EXA_API_KEY "
+    "OPENROUTER_API_KEY NEBIUS_API_KEY COMPANIES_HOUSE_API_KEY GOOGLE_MAPS_API_KEY HVD_TOKEN EXA_API_KEY "
     "BLOB_READ_WRITE_TOKEN VERCEL_ENV"
 )
 
