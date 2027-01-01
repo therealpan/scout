@@ -189,3 +189,16 @@ def test_farmaceutiche_comprendono_i_principi_attivi() -> None:
     assert "codice NACE 21.20 e 21.10" in ricerca._come_ampliare(c)  # pyright: ignore[reportPrivateUsage]
     altro = c.model_copy(update={"prodotto": "", "nace": "21.20"})
     assert [i.nome for i in hvd.filtra(imprese, altro)] == ["Preparati"]
+
+
+@pytest.mark.parametrize(
+    ("frase", "nace"),
+    [
+        ("Negozi di alimentari a Parma", "47.11"),
+        ("grocery shops in Parma", "47.11"),
+        ("grossisti di prodotti alimentari a Parma", "46.39"),
+        ("produttori di alimentari a Parma", "10.89"),
+    ],
+)
+def test_i_negozi_di_alimentari_hanno_il_codice_del_dettaglio(frase: str, nace: str) -> None:
+    assert rispondi(Messaggio(testo=frase), IMP).criteri.nace == nace

@@ -21,7 +21,7 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
-from app import dialogo, lingua, web  # noqa: E402
+from app import dialogo, lingua, territorio, web  # noqa: E402
 from app.archivio import ArchivioFile  # noqa: E402
 from app.mazzo import Mazzo, chiavi_comuni, usa  # noqa: E402
 from app.modelli import Criteri, Impostazioni  # noqa: E402
@@ -37,6 +37,11 @@ NODE = shutil.which("node") or "node"
 INCERTE_MIN, INCERTE_MAX = 5, 0.3
 TEMPI: list[float] = []  # secondi di ogni ricerca, dalla domanda alla lista giudicata
 CAMPI = ("ruolo", "paese", "prodotto", "luogo", "nace", "osm", "escludi", "con_sito", "scartate")
+
+# Un solo conto Google per tutte le prove su questo computer: gli archivi temporanei ripartono da zero.
+CONTO = ArchivioFile(Path.home() / ".cache" / "scout-collaudo")
+_prenota = territorio.prenota_google
+territorio.prenota_google = lambda _archivio, tetto, voce="": _prenota(CONTO, tetto, voce)
 
 
 def carica_chiavi() -> None:
@@ -243,6 +248,11 @@ def main() -> int:
         )
         for d in difetti:
             print("     ", d, flush=True)
+        if google and territorio.uso_google(CONTO) >= imp.google_tetto_mese:
+            # Senza Google l'esito non vale: la batteria non può risultare pulita.
+            print("Tetto mensile di Google raggiunto: batteria interrotta.", flush=True)
+            google = False
+            break
         giri = f"{len(caso['turni'])} ({'ricerca' if len(caso['turni']) == 1 else 'ricerca e seguiti'}), prima risposta pulita: {prima}"
         celle = [caso["caso"], caso["atteso"], "<br>".join(ottenuti), giri, esito]
         (noti_md if caso.get("noto") else righe_md).append(

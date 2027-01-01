@@ -97,7 +97,7 @@ def test_la_risposta_dell_utente_prevale(
 
 
 def test_risposta_del_modello_incoerente() -> None:
-    valida = modello_ai._valida  # pyright: ignore[reportPrivateUsage]
+    valida = modello_ai.valida
     assert "altri_paesi" not in valida({"paese": "XX", "prodotto": "XX", "altri_paesi": "FR"})
     assert valida({"luogo": "Lione, Francia"}) == {"luogo": "Lione"}
     assert valida({"luogo": ""}) == {"luogo": ""}

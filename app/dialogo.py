@@ -10,6 +10,7 @@ from . import modello_ai
 from .interprete import (
     CITTA,
     CON_DOGANE,
+    DA_CAPO,
     FILTRI,
     RICERCA,
     applica,
@@ -224,7 +225,9 @@ def _manca(c: Criteri) -> tuple[str, list[str]] | None:
         prodotti = ["caffè", "vino", "pasta", "cioccolato"]
         return t("Per quale prodotto o settore?"), [nome_prodotto(p).capitalize() for p in prodotti]
     if not c.paese:
-        return t("In quale paese le cerchi?"), [nome_paese(p) for p in ("GB", "FR", "DE", "SG")]
+        return t("In quale paese cerchi le imprese?"), [
+            nome_paese(p) for p in ("GB", "FR", "DE", "SG")
+        ]
     if not c.ruolo:
         return t("Cerchi clienti o fornitori?"), [t("Importatori e distributori"), t("Produttori")]
     if c.prodotto and not in_elenco(c.prodotto) and not _cercabile(c):
@@ -405,7 +408,7 @@ def _quale_paese(m: Messaggio, campi: dict[str, object], paesi: list[str], motor
     )
 
 
-def _componi(m: Messaggio, campi: dict[str, object], motore: str) -> Risposta:
+def componi(m: Messaggio, campi: dict[str, object], motore: str) -> Risposta:
     """Criteri completi e ricerca, oppure la domanda su ciò che manca."""
     nuovi = applica(m.base, campi)
     noto = in_elenco(nuovi.prodotto)
@@ -448,7 +451,7 @@ def _col_modello(m: Messaggio, imp: Impostazioni, letti: dict[str, object]) -> R
         paesi = [str(campi["paese"]), *(str(p) for p in cast("list[object]", altri))]
         scritti = {k: v for k, v in campi.items() if k in letti or k in ("ruolo", "prodotto")}
         return _quale_paese(m, scritti, paesi, imp.modello)
-    return _componi(m, campi, imp.modello)
+    return componi(m, campi, imp.modello)
 
 
 def _escludi(m: Messaggio, nuove: str) -> Risposta:
@@ -463,11 +466,9 @@ def _escludi(m: Messaggio, nuove: str) -> Risposta:
 
 
 def rispondi(m: Messaggio, imp: Impostazioni) -> Risposta:
-    s = piano(m.testo).replace("\u2019", "'")
-    if re.search(
-        r"\b(?:nuova ricerca|ricominci\w+|da capo|new search|start over|from scratch)\b", s
-    ):
+    if DA_CAPO.search(piano(m.testo)):
         m = m.model_copy(update={"criteri": Criteri(), "sospeso": None, "storia": [], "imprese": 0})
+    s = piano(m.testo).replace("\u2019", "'")
     comando = _generale(m, s, imp) or (_sulla_lista(m, s) if m.imprese else None)
     if comando:
         return comando
@@ -495,4 +496,4 @@ def rispondi(m: Messaggio, imp: Impostazioni) -> Risposta:
         )
     if not lettura.campi:
         return _non_capito(m)
-    return _componi(m, lettura.campi, "regole")
+    return componi(m, lettura.campi, "regole")

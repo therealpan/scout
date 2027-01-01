@@ -9,6 +9,8 @@ import { disegna, inTabella, mostra, scheda, titolo, usaMappa, visibili } from "
 import { chiediLingua, locale, t, traduciPagina } from "./lingua.js";
 
 const LOTTO = 4;
+const LATO_FOTO = 1600;
+const PIXEL_FOTO = 60_000_000;
 const FORMATI = { csv: "CSV", xlsx: "Excel", pdf: "PDF", json: "JSON" };
 const vuoti = { ricorrenti: false, con_sito: false, con_contatti: false, solo_verificate: false, cap: "", limite: 0, escludi: "", scartate: false };
 const vecchia = (righe) => (senzaControllo(righe) ? t(" Questa lista è stata fatta prima del controllo di pertinenza: scrivi «ripeti la ricerca» per rifarla con il controllo.") : "");
@@ -45,7 +47,7 @@ function conversazione() {
 function aggiorna(daCapo = true) { conversazione(); mostra(r, daCapo); comandi(); }
 
 function comandi() {
-  for (const id of ["submit", "upload", "nuova", "ricerche"]) $(`#${id}`).disabled = Boolean(lavoro);
+  for (const id of ["submit", "upload", "foto", "nuova", "ricerche"]) $(`#${id}`).disabled = Boolean(lavoro);
   $("#export").disabled = Boolean(lavoro) || !inTabella().length;
   $("#verifica").disabled = Boolean(lavoro) || !daVerificare().length;
 }
@@ -170,11 +172,12 @@ async function scopriECerca(paese, criteri) {
   return durante(t("Consulto le fonti"), "searching", (segnale) => json("ricerca", { criteri }, { segnale }));
 }
 
-async function ricevi(d) {
+async function ricevi(d, daFoto = false) {
   const { azione, testo, suggerimenti, criteri, formato, in_sospeso } = d.risposta;
   // Una domanda in attesa resta valida finché la ricerca parte o la lista cambia.
-  if (in_sospeso) r.sospeso = criteri; else if (["cerca", "filtra", "annulla"].includes(azione)) r.sospeso = null;
-  dico(testo, { suggerimenti });
+  if (in_sospeso) r.sospeso = criteri; else if (daFoto || ["cerca", "filtra", "annulla"].includes(azione)) r.sospeso = null;
+  // Prodotto e marca letti da una foto vengono da fuori, come i nomi delle fonti.
+  dico(testo, { suggerimenti, esterno: daFoto });
   if (d.scoperta) Object.assign(d, await scopriECerca(d.scoperta, criteri));
   if (azione === "cerca") { io.rimaste = Math.max(0, io.rimaste - 1); nuovaLista(d, criteri); }
   else if (AZIONI[azione]) AZIONI[azione](d);
@@ -186,16 +189,53 @@ async function ricevi(d) {
   if (azione === "esporta") await esporta(formato);
 }
 
-async function invia(testo, file) {
-  if (lavoro || (!file && !testo.trim())) return;
+/** Foto ridotta prima dell’invio: pesa meno e perde i dati nascosti, come il luogo dello scatto. */
+async function riduci(file) {
+  const foto = new Image();
+  // Indirizzo «data:» e non «blob:»: le regole di sicurezza della pagina ammettono solo il primo.
+  foto.src = await new Promise((fatto, no) => {
+    const lettore = new FileReader();
+    lettore.onload = () => fatto(lettore.result);
+    lettore.onerror = () => no(new Error(t("Il browser non apre questa foto. Usa un file JPEG, PNG o WebP.")));
+    lettore.readAsDataURL(file);
+  });
+  try { return await rimpicciolisci(foto); } finally { foto.src = ""; }
+}
+
+async function rimpicciolisci(foto) {
+  // Qui si legge solo la misura: una foto enorme si rifiuta prima di aprirla in memoria.
+  await new Promise((fatto, no) => { foto.onload = fatto; foto.onerror = () => no(new Error(t("Il browser non apre questa foto. Usa un file JPEG, PNG o WebP."))); });
+  if (foto.naturalWidth * foto.naturalHeight > PIXEL_FOTO) throw new Error(t("La foto è troppo grande. Riducila e riprova."));
+  const scala = Math.min(1, LATO_FOTO / Math.max(foto.naturalWidth, foto.naturalHeight));
+  const tela = document.createElement("canvas");
+  tela.width = Math.max(1, Math.round(foto.naturalWidth * scala));
+  tela.height = Math.max(1, Math.round(foto.naturalHeight * scala));
+  const ctx = tela.getContext("2d");
+  // Il JPEG non ha trasparenza: senza fondo bianco, le foto ritagliate diventano nere.
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, tela.width, tela.height);
+  ctx.drawImage(foto, 0, 0, tela.width, tela.height);
+  return new Promise((fatto) => { tela.toBlob(fatto, "image/jpeg", 0.85); });
+}
+
+async function mandaFoto(foto, testo, segnale) {
+  const modulo = new FormData();
+  modulo.append("file", await riduci(foto), "foto.jpg");
+  modulo.append("testo", testo.trim());
+  return json("foto", modulo, { segnale });
+}
+
+async function invia(testo, file, foto) {
+  if (lavoro || (!file && !foto && !testo.trim())) return;
   schermo(false);
   let arrivata = false;
-  const storia = r.messaggi.filter((m) => !m.esterno).slice(-8).map((m) => ({ da: m.da, testo: m.testo.slice(0, 1500) }));
-  r.messaggi.push({ da: "utente", testo: file ? t("Importa {file}", { file: file.name }) : testo.trim() });
+  const storia = r.messaggi.filter((m) => !m.esterno).map((m) => ({ da: m.da, testo: (m.detto ?? m.testo).slice(0, 1500) })).filter((m) => m.testo).slice(-8);
+  r.messaggi.push({ da: "utente", testo: file ? t("Importa {file}", { file: file.name }) : foto ? `${t("Foto: {file}", { file: foto.name })}\n${testo.trim()}`.trim() : testo.trim(), ...(foto && { detto: testo.trim() }) });
   $("#msg").value = "";
   conversazione();
   try {
-    const d = await durante(file ? t("Leggo il file") : t("Consulto le fonti"), "searching", (segnale) => {
+    const d = await durante(file ? t("Leggo il file") : foto ? t("Guardo la foto") : t("Consulto le fonti"), "searching", (segnale) => {
+      if (foto) return mandaFoto(foto, testo, segnale);
       if (!file) return json("chat", { testo, criteri: { ...vuoti, ...r.criteri }, imprese: r.righe.length, sospeso: r.sospeso ?? null, storia }, { segnale });
       const modulo = new FormData();
       modulo.append("file", file);
@@ -204,7 +244,7 @@ async function invia(testo, file) {
     });
     if (file) d.risposta = { azione: "cerca", testo: t("Ho letto il file."), criteri: { ...r.criteri, paese: "IT" } };
     arrivata = true;
-    await ricevi(d);
+    await ricevi(d, Boolean(foto));
   } catch (e) {
     if (!arrivata) { r.messaggi.pop(); $("#msg").value = file ? "" : testo; }
     aggiorna(false);
@@ -243,12 +283,14 @@ $("#send").onsubmit = (e) => { e.preventDefault(); invia($("#msg").value); };
 $("#msg").onkeydown = (e) => { if (!e.isComposing && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#send").requestSubmit(); } };
 $("#upload").onclick = () => $("#file").click();
 $("#file").onchange = (e) => { const f = e.target.files[0]; if (f) invia("", f); e.target.value = ""; };
+$("#foto").onclick = () => $("#immagine").click();
+$("#immagine").onchange = (e) => { const f = e.target.files[0]; if (f) invia($("#msg").value, null, f); e.target.value = ""; };
 $("#nuova").onclick = () => { r = nuova(); schermo(false); aggiorna(); $("#msg").focus(); };
 $("#export").onclick = () => { schermo(false); dico(t("In quale formato vuoi la lista?"), { formati: true }); conversazione(); };
 $("#verifica").onclick = () => { schermo(false); verificaEChiedi(Infinity); };
 $("#ricerche").onclick = apriRicerche;
 $("#fonti").onclick = apriFonti;
-$("#impostazioni").onclick = () => apriImpostazioni(io.utente === "admin", async () => { io = await json("stato"); usaMappa(io.mappa); conversazione(); }).catch((e) => avvisa(e.message));
+$("#impostazioni").onclick = () => apriImpostazioni(io.utente === "admin", async () => { io = await json("stato"); usaMappa(io.mappa); $("#foto").hidden = !io.foto; conversazione(); }).catch((e) => avvisa(e.message));
 $("#close").onclick = chiudiPannello;
 $("#drawer").onclick = (e) => { if (e.target === $("#drawer")) chiudiPannello(); };
 $$("#mobile button").forEach((b, i) => { b.onclick = () => schermo(i === 1); });
@@ -288,6 +330,7 @@ async function entra() {
   $("#accesso").hidden = true;
   $("#strumento").hidden = false;
   $("#impostazioni").hidden = false;
+  $("#foto").hidden = !io.foto;
   document.body.classList.remove("attesa");
   aggiorna();
 }

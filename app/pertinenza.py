@@ -9,7 +9,7 @@ Il modello sceglie solo fra tre esiti e scrive un motivo breve: nessuna impresa 
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import repeat
 from typing import Literal
 
@@ -17,9 +17,9 @@ from .archivio import Archivio, ArchivioNonDisponibile
 from .json_sicuro import lista, nodo, testo
 from .lingua import corrente, da_tradurre, t
 from .mazzo import chiave, nel_filo
-from .modelli import Criteri, Impostazioni, Impresa
+from .modelli import Criteri, Impostazioni, Impresa, nome_fonte
 from .modello_ai import chiedi, configurato
-from .prodotti import NACE, nome_breve, nome_paese, piano
+from .prodotti import NACE, in_elenco, nome_breve, nome_paese, piano
 from .rete import Lettore, NonRaggiungibile, entro
 from .sito import conferma, domini_probabili, leggi
 from .territorio import TettoGoogle, luogo_google
@@ -37,6 +37,8 @@ TESTO_SITO = 700
 SITO_MIN = 2  # secondi: sotto, nessuna pagina arriva
 # Imprese dubbie senza sito per cui si chiede il sito a Google, per ricerca: resta nella quota gratuita.
 GOOGLE_PER_RICERCA = 20
+# Con almeno queste imprese pertinenti, quelle note solo per il nome escono dalla lista.
+PERTINENTI_MIN = 3
 MANCA = da_tradurre("giudizio non disponibile")
 NOME_DOMINIO = 5  # lettere minime di una parola del nome che, nel dominio, lo attribuisce
 FORME = {
@@ -112,6 +114,14 @@ def richiesta(c: Criteri) -> str:
     ]
     if c.ruolo == "supplier":
         parti.append("(imprese che fabbricano o trasformano, non negozi)")
+    noto = in_elenco(c.prodotto)
+    if c.ruolo == "buyer" and c.prodotto and not (noto and noto.di_servizio):
+        # Una torrefazione non rivende caffè crudo, ma lo compra: per chi lo esporta è un cliente.
+        parti.append(
+            "(vanno bene anche le imprese che comprano questo prodotto come materia prima e vendono "
+            "quello che ne ricavano, come le torrefazioni per il caffè; non bar, ristoranti, alberghi "
+            "e chi lo serve o lo consuma soltanto)"
+        )
     if c.nace in NACE:
         parti.append(f"(settore di riferimento NACE {c.nace}: {NACE[c.nace]})")
     if c.osm:
@@ -195,13 +205,17 @@ class Siti:
     archivio: Archivio
     scadenza: float
     con_google: set[int]
+    # Imprese di cui Google ha risposto di non conoscere né sito né categoria.
+    ignote: set[int] = field(default_factory=set[int])
 
 
-def _da_google(i: Impresa, s: Siti) -> tuple[str, str]:
+def _da_google(k: int, i: Impresa, s: Siti) -> tuple[str, str]:
     try:
         sito, _, tipo = luogo_google(s.archivio, s.imp.google_tetto_mese, i)
     except (TettoGoogle, NonRaggiungibile, ArchivioNonDisponibile):
         return "", ""
+    if not sito and not tipo:
+        s.ignote.add(k)
     return sito, tipo
 
 
@@ -222,7 +236,7 @@ def _indirizzi(indicato: str, i: Impresa) -> list[str]:
 
 def _testo_sito(k: int, i: Impresa, s: Siti) -> tuple[str, str]:
     """Testo che dice che cosa fa l'impresa, e da dove viene: il suo sito, altrimenti Google Maps."""
-    indicato, tipo = _da_google(i, s) if k in s.con_google and not i.sito else ("", "")
+    indicato, tipo = _da_google(k, i, s) if k in s.con_google and not i.sito else ("", "")
     indicato = i.sito or indicato
     nome = re.sub(r"[^a-z0-9]+", " ", nome_breve(i.nome)).strip()
     for url in _indirizzi(indicato, i):
@@ -263,7 +277,8 @@ def approfondisci(
         return righe
     google = imp.attiva("google") and bool(chiave("google"))
     senza = [k for k in dubbie if not righe[k].sito][:GOOGLE_PER_RICERCA] if google else []
-    letti = _siti(dubbie, righe, Siti(imp, archivio, scadenza, set(senza)))
+    siti = Siti(imp, archivio, scadenza, set(senza))
+    letti = _siti(dubbie, righe, siti)
     nuove = list(righe)
     lette = [(k, t, u) for k, (t, u) in zip(dubbie, letti, strict=True) if t]
     copie = [righe[k].model_copy(update={"descrizione": t}) for k, t, _ in lette]
@@ -277,7 +292,23 @@ def approfondisci(
         if not letto:
             motivo = t("sito non disponibile; {perche}", perche=righe[k].perche)[:120]
             nuove[k] = righe[k].model_copy(update={"perche": motivo})
-    return nuove
+    return _senza_prove(
+        nuove, {k for k, (x, _) in zip(dubbie, letti, strict=True) if not x and k in siti.ignote}
+    )
+
+
+def _senza_prove(righe: list[Impresa], ignote: set[int]) -> list[Impresa]:
+    """Tra le scartate chi è in lista solo per il nome: nessun sito, categoria o codice di attività."""
+    if sum(i.pertinenza == "pertinente" for i in righe) < PERTINENTI_MIN:
+        return righe
+    solo_nome = nome_fonte("gleif")
+    motivo = t("trovata solo per il nome, attività sconosciuta")
+    return [
+        i.model_copy(update={"pertinenza": "non_pertinente", "perche": motivo})
+        if k in ignote and i.pertinenza == "incerta" and i.registro == solo_nome and not i.nace
+        else i
+        for k, i in enumerate(righe)
+    ]
 
 
 def valuta(

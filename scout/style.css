@@ -27,7 +27,7 @@ details b{display:block;color:var(--ink)}
 #suggest{display:flex;flex-wrap:wrap;gap:7px;padding:9px 0 15px}#suggest button{border:1px solid #d5e0e9;border-radius:20px;background:#fbfcfe;text-align:left;font-size:12.5px;color:#36546c;font-weight:480;padding:6px 11px}#suggest button:hover{border-color:#90aabe;background:#edf5fa}
 form{padding:12px 12px 10px;border-radius:14px;border:1px solid #bdcbd7;box-shadow:0 3px 10px #2135490c}form:focus-within{border-color:#5b7c9a;box-shadow:0 0 0 3px #56799914}
 textarea{width:100%;border:0;resize:none;outline:0;max-height:135px;padding:2px 3px;display:block;margin-bottom:8px}::placeholder{color:#7d8c9f}
-#upload{padding:5px 6px;font-size:12.5px}#submit{background:var(--nav);color:white;width:34px;height:34px;border-radius:10px}#submit:hover,.primary:hover{background:#234a6d}#submit i svg{height:20px;width:20px;stroke-width:2}
+#upload,#foto{padding:5px 6px;font-size:12.5px}.allegati{display:flex;gap:4px}#submit{background:var(--nav);color:white;width:34px;height:34px;border-radius:10px}#submit:hover,.primary:hover{background:#234a6d}#submit i svg{height:20px;width:20px;stroke-width:2}
 #model{font-size:11.5px;color:var(--sub);justify-content:center;margin-top:11px;gap:6px}#model:before{content:"";background:#299677;border-radius:50%;width:6px;height:6px}
 #work{padding:30px clamp(22px,3vw,56px) 17px;overflow:auto;max-width:1510px;width:100%;margin:auto;height:100%}
 .over{font-size:11px;font-weight:650;letter-spacing:1.3px;line-height:17px;text-transform:uppercase;gap:8px;color:#587085}.over i svg{width:15px;height:15px}.over span{color:#8090a1;font-weight:500}

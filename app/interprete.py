@@ -388,6 +388,8 @@ def completa_da_prodotto(c: Criteri) -> Criteri:
     nace = p.nace_produzione if produce else p.nace_ingrosso
     if c.ruolo == "tutti" and p.osm and not ufficio:
         nace = ""
+    elif c.ruolo == "tutti" and p.nome == "prodotti alimentari":
+        nace = "47.11"  # «Negozi di alimentari»: con il codice dell'ingrosso sarebbero scartati.
     return c.model_copy(
         update={
             "hs": c.hs or (p.hs if c.ruolo == "buyer" and c.paese in CON_DOGANE else ""),
@@ -398,9 +400,16 @@ def completa_da_prodotto(c: Criteri) -> Criteri:
     )
 
 
+DA_CAPO = re.compile(
+    r"\b(?:nuova ricerca|ricominci\w+|da capo|new search|start over|from scratch)\b", re.IGNORECASE
+)
+
+
 def senza_mercato(c: Criteri) -> Criteri:
     """Prodotto e ruolo restano, il resto valeva solo per il paese precedente."""
-    return Criteri(prodotto=c.prodotto, ruolo=c.ruolo)
+    # Il codice doganale di un prodotto fuori elenco non si ricava altrove e vale in ogni paese.
+    hs = c.hs if c.prodotto and not in_elenco(c.prodotto) else ""
+    return Criteri(prodotto=c.prodotto, ruolo=c.ruolo, hs=hs)
 
 
 def _decadono(c: Criteri, campi: dict[str, object]) -> set[str]:

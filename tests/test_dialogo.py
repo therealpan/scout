@@ -119,7 +119,7 @@ def test_modello_non_esce_dagli_elenchi_chiusi() -> None:
         "paese": "ZZ", "ruolo": "capo", "prodotto": "<script>", "termine": "a b", "luogo": "x'];out",
         "hs6": "12", "nace": "4644", "osm": "highway=primary", "con_sito": True, "stato": "verificata",
     }  # fmt: skip
-    assert modello_ai._valida(dato) == {}  # pyright: ignore[reportPrivateUsage]
+    assert modello_ai.valida(dato) == {}
 
 
 def test_senza_chiave_il_modello_non_parte() -> None:
@@ -270,8 +270,8 @@ def test_modello_su_lista_aperta(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_codici_esistenti() -> None:
-    assert modello_ai._valida({"hs6": "000000", "nace": "99.99"}) == {}  # pyright: ignore[reportPrivateUsage]
-    assert modello_ai._valida({"hs6": "090121"}) == {"hs": "090121"}  # pyright: ignore[reportPrivateUsage]
+    assert modello_ai.valida({"hs6": "000000", "nace": "99.99"}) == {}
+    assert modello_ai.valida({"hs6": "090121"}) == {"hs": "090121"}
     for p in PRODOTTI:
         assert not p.hs or codice_valido("hs", p.hs), p.nome
         for n in (p.nace_produzione, p.nace_ingrosso):

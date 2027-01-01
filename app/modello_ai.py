@@ -5,6 +5,7 @@ import json
 import logging
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import cast
 
 import httpx
@@ -18,6 +19,7 @@ from .rete import firma_agente, tempo_rimasto
 from .territorio import CHIAVI_OSM, etichetta_osm_valida
 
 INDIRIZZO = "https://openrouter.ai/api/v1/chat/completions"
+# Provati con Scout: capiscono le richieste e leggono le foto.
 MODELLI = [
     "openai/gpt-6-luna",
     "anthropic/claude-haiku-5.5",
@@ -112,7 +114,7 @@ def _varianti(dato: object, paese: str) -> dict[str, str]:
     return {"varianti": " ".join(parole).lower()} if parole and paese == "IT" else {}
 
 
-def _valida(dato: object) -> dict[str, object]:
+def valida(dato: object) -> dict[str, object]:
     """Scarta tutto ciò che non rispetta forma ed elenchi chiusi."""
     modelli = {
         "ruolo": r"buyer|supplier|tutti",
@@ -145,9 +147,28 @@ def _valida(dato: object) -> dict[str, object]:
     if testo(dato, "intento") == "altro":
         campi["intento"] = "altro"
     campi |= _varianti(dato, paese)
-    if etichetta_osm_valida(testo(dato, "osm")):
-        campi["osm"] = testo(dato, "osm")
+    # OpenStreetMap ammette due etichette per le gelaterie, ma quasi tutte portano la prima.
+    osm = testo(dato, "osm").replace("shop=ice_cream", "amenity=ice_cream")
+    if etichetta_osm_valida(osm):
+        campi["osm"] = osm
     return campi
+
+
+@dataclass(frozen=True)
+class ConImmagine:
+    """Richiesta accompagnata da un'immagine, come indirizzo «data:»: serve un modello che vede."""
+
+    dati: object
+    immagine: str
+
+
+def _contenuto(richiesta: object) -> object:
+    if isinstance(richiesta, ConImmagine):
+        return [
+            {"type": "text", "text": json.dumps(richiesta.dati, ensure_ascii=False)},
+            {"type": "image_url", "image_url": {"url": richiesta.immagine}},
+        ]
+    return json.dumps(richiesta, ensure_ascii=False)
 
 
 def chiedi(
@@ -165,7 +186,7 @@ def chiedi(
         "model": modello,
         "messages": [
             {"role": "system", "content": istruzioni},
-            {"role": "user", "content": json.dumps(richiesta, ensure_ascii=False)},
+            {"role": "user", "content": _contenuto(richiesta)},
         ],
         # Niente temperatura: non tutti i modelli in elenco la accettano, e la richiesta fallirebbe.
         "max_tokens": 4000,
@@ -214,4 +235,4 @@ def interpreta(
         "messaggio": messaggio[:900],
     }
     dato = chiedi(ISTRUZIONI, richiesta, SCHEMA, modello, attesa=20)
-    return _valida(dato) if dato else {}
+    return valida(dato) if dato else {}

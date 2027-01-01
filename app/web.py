@@ -8,6 +8,7 @@ import os
 import time
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import AbstractContextManager
 from functools import partial
 from typing import Annotated
 
@@ -19,19 +20,21 @@ from pydantic import BaseModel, Field, StringConstraints, ValidationError
 from . import (
     accesso,
     catalogo,
+    chat_foto,
     dialogo,
     esporta,
+    foto,
     google_scheda,
     hvd,
     lingua,
     modello_ai,
-    personali,
     pertinenza,
     ricerca,
     scoperta,
     territorio,
     verifica,
     web_fonti,
+    web_personali,
 )
 from .accesso import Rifiutato, Utente
 from .archivio import Archivio, ArchivioNonDisponibile, Conflitto, aggiorna
@@ -42,6 +45,7 @@ from .lingua import da_tradurre, t
 from .mazzo import SERVIZI, Mazzo, chiavi_comuni, nel_filo, proprietario, usa
 from .modelli import FONTI, Criteri, Formato, Impostazioni, Impresa, nome_fonte
 from .prodotti import nome_paese
+from .rete import entro, tempo_rimasto
 
 PESO_RICHIESTA = 4_400_000
 TROPPO_GRANDE = da_tradurre(
@@ -49,7 +53,7 @@ TROPPO_GRANDE = da_tradurre(
 )
 IN_PRODUZIONE = os.getenv("VERCEL_ENV") == "production"
 OSPITI = {"lab.pallanca.net", "scout.pallanca.net"}
-SECONDI_RICERCA = 270  # sotto i 300 s della funzione, con margine per firmare e rispondere
+SECONDI_RICHIESTA = 270  # sotto i 300 s della funzione, con margine per firmare e rispondere
 OSPITI_PROVA = {"localhost", "127.0.0.1", "testserver", os.getenv("VERCEL_URL", "localhost")}
 
 app = FastAPI(title="Scout", docs_url=None, redoc_url=None, openapi_url=None)
@@ -193,9 +197,12 @@ def salute(deposito: Deposito, imp: Imp) -> dict[str, bool]:
 
 
 @rotte.get("/stato")
-def stato(chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
+def stato(chi: Chi, deposito: Deposito, imp: Imp, suo: Suo) -> dict[str, object]:
+    with usa(suo):
+        legge_foto = foto.attiva(imp)
     base: dict[str, object] = {
         "utente": chi,
+        "foto": legge_foto,
         "formati": imp.formati,
         "verifica_auto": imp.verifica_auto,
         "fonti": [nome_fonte(codice) for codice in FONTI if imp.attiva(codice)],
@@ -260,16 +267,27 @@ class Salvato(BaseModel):
     avvisi: list[str]
 
 
+def _entro_la_funzione() -> AbstractContextManager[None]:
+    """Una sola scadenza per tutta la richiesta: foto, interpretazione e ricerca se la dividono."""
+    return entro(time.monotonic() + SECONDI_RICHIESTA)
+
+
 @rotte.post("/chat")
 def chat(m: Chat, chi: Chi, deposito: Deposito, imp: Imp, suo: Suo) -> dict[str, object]:
-    with usa(suo):
+    with usa(suo), _entro_la_funzione():
         return _conversa(m, chi, deposito, col_suo_modello(imp, suo))
 
 
 def _conversa(m: Chat, chi: Utente, deposito: Archivio, imp: Impostazioni) -> dict[str, object]:
     if chi == "guest":
         accesso.consuma_guest(deposito, imp, "messaggi")
-    risposta = dialogo.rispondi(m, imp)
+    return _prosegui(dialogo.rispondi(m, imp), chi, deposito, imp)
+
+
+def _prosegui(
+    risposta: dialogo.Risposta, chi: Utente, deposito: Archivio, imp: Impostazioni
+) -> dict[str, object]:
+    """La risposta e, quando i criteri bastano, le imprese trovate."""
     esito: dict[str, object] = {"risposta": risposta.model_dump()}
     if risposta.azione != "cerca":
         return esito
@@ -281,6 +299,32 @@ def _conversa(m: Chat, chi: Utente, deposito: Archivio, imp: Impostazioni) -> di
     return esito | _esegui(risposta.criteri, chi, deposito, imp)
 
 
+class FotoInviata(BaseModel):
+    file: UploadFile
+    testo: Annotated[str, StringConstraints(max_length=1500, strip_whitespace=True)] = ""
+
+
+@rotte.post("/foto")
+def leggi_foto(
+    inviata: Annotated[FotoInviata, Form()], chi: Chi, deposito: Deposito, imp: Imp, suo: Suo
+) -> dict[str, object]:
+    """Foto di un prodotto: il modello che vede propone il prodotto, la ricerca è quella di sempre."""
+    with usa(suo), _entro_la_funzione():
+        if not foto.attiva(imp):
+            raise Rifiutato(409, "Per leggere una foto serve il modello attivo.")
+        contenuto = inviata.file.file.read()
+        if not foto.formato(contenuto):
+            raise Rifiutato(422, "Carica una foto JPEG, PNG o WebP.")
+        if chi == "guest":
+            accesso.consuma_guest(deposito, imp, "messaggi")
+        imp = col_suo_modello(imp, suo)
+        letta = foto.leggi(contenuto, imp)
+        if letta is None:
+            raise Rifiutato(503, "Il modello non ha letto la foto. Riprova tra poco.")
+        risposta = chat_foto.rispondi_a_foto(letta, inviata.testo, imp)
+        return _prosegui(risposta, chi, deposito, imp)
+
+
 class RichiestaRicerca(BaseModel):
     criteri: Criteri
 
@@ -289,7 +333,7 @@ class RichiestaRicerca(BaseModel):
 def cerca_imprese(
     dati: RichiestaRicerca, chi: Chi, deposito: Deposito, imp: Imp, suo: Suo
 ) -> dict[str, object]:
-    with usa(suo):
+    with usa(suo), _entro_la_funzione():
         return _esegui(dati.criteri, chi, deposito, col_suo_modello(imp, suo))
 
 
@@ -298,8 +342,8 @@ def _esegui(
 ) -> dict[str, object]:
     if chi == "guest":
         accesso.consuma_guest(deposito, imp, "ricerche")
-    # Fonti, giudizio e lettura dei siti stanno insieme sotto il limite della funzione (300 s).
-    fine = time.monotonic() + SECONDI_RICERCA
+    # Fonti, giudizio e lettura dei siti usano il tempo che resta alla richiesta.
+    fine = time.monotonic() + tempo_rimasto()
     trovato = _cerca(criteri, _per_utente(imp, chi), deposito)
     righe = pertinenza.valuta(criteri, trovato.righe, imp, deposito, fine)
     tolte = pertinenza.scartate(righe)
@@ -403,54 +447,6 @@ def scarica(dati: Esportazione, chi: Chi, deposito: Deposito, imp: Imp) -> Respo
     )
 
 
-@rotte.get("/personali")
-def leggi_personali(chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
-    return personali.scheda(deposito, chi, imp)
-
-
-@rotte.put("/personali")
-def salva_personali(
-    nuovo: personali.Profilo, chi: Chi, deposito: Deposito, imp: Imp
-) -> dict[str, object]:
-    suo = personali.mazzo_di(deposito, chi, imp)
-    if nuovo.modello and not personali.modello_ammesso(suo, nuovo.modello):
-        raise Rifiutato(422, "Con la chiave comune scegli uno dei modelli in elenco.")
-    personali.salva_profilo(deposito, chi, nuovo)
-    return personali.scheda(deposito, chi, imp)
-
-
-def servizio_noto(servizio: str) -> str:
-    if servizio not in SERVIZI:
-        raise Rifiutato(404, "Servizio sconosciuto.")
-    return servizio
-
-
-Servizio = Annotated[str, Depends(servizio_noto)]
-
-
-@rotte.put("/personali/chiavi/{servizio}")
-def salva_chiave(
-    servizio: Servizio, nuova: personali.NuovaChiave, chi: Chi, deposito: Deposito, imp: Imp
-) -> dict[str, object]:
-    if personali.condiviso(chi):
-        raise Rifiutato(
-            403, "L'account guest è condiviso: usa le chiavi comuni e non ne salva di proprie."
-        )
-    # Prima la prova: un refuso non cancella la chiave che funziona.
-    esito, frase = personali.prova_chiave(servizio, nuova.valore)
-    if esito != "rifiutata":
-        personali.salva_chiave(deposito, chi, servizio, nuova.valore)
-    return personali.scheda(deposito, chi, imp) | {"esito": esito, "messaggio": frase}
-
-
-@rotte.delete("/personali/chiavi/{servizio}")
-def elimina_chiave(servizio: Servizio, chi: Chi, deposito: Deposito, imp: Imp) -> dict[str, object]:
-    if personali.condiviso(chi):
-        raise Rifiutato(403, "L'account guest è condiviso e non ha chiavi proprie.")
-    personali.elimina_chiave(deposito, chi, servizio)
-    return personali.scheda(deposito, chi, imp)
-
-
 class SchedaGoogle(BaseModel):
     impresa: Impresa
 
@@ -498,3 +494,4 @@ def azzera(deposito: Deposito) -> dict[str, object]:
 
 app.include_router(rotte)
 app.include_router(web_fonti.rotte)
+app.include_router(web_personali.rotte)
