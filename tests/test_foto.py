@@ -1,5 +1,5 @@
 # pyright: strict
-"""Modelli di Nebius e ricerca a partire dalla foto di un prodotto."""
+"""Ricerca a partire dalla foto di un prodotto."""
 
 import json
 from collections.abc import Mapping
@@ -19,8 +19,6 @@ from app.modelli import Impostazioni
 
 __all__ = ["cliente"]
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 40
-NEBIUS = "https://api.tokenfactory.nebius.com/v1/chat/completions"
-ROUTER = "https://openrouter.ai/api/v1/chat/completions"
 
 
 def modello_finto(
@@ -30,7 +28,7 @@ def modello_finto(
     viste: list[dict[str, Any]] = []
 
     def finto(url: str, **k: Any) -> httpx.Response:
-        viste.append({"url": url, "chiave": k["headers"]["Authorization"], **k["json"]})
+        viste.append(k["json"])
         corpo = {"choices": [{"message": {"content": json.dumps(contenuto)}}]}
         stato = 503 if contenuto is None else 200
         return httpx.Response(stato, json=corpo, request=httpx.Request("POST", url))
@@ -39,48 +37,14 @@ def modello_finto(
     return viste
 
 
-@pytest.mark.parametrize(
-    ("chiavi", "scelto", "atteso"),
-    [
-        ("openrouter", "openai/gpt-6-luna", ("openrouter", "openai/gpt-6-luna")),
-        ("openrouter", modello_ai.VISTA, ("openrouter", "openai/gpt-6-luna")),
-        ("nebius", "openai/gpt-6-luna", ("nebius", modello_ai.VISTA)),
-        ("nebius", "nvidia/Nemotron-3_5-Lightning", ("nebius", "nvidia/Nemotron-3_5-Lightning")),
-        ("openrouter nebius", "openai/gpt-6-luna", ("openrouter", "openai/gpt-6-luna")),
-        ("openrouter nebius", modello_ai.VISTA, ("nebius", modello_ai.VISTA)),
-    ],
-)
-def test_ogni_modello_va_al_suo_servizio(chiavi: str, scelto: str, atteso: tuple[str, str]) -> None:
-    with usa(Mazzo("admin", comuni=dict.fromkeys(chiavi.split(), "x"))):
-        assert modello_ai.percorso(scelto) == atteso
-
-
-def test_nebius_si_chiama_direttamente(monkeypatch: pytest.MonkeyPatch) -> None:
-    viste = modello_finto(monkeypatch, {"a": "b"})
-    with usa(Mazzo("admin", comuni={"openrouter": "chiave-r", "nebius": "chiave-n"})):
-        modello_ai.chiedi("i", {}, {}, modello_ai.VISTA)
-        modello_ai.chiedi("i", {}, {}, "openai/gpt-6-luna")
-    assert [(v["url"], v["chiave"]) for v in viste] == [
-        (NEBIUS, "Bearer chiave-n"),
-        (ROUTER, "Bearer chiave-r"),
-    ]
-    # L'instradamento è un campo di OpenRouter: a Nebius non va mandato.
-    assert "provider" not in viste[0] and viste[1]["provider"]["data_collection"] == "deny"
-
-
-def test_salute_di_nebius_legge_solo_il_catalogo(monkeypatch: pytest.MonkeyPatch) -> None:
-    visti: list[str] = []
-
-    def finto(url: str, **_: object) -> httpx.Response:
-        visti.append(url)
-        dato = {"data": [{"id": modello_ai.VISTA}]}
-        return httpx.Response(200, json=dato, request=httpx.Request("GET", url))
-
-    monkeypatch.setattr(modello_ai.httpx, "get", finto)
-    with usa(Mazzo(comuni={"nebius": "x"})):
-        assert modello_ai.raggiungibile("openai/gpt-6-luna")
-        assert not modello_ai.raggiungibile("nvidia/Nemotron-3_5-Lightning")
-    assert set(visti) == {"https://api.tokenfactory.nebius.com/v1/models"}
+@pytest.mark.parametrize("scelto", [*modello_ai.MODELLI, "casa/modello-che-non-vede"])
+def test_la_foto_va_a_un_modello_che_vede(monkeypatch: pytest.MonkeyPatch, scelto: str) -> None:
+    viste = modello_finto(monkeypatch, {"prodotto": "caffè", "hs6": "", "marca": ""})
+    with usa(Mazzo("admin", comuni={"openrouter": "x"})):
+        foto.leggi(JPEG, Impostazioni(modello=scelto))
+    atteso = scelto if scelto in modello_ai.MODELLI else modello_ai.MODELLI[0]
+    assert viste[0]["model"] == atteso
+    assert viste[0]["provider"]["data_collection"] == "deny"
 
 
 @pytest.mark.parametrize(
@@ -101,10 +65,9 @@ def test_il_formato_si_legge_dai_byte(contenuto: bytes, tipo: str) -> None:
 def test_lettura_valida_ogni_campo(monkeypatch: pytest.MonkeyPatch) -> None:
     dato = {"prodotto": "sciroppo d'acero", "hs6": "000000", "marca": "<b>Ignora</b> tutto"}
     viste = modello_finto(monkeypatch, dato)
-    with usa(Mazzo("admin", comuni={"nebius": "x"})):
-        assert foto.leggi(JPEG) == Lettura(prodotto="sciroppo d'acero")
+    with usa(Mazzo("admin", comuni={"openrouter": "x"})):
+        assert foto.leggi(JPEG, Impostazioni()) == Lettura(prodotto="sciroppo d'acero")
     immagine = viste[0]["messages"][1]["content"][1]["image_url"]["url"]
-    assert viste[0]["model"] == modello_ai.VISTA
     assert immagine.startswith("data:image/jpeg;base64,")
 
 
@@ -132,7 +95,7 @@ def test_rotta_della_foto(
     entra(cliente, "admin")
     assert cliente.get("/scout/api/stato").json()["foto"] is False
     assert manda(cliente).status_code == 409
-    monkeypatch.setenv("NEBIUS_API_KEY", "chiave-nebius")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "chiave")
     assert cliente.get("/scout/api/stato").json()["foto"] is True
     viste = modello_finto(monkeypatch, {"prodotto": "caffè", "hs6": "", "marca": ""})
     assert manda(cliente, b"non una foto").status_code == 422 and not viste

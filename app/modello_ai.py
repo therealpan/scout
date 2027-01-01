@@ -1,8 +1,5 @@
 # pyright: strict
-"""Modello via OpenRouter o Nebius Token Factory.
-
-Propone solo i campi di un elenco chiuso: li valida e decide il codice.
-"""
+"""Modello via OpenRouter. Propone solo i campi di un elenco chiuso: li valida e decide il codice."""
 
 import json
 import logging
@@ -21,19 +18,13 @@ from .prodotti import NACE, PRODOTTI, codice_valido, paese_valido
 from .rete import firma_agente, tempo_rimasto
 from .territorio import CHIAVI_OSM, etichetta_osm_valida
 
-BASI = {
-    "openrouter": "https://openrouter.ai/api/v1",
-    "nebius": "https://api.tokenfactory.nebius.com/v1",
-}
-# I nomi di Nebius distinguono maiuscole e minuscole: sono quelli del catalogo Token Factory.
-VISTA = "nvidia/Nemotron-3.5-Super-VL"
-MODELLI_NEBIUS = [VISTA, "nvidia/Nemotron-3_5-Lightning"]
-MODELLI_OPENROUTER = [
+INDIRIZZO = "https://openrouter.ai/api/v1/chat/completions"
+# Provati con Scout: capiscono le richieste e leggono le foto.
+MODELLI = [
     "openai/gpt-6-luna",
     "anthropic/claude-haiku-5.5",
     "google/gemini-3.1-flash-lite",
 ]
-MODELLI = MODELLI_OPENROUTER + MODELLI_NEBIUS
 CAMPI = {
     "intento": "ricerca se il messaggio chiede, precisa o corregge una ricerca di imprese; altro se "
     "è una domanda o un commento che non cambia i criteri",
@@ -91,23 +82,7 @@ SCHEMA: dict[str, object] = {
 
 
 def configurato() -> bool:
-    return any(chiave(servizio) for servizio in BASI)
-
-
-def percorso(modello: str) -> tuple[str, str]:
-    """Servizio e modello da usare davvero, secondo le chiavi presenti.
-
-    I modelli di Nebius si chiamano direttamente da Nebius, mai attraverso OpenRouter. Con una sola
-    delle due chiavi, un modello dell'altro servizio lascia il posto al primo di quello disponibile.
-    """
-    nebius, router = bool(chiave("nebius")), bool(chiave("openrouter"))
-    if modello in MODELLI_NEBIUS:
-        return ("nebius", modello) if nebius else ("openrouter", MODELLI_OPENROUTER[0])
-    return ("nebius", MODELLI_NEBIUS[0]) if nebius and not router else ("openrouter", modello)
-
-
-def _intestazioni(servizio: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {chiave(servizio)}", "User-Agent": firma_agente()}
+    return bool(chiave("openrouter"))
 
 
 def raggiungibile(modello: str) -> bool:
@@ -115,14 +90,9 @@ def raggiungibile(modello: str) -> bool:
 
     Nessuna chiamata al modello: il controllo pubblico non deve mai costare.
     """
-    servizio, modello = percorso(modello)
-    base, intestazioni = BASI[servizio], _intestazioni(servizio)
+    base = "https://openrouter.ai/api/v1"
+    intestazioni = {"Authorization": f"Bearer {chiave('openrouter')}", "User-Agent": firma_agente()}
     try:
-        if servizio == "nebius":
-            voci = httpx.get(f"{base}/models", headers=intestazioni, timeout=10, trust_env=False)
-            return voci.is_success and modello in {
-                testo(v, "id") for v in lista(voci.json(), "data")
-            }
         conto = httpx.get(f"{base}/key", headers=intestazioni, timeout=10, trust_env=False)
         voci = httpx.get(
             f"{base}/models/{modello}/endpoints", headers=intestazioni, timeout=10, trust_env=False
@@ -210,28 +180,28 @@ def chiedi(
     attesa = min(attesa, tempo_rimasto())
     if not configurato() or attesa <= 1:
         return {}
-    servizio, modello = percorso(modello)
-    corpo: dict[str, object] = {
+    corpo = {
         "model": modello,
         "messages": [
             {"role": "system", "content": istruzioni},
             {"role": "user", "content": _contenuto(richiesta)},
         ],
         # Niente temperatura: non tutti i modelli in elenco la accettano, e la richiesta fallirebbe.
-        # I Nemotron ragionano prima di rispondere, e il ragionamento conta nel tetto.
-        "max_tokens": 8000 if servizio == "nebius" else 4000,
+        "max_tokens": 4000,
         "response_format": {
             "type": "json_schema",
             "json_schema": {"name": "risposta", "strict": True, "schema": schema},
         },
+        "provider": {"require_parameters": True, "data_collection": "deny"},
     }
-    if servizio == "openrouter":
-        corpo["provider"] = {"require_parameters": True, "data_collection": "deny"}
     try:
         r = httpx.post(
-            f"{BASI[servizio]}/chat/completions",
+            INDIRIZZO,
             json=corpo,
-            headers=_intestazioni(servizio),
+            headers={
+                "Authorization": f"Bearer {chiave('openrouter')}",
+                "User-Agent": firma_agente(),
+            },
             timeout=attesa,
             trust_env=False,
         )

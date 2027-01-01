@@ -11,7 +11,6 @@ from dataclasses import dataclass, field
 # Codice, nome mostrato, variabile d'ambiente della chiave comune.
 SERVIZI = {
     "openrouter": ("OpenRouter", "OPENROUTER_API_KEY"),
-    "nebius": ("Nebius Token Factory", "NEBIUS_API_KEY"),
     "google": ("Google Places", "GOOGLE_MAPS_API_KEY"),
     "companies_house": ("Companies House", "COMPANIES_HOUSE_API_KEY"),
     "infocamere": ("InfoCamere HVD", "HVD_TOKEN"),

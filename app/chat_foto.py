@@ -1,7 +1,7 @@
 # pyright: strict
 """Dalla foto letta alla conversazione: il prodotto visto apre la ricerca."""
 
-from . import modello_ai
+from . import foto
 from .dialogo import Messaggio, Risposta, componi, rispondi
 from .foto import Lettura
 from .lingua import t
@@ -19,7 +19,7 @@ def rispondi_a_foto(letta: Lettura, testo: str, imp: Impostazioni) -> Risposta:
     vista = t("Nella foto vedo: {prodotto}", prodotto=nome_prodotto(base.prodotto))
     vista += t(" (marca {marca})", marca=letta.marca) if letta.marca else ""
     m = Messaggio(testo=testo or base.prodotto, sospeso=base)
-    motore = modello_ai.VISTA
+    motore = foto.modello(imp)
     risposta = rispondi(m, imp) if testo else componi(m, {}, motore)
     return risposta.model_copy(update={"testo": f"{vista}. {risposta.testo}", "motore": motore})
 

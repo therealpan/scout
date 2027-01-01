@@ -168,7 +168,7 @@
  "Parziale": "Partial",
  "Parziale: sito confermato, partita IVA valida o file InfoCamere, senza riscontro ufficiale sul nome.": "Partial: website confirmed, valid VAT number or InfoCamere file, without an official match on the name.",
  "Per cercare nuove fonti serve il modello attivo.": "To search for new sources the model must be enabled.",
- "Per leggere una foto serve la chiave Nebius.": "Reading a photo requires the Nebius key.",
+ "Per leggere una foto serve il modello attivo.": "To read a photo the model must be enabled.",
  "Per partire dal registro imprese scarica gratis il file da hvdataset.infocamere.it, con {valore}, nei giorni feriali dalle 8 alle 18, e caricalo con il pulsante «InfoCamere».": "To start from the Italian company register, download the free file from hvdataset.infocamere.it, with {valore}, on weekdays from 8:00 to 18:00, and upload it with the “InfoCamere” button.",
  "Per quale prodotto o settore?": "For which product or sector?",
  "Per questa ricerca ha risposto solo GLEIF": "For this search only GLEIF answered",

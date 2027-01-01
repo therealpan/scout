@@ -6,10 +6,10 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, StringConstraints
 
-from . import accesso, catalogo, modello_ai, scoperta
+from . import accesso, catalogo, scoperta
 from .accesso import Rifiutato
 from .dipendenze import Chi, Deposito, Imp, Suo, col_suo_modello, solo_admin
-from .mazzo import usa
+from .mazzo import chiave, usa
 from .modelli import Impostazioni
 from .prodotti import nome_paese, paese_valido
 from .rete import NonRaggiungibile
@@ -30,7 +30,7 @@ class Collaudo(Scoperta):
 def _ammesso(paese: str, imp: Impostazioni) -> None:
     if not paese_valido(paese) or paese in scoperta.COPERTI:
         raise Rifiutato(422, "Per questo paese Scout ha già le sue fonti.")
-    if not (imp.modello_attivo and modello_ai.configurato()):
+    if not (imp.modello_attivo and chiave("openrouter")):
         raise Rifiutato(409, "Per cercare nuove fonti serve il modello attivo.")
 
 

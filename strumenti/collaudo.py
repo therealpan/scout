@@ -21,7 +21,7 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
-from app import dialogo, lingua, modello_ai, web  # noqa: E402
+from app import dialogo, lingua, web  # noqa: E402
 from app.archivio import ArchivioFile  # noqa: E402
 from app.mazzo import Mazzo, chiavi_comuni, usa  # noqa: E402
 from app.modelli import Criteri, Impostazioni  # noqa: E402
@@ -207,7 +207,7 @@ def main() -> int:
     casi = [c for c in json.loads(CASI.read_text()) if filtro in c["caso"].lower()]
     archivio, imp = ArchivioFile(Path(tempfile.mkdtemp())), Impostazioni(cache_ore=0)
     mazzo = Mazzo("admin", comuni=chiavi_comuni())
-    google, modello = "google" in mazzo.comuni, bool(mazzo.comuni.keys() & modello_ai.BASI.keys())
+    google, modello = "google" in mazzo.comuni, "openrouter" in mazzo.comuni
     righe_md, puliti, dettaglio, noti_md = [], 0, [], []
     bloccanti = [c for c in casi if not c.get("noto")]
     for caso in casi:

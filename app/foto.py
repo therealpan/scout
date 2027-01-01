@@ -10,9 +10,8 @@ from dataclasses import dataclass
 
 from .json_sicuro import testo
 from .lingua import corrente
-from .mazzo import chiave
 from .modelli import Impostazioni
-from .modello_ai import CAMPI, VISTA, ConImmagine, chiedi, valida
+from .modello_ai import CAMPI, MODELLI, ConImmagine, chiedi, configurato, valida
 from .prodotti import PRODOTTI
 
 SCHEMA: dict[str, object] = {
@@ -51,7 +50,12 @@ class Lettura:
 
 
 def attiva(imp: Impostazioni) -> bool:
-    return imp.modello_attivo and bool(chiave("nebius"))
+    return imp.modello_attivo and configurato()
+
+
+def modello(imp: Impostazioni) -> str:
+    """Il modello scelto, se sappiamo che vede; altrimenti il primo dell'elenco."""
+    return imp.modello if imp.modello in MODELLI else MODELLI[0]
 
 
 def formato(contenuto: bytes) -> str:
@@ -65,11 +69,11 @@ def formato(contenuto: bytes) -> str:
     return ""
 
 
-def leggi(contenuto: bytes) -> Lettura | None:
+def leggi(contenuto: bytes, imp: Impostazioni) -> Lettura | None:
     """Il prodotto riconosciuto, vuoto se non c'è. None se il modello non ha risposto."""
     immagine = f"data:{formato(contenuto)};base64,{base64.b64encode(contenuto).decode()}"
     richiesta = {"lingua_utente": "inglese" if corrente() == "en" else "italiano"}
-    dato = chiedi(ISTRUZIONI, ConImmagine(richiesta, immagine), SCHEMA, VISTA)
+    dato = chiedi(ISTRUZIONI, ConImmagine(richiesta, immagine), SCHEMA, modello(imp))
     if not dato:
         return None
     campi = valida(dato)

@@ -4,7 +4,6 @@ import { t } from "./lingua.js";
 
 const GUIDE = {
   openrouter: ["Interpreta le tue richieste.", "https://openrouter.ai/settings/keys"],
-  nebius: ["Legge le foto dei prodotti e interpreta le richieste con i modelli Nemotron.", "https://tokenfactory.nebius.com/"],
   google: ["Trova imprese su Google Maps. Serve «Places API (New)» con fatturazione attiva: limita la chiave a questa sola API.", "https://console.cloud.google.com/google/maps-apis/credentials"],
   companies_house: ["Registro imprese britannico, gratuito.", "https://developer.company-information.service.gov.uk/manage-applications"],
   infocamere: ["Registro imprese italiano, per codice fiscale.", "https://accessoallebanchedati.registroimprese.it/"],

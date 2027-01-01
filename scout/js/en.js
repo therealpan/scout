@@ -350,5 +350,4 @@ export default {
   "Foto: {file}": "Photo: {file}",
   "Guardo la foto": "Looking at the photo",
   "Cerca a partire dalla foto di un prodotto": "Search from the photo of a product",
-  "Legge le foto dei prodotti e interpreta le richieste con i modelli Nemotron.": "Reads product photos and interprets your requests with Nemotron models.",
 };

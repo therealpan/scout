@@ -175,7 +175,7 @@ def salute(deposito: Deposito, imp: Imp) -> dict[str, bool]:
     """Controllo pubblico: archivio, account e modello funzionanti. Nessun dato."""
     attivo = ""
     comune = Mazzo(comuni=chiavi_comuni())
-    if imp.modello_attivo and comune.comuni.keys() & modello_ai.BASI.keys():
+    if imp.modello_attivo and comune.comuni.get("openrouter"):
         # La versione pubblicata fa parte della chiave: ogni pubblicazione si prova da capo.
         attivo = f"{imp.modello}@{os.getenv('VERCEL_DEPLOYMENT_ID', '')}"
     with usa(comune):
@@ -304,16 +304,16 @@ def leggi_foto(
     """Foto di un prodotto: il modello che vede propone il prodotto, la ricerca è quella di sempre."""
     with usa(suo):
         if not foto.attiva(imp):
-            raise Rifiutato(409, "Per leggere una foto serve la chiave Nebius.")
+            raise Rifiutato(409, "Per leggere una foto serve il modello attivo.")
         contenuto = inviata.file.file.read()
         if not foto.formato(contenuto):
             raise Rifiutato(422, "Carica una foto JPEG, PNG o WebP.")
         if chi == "guest":
             accesso.consuma_guest(deposito, imp, "messaggi")
-        letta = foto.leggi(contenuto)
+        imp = col_suo_modello(imp, suo)
+        letta = foto.leggi(contenuto, imp)
         if letta is None:
             raise Rifiutato(503, "Il modello non ha letto la foto. Riprova tra poco.")
-        imp = col_suo_modello(imp, suo)
         risposta = chat_foto.rispondi_a_foto(letta, inviata.testo, imp)
         return _prosegui(risposta, chi, deposito, imp)
 
