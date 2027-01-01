@@ -267,6 +267,7 @@
  "potenziali clienti": "potential customers",
  "potenziali fornitori": "potential suppliers",
  "provincia di {nome}": "province of {nome}",
+ "trovata solo per il nome, attività sconosciuta": "found by name only, activity unknown",
  "sito non disponibile; {perche}": "website not available; {perche}",
  "sul progetto Google Cloud manca la fatturazione. Collegala e la chiave funzionerà.": "billing is missing on the Google Cloud project. Link it and the key will work.",
  "sul progetto Google Cloud va attivata «Places API (New)».": "“Places API (New)” must be enabled on the Google Cloud project.",

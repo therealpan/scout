@@ -147,8 +147,10 @@ def valida(dato: object) -> dict[str, object]:
     if testo(dato, "intento") == "altro":
         campi["intento"] = "altro"
     campi |= _varianti(dato, paese)
-    if etichetta_osm_valida(testo(dato, "osm")):
-        campi["osm"] = testo(dato, "osm")
+    # OpenStreetMap ammette due etichette per le gelaterie, ma quasi tutte portano la prima.
+    osm = testo(dato, "osm").replace("shop=ice_cream", "amenity=ice_cream")
+    if etichetta_osm_valida(osm):
+        campi["osm"] = osm
     return campi
 
 

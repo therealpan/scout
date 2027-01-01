@@ -13,7 +13,7 @@ from .fonti_base import Esito, Ricerca
 from .json_sicuro import Json, intero, lista, nodo, numero, testo
 from .lingua import corrente, t
 from .mazzo import chiave, chiavi_comuni
-from .modelli import Evidenza, Impresa
+from .modelli import Criteri, Evidenza, Impresa
 from .prodotti import in_elenco, nome_paese, nome_prodotto
 from .rete import Richiesta, chiedi_json
 
@@ -25,6 +25,25 @@ CAMPI = (
 )
 OVERPASS = "https://overpass-api.de/api/interpreter"
 CHIAVI_OSM = {"amenity", "craft", "industrial", "office", "shop", "tourism"}
+POCHI_LUOGHI = 10  # sotto, si ripete la ricerca nella lingua del paese
+# Distributori e produttori, come li chiama chi cerca in quel paese.
+_TEDESCO = ("Großhandel", "Hersteller")
+_SPAGNOLO = ("distribuidores", "fabricantes")
+RUOLI_LOCALI = {
+    "DE": _TEDESCO,
+    "AT": _TEDESCO,
+    "FR": ("distributeurs", "fabricants"),
+    "ES": _SPAGNOLO,
+    "MX": _SPAGNOLO,
+    "AR": _SPAGNOLO,
+    "CL": _SPAGNOLO,
+    "CO": _SPAGNOLO,
+    "PE": _SPAGNOLO,
+    "PT": ("distribuidores", "fabricantes"),
+    "BR": ("distribuidores", "fabricantes"),
+    "NL": ("groothandel", "producenten"),
+    "PL": ("hurtownia", "producenci"),
+}
 # Vendita al dettaglio: esclusa quando si cercano produttori o distributori.
 DETTAGLIO = {
     "pharmacy", "drugstore", "supermarket", "grocery_store", "convenience_store", "hypermarket",
@@ -110,11 +129,20 @@ def _pagina_google(archivio: Archivio, tetto: int, corpo: dict[str, object]) -> 
     return chiedi_json(Richiesta(GOOGLE, intestazioni=intestazioni, corpo=corpo, prima=prenota))
 
 
-def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
-    c = r.criteri
-    soggetto = c.prodotto or c.termine
+def _richieste_google(c: Criteri) -> list[str]:
+    """La frase nella lingua dell'utente e quella nella lingua del paese, dove la conosciamo."""
     ruolo = {"buyer": "distributori", "supplier": "produttori"}.get(c.ruolo, "")
-    richiesta = " ".join(p for p in (ruolo, soggetto, c.luogo, nome_paese(c.paese)) if p)
+    frasi = [(ruolo, c.prodotto or c.termine)]
+    locali = RUOLI_LOCALI.get(c.paese)
+    if locali and c.termine and ruolo:
+        frasi.append((locali[c.ruolo == "supplier"], c.termine))
+    luogo = (c.luogo, nome_paese(c.paese))
+    return [" ".join(p for p in (*frase, *luogo) if p) for frase in frasi]
+
+
+def _luoghi(r: Ricerca, archivio: Archivio, richiesta: str) -> tuple[list[Impresa], str]:
+    """Le imprese aperte trovate con una frase, e l'avviso se la quota è finita."""
+    c = r.criteri
     corpo: dict[str, object] = {
         "textQuery": richiesta,
         "languageCode": corrente(),
@@ -122,15 +150,15 @@ def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
         "pageSize": 20,
     }
     righe: list[Impresa] = []
-    avviso = ""
     noto = in_elenco(c.prodotto)
     negozi = c.ruolo == "tutti" or (noto is not None and noto.di_servizio)
     for _ in range(min(r.imp.google_risultati, r.massimo + 19) // 20):
         try:
             dato = _pagina_google(archivio, r.imp.google_tetto_mese, corpo)
         except TettoGoogle:
-            avviso = t("Tetto mensile di Google raggiunto: la fonte riprende il mese prossimo.")
-            break
+            return righe, t(
+                "Tetto mensile di Google raggiunto: la fonte riprende il mese prossimo."
+            )
         aperti = [
             _impresa_google(x)
             for x in lista(dato, "places")
@@ -142,6 +170,19 @@ def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
         if not seguito:
             break
         corpo["pageToken"] = seguito
+    return righe, ""
+
+
+def cerca_google(r: Ricerca, archivio: Archivio) -> Esito:
+    richieste = _richieste_google(r.criteri)
+    richiesta = richieste[0]
+    righe, avviso = _luoghi(r, archivio, richiesta)
+    # Pochi luoghi: nella lingua del paese Google trova imprese che la frase italiana non trova.
+    if len(righe) < POCHI_LUOGHI and not avviso and len(richieste) > 1:
+        richiesta = "», «".join(richieste)
+        altre, avviso = _luoghi(r, archivio, richieste[1])
+        viste = {i.google_id for i in righe}
+        righe += [i for i in altre if i.google_id not in viste]
     for i in righe:
         i.ruolo = r.ruolo()
     return Esito(
@@ -172,7 +213,9 @@ def luogo_google(archivio: Archivio, tetto: int, impresa: Impresa) -> tuple[str,
     if not luoghi:
         return "", "", ""
     primo = luoghi[0]
-    tipo = testo(primo, "primaryTypeDisplayName", "text")
+    # «Punto d'interesse» non dice che cosa fa l'impresa.
+    generico = testo(primo, "primaryType") in ("", "point_of_interest", "establishment")
+    tipo = "" if generico else testo(primo, "primaryTypeDisplayName", "text")
     return testo(primo, "websiteUri").split("?")[0], testo(primo, "id"), tipo
 
 

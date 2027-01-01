@@ -3,7 +3,7 @@
 
 import json
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import httpx
 import pytest
@@ -302,3 +302,22 @@ def test_hmrc_periodo_lungo_resta_nei_mesi_di_una_scheda(monkeypatch: pytest.Mon
     c = Criteri(paese="GB", ruolo="buyer", hs="190219", da_mese=202201, a_mese=202512)
     dogane.cerca_hmrc(Ricerca(c, IMP))
     assert "202401" in fatte[1].parametri["$filter"]
+
+
+@pytest.mark.parametrize(("quanti", "frasi"), [(1, 2), (12, 1)])
+def test_google_con_pochi_luoghi_cerca_nella_lingua_del_paese(
+    monkeypatch: pytest.MonkeyPatch, deposito: ArchivioFile, quanti: int, frasi: int
+) -> None:
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "x")
+    posti = [luogo(f"Kaffee {k}") | {"id": str(k)} for k in range(quanti)]
+    chieste: list[str] = []
+
+    def finto(*_a: object, **k: Any) -> httpx.Response:
+        chieste.append(k["json"]["textQuery"])
+        return httpx.Response(200, json={"places": posti})
+
+    monkeypatch.setattr(rete.httpx, "request", finto)
+    c = Criteri(paese="AT", ruolo="buyer", prodotto="caffè", termine="kaffee")
+    esito = territorio.cerca_google(Ricerca(c, IMP), deposito)
+    assert chieste == ["distributori caffè Austria", "Großhandel kaffee Austria"][:frasi]
+    assert len(esito.righe) == quanti  # Nessun doppione tra le due frasi.

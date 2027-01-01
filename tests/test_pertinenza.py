@@ -12,7 +12,7 @@ import pytest
 from app import accesso, dialogo, pertinenza, web
 from app.archivio import ArchivioFile
 from app.mazzo import Mazzo, chiave, usa
-from app.modelli import Criteri, Impostazioni, Impresa
+from app.modelli import Criteri, Impostazioni, Impresa, nome_fonte
 
 FARMACI = Criteri(paese="IT", ruolo="supplier", prodotto="farmaci", nace="21.20", luogo="Sanremo")
 NODE = shutil.which("node")
@@ -262,3 +262,29 @@ def test_fabbrica_classificata_come_negozio_resta_produttore(
     # Solo il nome che dichiara la produzione, con il giudizio che la conferma, cambia l'etichetta.
     assert [i.attivita for i in fatte] == ["Produttore", "Negozio di mobili", "Negozio di mobili"]
     assert all(i.attivita == "Negozio di mobili" for i in clienti)
+
+
+@pytest.mark.parametrize(("pertinenti", "atteso"), [(3, "non_pertinente"), (2, "incerta")])
+def test_chi_e_noto_solo_per_il_nome_esce_dalla_lista(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pertinenti: int, atteso: str
+) -> None:
+    """Solo se Google non conosce né sito né categoria, e se restano altre imprese pertinenti."""
+    gleif = nome_fonte("gleif")
+    noti = {"Cafe Grup": ("", "", ""), "Cafe Uno": ("", "", "Magazzino"), "Cafe Due": ("", "", "")}
+    monkeypatch.setattr(pertinenza, "luogo_google", lambda _a, _t, i: noti[i.nome])  # pyright: ignore[reportUnknownLambdaType, reportUnknownMemberType, reportUnknownArgumentType]
+    monkeypatch.setattr(pertinenza, "domini_probabili", lambda _i: [])  # pyright: ignore[reportUnknownLambdaType]
+    righe = [Impresa(nome=f"P{k}", pertinenza="pertinente") for k in range(pertinenti)] + [
+        Impresa(nome="Cafe Grup", pertinenza="incerta", registro=gleif),
+        Impresa(nome="Cafe Uno", pertinenza="incerta", registro=gleif),
+        Impresa(nome="Cafe Due", pertinenza="incerta", registro=gleif, nace="46.37"),
+    ]
+    with usa(Mazzo("admin", comuni={"google": "chiave-di-prova"})):
+        fatte = pertinenza.approfondisci(
+            FARMACI, righe, Impostazioni(), ArchivioFile(tmp_path), time.monotonic() + 200
+        )
+    assert [i.pertinenza for i in fatte[pertinenti:]] == [atteso, "incerta", "incerta"]
+
+
+def test_chi_trasforma_il_prodotto_e_un_cliente() -> None:
+    assert "torrefazioni" in pertinenza.richiesta(Criteri(ruolo="buyer", prodotto="caffè"))
+    assert "torrefazioni" not in pertinenza.richiesta(Criteri(ruolo="supplier", prodotto="caffè"))

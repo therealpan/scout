@@ -154,3 +154,7 @@ def test_alla_foto_si_propongono_solo_merci() -> None:
 def test_la_voce_generica_tiene_il_codice_letto() -> None:
     r = rispondi_a_foto(Lettura(foto.GENERICO, "210500"), "", Impostazioni())
     assert (r.criteri.prodotto, r.criteri.hs) == (foto.GENERICO, "210500")
+
+
+def test_le_gelaterie_hanno_una_sola_etichetta() -> None:
+    assert modello_ai.valida({"osm": "shop=ice_cream"})["osm"] == "amenity=ice_cream"
