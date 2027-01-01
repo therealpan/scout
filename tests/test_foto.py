@@ -16,6 +16,7 @@ from app.chat_foto import rispondi_a_foto
 from app.foto import Lettura
 from app.mazzo import Mazzo, usa
 from app.modelli import Impostazioni
+from app.prodotti import PRODOTTI
 
 __all__ = ["cliente"]
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 40
@@ -84,8 +85,10 @@ def test_la_foto_apre_la_ricerca_e_il_testo_la_completa() -> None:
     assert rispondi_a_foto(Lettura(), "", Impostazioni()).azione == "nessuna"
 
 
-def test_la_didascalia_non_cancella_il_prodotto_della_foto() -> None:
-    r = rispondi_a_foto(Lettura("caffè"), "nuova ricerca, importatori in Francia", Impostazioni())
+@pytest.mark.parametrize("spazio", [" ", "\u00a0"])
+def test_la_didascalia_non_cancella_il_prodotto_della_foto(spazio: str) -> None:
+    testo = f"nuova{spazio}ricerca, importatori in Francia"
+    r = rispondi_a_foto(Lettura("caffè"), testo, Impostazioni())
     assert (r.azione, r.criteri.prodotto, r.criteri.paese) == ("cerca", "caffè", "FR")
 
 
@@ -141,3 +144,10 @@ def test_foto_e_ricerca_si_dividono_lo_stesso_tempo(
     modello_finto(monkeypatch, None)
     assert manda(cliente, testo="importatori nel Regno Unito").status_code == 200
     assert resta == [web.SECONDI_RICHIESTA - 60]
+
+
+def test_alla_foto_si_propongono_solo_merci_precise() -> None:
+    proposti = foto.ISTRUZIONI.partition("Elenco prodotti: ")[2].rstrip(".").split(", ")
+    assert "caffè" in proposti
+    assert not {"hotel", "ristoranti", foto.GENERICO} & set(proposti)
+    assert foto.GENERICO in {p.nome for p in PRODOTTI}

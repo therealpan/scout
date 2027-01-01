@@ -20,7 +20,7 @@ def rispondi_a_foto(letta: Lettura, testo: str, imp: Impostazioni) -> Risposta:
     vista = t("Nella foto vedo: {prodotto}", prodotto=nome_prodotto(base.prodotto))
     vista += t(" (marca {marca})", marca=letta.marca) if letta.marca else ""
     # La foto apre già una ricerca nuova: dirlo anche a parole cancellerebbe il prodotto visto.
-    testo = DA_CAPO.sub("", testo).strip(" ,.;:")
+    testo = DA_CAPO.sub("", " ".join(testo.split())).strip(" ,.;:")
     m = Messaggio(testo=testo or base.prodotto, sospeso=base)
     motore = foto.modello(imp)
     risposta = rispondi(m, imp) if testo else componi(m, {}, motore)
